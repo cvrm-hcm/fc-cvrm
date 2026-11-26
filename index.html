@@ -809,6 +809,7 @@ html:has(.modal-bg),body:has(.modal-bg){overflow:hidden}
 
 /* 4.33: rà soát raw */
 .dupban{margin-bottom:10px}.dupt .dup-st{min-width:170px}.dupt .dup-nt{margin-top:4px;width:100%;min-width:170px}
+.grown{font-size:var(--fs1);white-space:nowrap}.grown .gr{font-weight:500}
 </style>
 </head>
 <body>
@@ -1700,6 +1701,14 @@ function unitCalc(u){
 // Số hiển thị ở dòng SKU: dòng trong merge code thì %Ach / Gr / target tính theo tổng các mã, chỉ hiện ở dòng dẫn (mLead)
 const rowTgt = r => r.mu ? (r.mlead ? r.mu.tgt : 0) : r.tgt;
 const rowAch = r => { const m = r.mu; if (m && !r.mlead) return null; return (m ? m.filled : r.filled) ? ratio(m ? m.fcv : r.fcv, rowTgt(r)) : null; };
+// 4.33.1 (user): dòng SKU nào có FC + lịch sử sales thì luôn có tăng trưởng — Gr tính trên số riêng của dòng (mã) đó, kể cả mã trong merge code
+// (trước chỉ hiện ở dòng dẫn). %Ach vẫn theo merge code vì target giao theo account. Kỳ so sánh = 0 mà có FC → "mới".
+const grRow = (filled, fc, base) => !filled ? '<span class="muted">–</span>' : num(base) > 0 ? grHtml(growth(fc, base)) : num(fc) > 0 ? '<span class="gr up" data-tip="Kỳ so sánh chưa có sales">mới</span>' : '<span class="muted">–</span>';
+const achRow = r => r.mu && !r.mlead ? `<span class="muted" data-tip="%Ach tính chung theo merge code ở dòng mã ${esc((r.mu.rows.find(x => x.mlead) || {}).cust_code || r.mc)} (target giao theo account)">·</span>` : achHtml(rowAch(r));
+const achLine = o => o.tu && !o.tlead ? `<span class="muted" data-tip="${esc(tTip(o))}">·</span>` : achHtml(tAch(o));
+// dòng dẫn của merge code: Gr tổng account (như cũ) + dòng nhỏ "mã này" là Gr riêng mã; các mã còn lại: Gr riêng mã
+const grCell = (r, i) => r.mu && r.mlead && r.mu.rows.length > 1 ? `<span data-tip="Tổng merge code ${esc(r.mc)} (${r.mu.rows.length} mã); dòng dưới: riêng mã ${esc(r.cust_code)}">${grHtml(rowGr(r, i))}</span><div class="sub grown">mã: ${grRow(r.filled, r.fcv, r.act[i])}</div>` : grRow(r.filled, r.fcv, r.act[i]);
+const grLine = (o, i) => o.tu && o.tlead ? `<span data-tip="${esc(tTip(o))}; dòng dưới: riêng mã ${esc(o.cust_code)}">${grHtml(tGr(o, i ? 'gQ' : 'gLy'))}</span><div class="sub grown">mã: ${grRow(o.filled, o.fcv, o.act[i])}</div>` : grRow(o.filled, o.fcv, o.act[i]);
 const rowGr = (r, i) => { const m = r.mu; if (m && !r.mlead) return null; return (m ? m.filled : r.filled) ? growth(m ? m.fcv : r.fcv, m ? m.act[i] : r.act[i]) : null; };
 const MTIP = r => { if (!r.mu) return ''; const mv = r.mu.rows.filter(x => x.tgtMv).map(x => x.cust_code);
   return r.mlead ? `Tính theo merge code ${r.mc}: cộng ${r.mu.rows.length} mã (${r.mu.rows.map(x => x.cust_code).join(' + ')})${mv.length ? `. Target của mã ${mv.join(', ')} (không có sales 4 quý) tính ở dòng này` : ''}` : `Tính chung ở dòng mã ${r.mu.lead.cust_code} (merge code ${r.mc})${r.tgtMv ? ', target của mã này đã chuyển sang mã có sales' : ''}`; };
@@ -1711,9 +1720,9 @@ function paintRow(r, editable = true){
     const tr = $(`tr[data-rid="${r.id}"]`); if (tr){ tr.classList.toggle('mlead', r.mlead); tr.classList.toggle('msub', !r.mlead); } }
   [0, 1, 2].forEach(i => $$(`input[data-id="${r.id}"][data-f="t${i + 1}"]`).forEach(x => { x.classList.toggle('over', !!(r.trOver || [])[i]); if (r.trOver && r.trOver[i]) x.dataset.tip = 'Box trade lớn hơn box FC của tháng: app chỉ tính tối đa bằng box FC. Sửa lại ô box hoặc ô trade.'; }));
   $$(`[data-flag="${r.id}"]`).forEach(x => x.innerHTML = r.flag ? ico('alert') + ' ' + esc(r.flag) : '');
-  $$(`[data-ach="${r.id}"]`).forEach(x => x.innerHTML = achHtml(rowAch(r)));
-  const gly = $(`[data-gly="${r.id}"]`); if (gly) gly.innerHTML = grHtml(rowGr(r, 0));
-  const gq = $(`[data-gq="${r.id}"]`); if (gq) gq.innerHTML = grHtml(rowGr(r, 3));
+  $$(`[data-ach="${r.id}"]`).forEach(x => x.innerHTML = achRow(r));
+  const gly = $(`[data-gly="${r.id}"]`); if (gly) gly.innerHTML = grCell(r, 0);
+  const gq = $(`[data-gq="${r.id}"]`); if (gq) gq.innerHTML = grCell(r, 3);
   const rs = $(`[data-rs="${r.id}"]`);
   if (rs){ const sel = $('select', rs); if (sel && (r.flag || r.f.reason) && (!PEER.has(peerKey(r)) || rs.contains(document.activeElement))) sel.classList.toggle('need', r.needReason); else rs.innerHTML = reasonCell(r, editable && !(sel && sel.disabled), MOBILE()); }
 }
@@ -1934,7 +1943,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.33';
+const APP_VER = '4.33.1';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2142,7 +2151,7 @@ const tGr = (o, k) => o.tu ? (o.tlead ? o.tu[k] : null) : o[k];
 const tTip = o => o.tu ? (o.tlead ? `Tính theo merge code ${o.mc}: cộng ${o.tu.lines.length} mã (${o.tu.lines.map(x => x.cust_code).join(' + ')})` : `Tính chung ở dòng mã ${o.tu.lead.cust_code} (merge code ${o.mc})`) : '';
 function paintLine(o){ const row = $$('#fc-body [data-tl]').find(x => x.dataset.tl === o.key); if (!row) return; const lt = $('[data-tl-last]', row); if (lt && ME.role === 'MR') lt.outerHTML = teamLast(o);
   const set = (k, h) => $$(`[data-tf="${k}"]`, row).forEach(c => c.innerHTML = h);
-  set('fcv', trU(o.fcv)); set('ach', achHtml(tAch(o))); set('gly', grHtml(tGr(o, 'gLy'))); set('gq', grHtml(tGr(o, 'gQ'))); set('flag', teamFlag(o) + teamAuto(o)); set('rs', teamRs(o)); }
+  set('fcv', trU(o.fcv)); set('ach', achLine(o)); set('gly', grLine(o, 0)); set('gq', grLine(o, 3)); set('flag', teamFlag(o) + teamAuto(o)); set('rs', teamRs(o)); }
 function setAgg(el, g){ const set = (f, h) => { const c = $(`[data-ag="${f}"]`, el); if (c) c.innerHTML = h; };
   set('fcv', trU(g.fcv)); set('ach', achHtml(g.ach)); set('gly', grHtml(g.gLy)); set('gq', grHtml(g.gQ)); }
 // Cả team: gộp dòng của các MR theo account × SKU → full sale account (không chia ratio)
@@ -2343,13 +2352,13 @@ function viewFC(){
     const tTd = o => `<td data-tip="${esc(o.tu ? tTip(o) : o.tgtQ ? 'Target ' + nf0.format(Math.round(o.tgtQ)) + ' box' : '')}">${o.tu && !o.tlead ? '<span class="muted">·</span>' : trU(tTgt(o))}</td>`;
     // Thẻ mobile / dòng bảng (các SKU, cộng mọi MR)
     const lineCard = o => `<div class="sku" data-tl="${esc(o.key)}"><div class="n">${esc(o.sku)}${tqChip(o)}</div><div class="mrs sub">${teamMRs(o)}</div>
-        <div class="meta"><span>${P[3].label}: ${trU(o.act[3])}</span><span>QTD: ${trU(o.act[4])}</span>${o.tu && !o.tlead ? '' : `<span${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>Target: ${trU(tTgt(o))}</span>`}<span>TB 2Q: ${o.base ? o.base + ' box' : '–'}/th</span><span>FC: <b data-tf="fcv">${trU(o.fcv)}</b> <span data-tf="ach">${achHtml(tAch(o))}</span></span></div>
+        <div class="meta"><span>${P[3].label}: ${trU(o.act[3])}</span><span>QTD: ${trU(o.act[4])}</span>${o.tu && !o.tlead ? '' : `<span${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>Target: ${trU(tTgt(o))}</span>`}<span>TB 2Q: ${o.base ? o.base + ' box' : '–'}/th</span><span>FC: <b data-tf="fcv">${trU(o.fcv)}</b> <span data-tf="ach">${achLine(o)}</span></span></div>
         <div class="ins">${[0, 1, 2].map(i => `<div><label>${mn[i]} <span>${mLbl(o.ck, i)}</span></label>${tIn(o, i)}</div>`).join('')}</div>
         <div data-tf="flag">${teamFlag(o)}${teamAuto(o)}</div><div class="nt" data-tf="rs" style="margin-top:4px">${teamRs(o)}</div>${(() => { const h = teamNoteCell(o, noteEdit); return h ? `<div class="nt" style="margin-top:4px">${h}</div>` : ''; })()}</div>`;
     const cardHtml = x => `<div class="acc${x.multi ? ' mgc' : ''}" ${x.multi ? `data-mgk="${esc(x.mc)}"` : `data-agk="${esc(x.codes[0].ls[0].cust_code)}"`}><div class="acc-h"><span>${x.multi ? `${esc(x.mn)}<br><span class="sub">target ${trU(x.a.tgt)}</span>` : accLbl(x.codes[0], x)}</span><span style="text-align:right"><span data-ag="fcv">${trU(x.a.fcv)}</span><br><span data-ag="ach">${achHtml(x.a.ach)}</span></span></div>
       ${x.codes.map(c => x.multi ? `<div class="mcode" data-agk="${esc(c.ls[0].cust_code)}"><div class="mcode-h"><span>${accLbl(c, x)}</span><span data-ag="fcv">${trU(c.g.fcv)}</span></div>${c.ls.map(lineCard).join('')}</div>` : c.ls.map(lineCard).join('')).join('')}</div>`;
     const lineRow = o => `<tr data-tl="${esc(o.key)}"${o.tu ? ` class="${o.tlead ? 'mlead' : 'msub'}"` : ''}><td class="l stick">&nbsp;&nbsp;${o.tu || o.rows[0].mg ? '&nbsp;&nbsp;' : ''}${esc(o.sku)}${tqChip(o)}<div class="mrs sub">${teamMRs(o)}</div><div data-tf="flag">${teamFlag(o)}${teamAuto(o)}</div></td>${q4(o.act, 'act')}<td class="act">${trU(o.act[4])}</td>${tTd(o)}<td class="grp muted">${o.base || '–'}</td>
-          ${[0, 1, 2].map(i => `<td class="in">${tIn(o, i)}</td>`).join('')}<td data-tf="fcv">${trU(o.fcv)}</td><td data-tf="ach"${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>${achHtml(tAch(o))}</td><td data-tf="gly">${grHtml(tGr(o, 'gLy'))}</td><td data-tf="gq">${grHtml(tGr(o, 'gQ'))}</td><td class="l rsn" data-tf="rs">${teamRs(o)}</td><td class="l nt${noteEdit ? ' in' : ''}">${teamNoteCell(o, noteEdit)}</td></tr>`;
+          ${[0, 1, 2].map(i => `<td class="in">${tIn(o, i)}</td>`).join('')}<td data-tf="fcv">${trU(o.fcv)}</td><td data-tf="ach"${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>${achLine(o)}</td><td data-tf="gly">${grLine(o, 0)}</td><td data-tf="gq">${grLine(o, 3)}</td><td class="l rsn" data-tf="rs">${teamRs(o)}</td><td class="l nt${noteEdit ? ' in' : ''}">${teamNoteCell(o, noteEdit)}</td></tr>`;
     const accHtml = x => (x.multi ? `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick">${mgLbl(x)}</td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>` : '')
       + x.codes.map(c => `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.ls[0].cust_code)}"><td class="l stick">${accLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td><td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td></td><td></td>` : accCells(c.g)}<td></td><td></td></tr>` + c.ls.map(lineRow).join('')).join('');
     // Vẽ trước TEAM_N account lớn nhất (theo target); "Xem thêm" nối tiếp vào bảng, không vẽ lại, không mất vị trí cuộn. Subtotal vẫn tính mọi dòng theo bộ lọc.
@@ -2368,12 +2377,12 @@ function viewFC(){
     const groups = mGroups(rows, sz);
     const tgtTd = r => `<td data-tgt="${r.id}" data-tip="${esc(r.mu ? MTIP(r) : r.tgtQ ? 'Target ' + nf0.format(Math.round(r.tgtQ)) + ' box' : '')}">${r.mu && !r.mlead ? '<span class="muted">·</span>' : trU(rowTgt(r))}</td>`;
     const skuCard = r => `<div class="sku${r.mu ? (r.mlead ? ' mlead' : ' msub') : ''}"><div class="n">${skuLbl(r)}</div>
-        <div class="meta"><span>${P[3].label}: ${trU(r.act[3])}</span><span>QTD: ${trU(r.act[4])}</span>${r.mu && !r.mlead ? '' : `<span${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>Target: ${trU(rowTgt(r))}</span>`}<span>TB 2Q: ${r.base ? r.base + ' box' : '–'}/th</span><span>FC: <b data-fcv="${r.id}">${trU(r.fcv)}</b> <span data-ach="${r.id}">${achHtml(rowAch(r))}</span></span></div>
+        <div class="meta"><span>${P[3].label}: ${trU(r.act[3])}</span><span>QTD: ${trU(r.act[4])}</span>${r.mu && !r.mlead ? '' : `<span${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>Target: ${trU(rowTgt(r))}</span>`}<span>TB 2Q: ${r.base ? r.base + ' box' : '–'}/th</span><span>FC: <b data-fcv="${r.id}">${trU(r.fcv)}</b> <span data-ach="${r.id}">${achRow(r)}</span></span></div>
         <div class="ins">${[0, 1, 2].map(i => `<div><label>${mn[i]} <span>${mLbl(ck(r), i)}</span></label>${inp(r, i)}</div>`).join('')}</div>
         <div class="flag" data-flag="${r.id}">${r.flag ? ico('alert') + ' ' + esc(r.flag) : ''}</div>${autoMk(r)}<div data-rs="${r.id}">${reasonCell(r, editable, true)}</div>${noteInp(r)}${rowPeerNotes(r)}</div>`;
     const codeLbl = (c, x) => `<span data-tip="Mã KH ${esc(c.rs[0].cust_code)}">${esc(c.rs[0].cust_name)}</span> ${chChip(c.rs[0].channel, x.multi)}`;
     const skuRow = (r, deep) => `<tr data-rid="${r.id}"${r.mu ? ` class="${r.mlead ? 'mlead' : 'msub'}"` : ''}><td class="l stick">&nbsp;&nbsp;${deep ? '&nbsp;&nbsp;' : ''}${skuLbl(r)}<div class="flag" data-flag="${r.id}">${r.flag ? ico('alert') + ' ' + esc(r.flag) : ''}</div>${autoMk(r)}</td>${q4(r.act, 'act')}<td class="act">${trU(r.act[4])}</td>${tgtTd(r)}<td class="grp muted">${r.base || '–'}</td>
-            ${[0, 1, 2].map(i => `<td class="in">${inp(r, i)}</td>`).join('')}<td data-fcv="${r.id}">${trU(r.fcv)}</td><td data-ach="${r.id}"${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>${achHtml(rowAch(r))}</td><td data-gly="${r.id}">${grHtml(rowGr(r, 0))}</td><td data-gq="${r.id}">${grHtml(rowGr(r, 3))}</td>
+            ${[0, 1, 2].map(i => `<td class="in">${inp(r, i)}</td>`).join('')}<td data-fcv="${r.id}">${trU(r.fcv)}</td><td data-ach="${r.id}"${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>${achRow(r)}</td><td data-gly="${r.id}">${grCell(r, 0)}</td><td data-gq="${r.id}">${grCell(r, 3)}</td>
             <td class="l" data-rs="${r.id}">${reasonCell(r, editable, false)}</td><td class="in l">${noteInp(r)}${rowPeerNotes(r)}</td></tr>`;
     if (MOBILE()) body.innerHTML = sbar + `<div class="mcards">${groups.map(x => x.multi
       ? `<div class="acc mgc" data-mgk="${esc(x.mc)}"><div class="acc-h"><span>${esc(x.mn)}<br><span class="sub">target ${trU(x.a.tgt)}</span></span><span style="text-align:right"><span data-ag="fcv">${trU(x.a.fcv)}</span><br><span data-ag="ach">${achHtml(x.a.ach)}</span></span></div>

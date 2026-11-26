@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.33.1 — tăng trưởng từng mã trong merge code
+- FC Input (từng MR + Cả team): dòng có FC + lịch sử sales luôn có Gr vs LYSP / Gr vs quý trước. Dòng dẫn của merge code giữ Gr tổng account, thêm dòng nhỏ "mã: …" là Gr riêng mã đó; các mã còn lại hiện Gr riêng mã (trước để "–").
+- %Ach vẫn tính theo merge code (target giao theo account): các mã không phải dòng dẫn ghi "·", rê chuột xem tính ở mã nào.
+- Kỳ so sánh không có sales mà có FC: ghi "mới" thay vì "–".
+
 ## Bản 4.33 + DB 19 — Rà soát raw: đơn trùng / nghi trùng
 - Mỗi lần admin nạp raw sales, app rà các dòng của quý FC + quý trước, theo từng MR (raw chia dòng theo MR ở địa bàn chung nên không tính là trùng):
   - **Trùng dòng**: cùng MR, số đơn (Order Number), lô (SAP Batch), số lượng, tiền, ngày xuất hiện ≥ 2 lần; hoặc 2 số đơn cùng số hoá đơn (Government Invoice Number).
