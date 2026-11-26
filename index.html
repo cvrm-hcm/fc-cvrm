@@ -1300,6 +1300,7 @@ class DemoStore {
   // Nộp FC tuần (bản 4.19): nhật ký Submit / duyệt / khoá kỳ, số FC theo brand lúc Submit
   logWk(period, rep, status){ (this.db.wlog ||= []).push({id: this.db.nextId++, period, rep_name: rep, status, at: nowIso(), by_email: this.user}); }
   async saveNote(period, cust_code, sku, note){ const l = ((this.db.notes ||= {})[period] ||= []), x = l.find(n => n.cust_code === cust_code && n.sku === sku && n.by_email === this.user); if (x) Object.assign(x, {note: note || '', at: nowIso()}); else l.push({period, cust_code, sku, by_email: this.user, note: note || '', at: nowIso()}); this.persist(); }
+  async bumpSnap(period, rep, brand, d){ const x = (this.db.snaps || []).find(s => s.period === period && s.rep_name === rep && s.brand === brand); if (x){ x.fcv = Math.max(0, Math.round(num(x.fcv) + d)); x.at = nowIso(); x.by_email = this.user; this.persist(); } }
   async saveSnaps(period, reps, rows){ const at = nowIso(); this.db.snaps = (this.db.snaps || []).filter(s => !(s.period === period && reps.includes(s.rep_name))).concat(rows.map(r => ({...r, at, by_email: this.user}))); this.persist(); }
   async customerNames(){ const m = new Map(); [...this.db.mapping, ...(this.db.seen || [])].forEach(x => { if (x.cust_name && !m.has(x.cust_code)) m.set(x.cust_code, x.cust_name); }); return [...m]; }
   async saveFC(period, mid, rec){ const t = (this.db.fc[period] ||= {}), o = t[mid] || {}, nb = norm(rec.note) !== norm(o.note) ? {note_by: this.user, note_at: nowIso()} : {note_by: o.note_by || null, note_at: o.note_at || null};
@@ -1445,6 +1446,7 @@ class CloudStore {
   // Số FC theo brand ở lần Submit (DB bản 13): xoá số cũ của các MR này rồi ghi mới
   // Ghi chú cả team (DB bản 14): mỗi người 1 ghi chú / account × SKU, server ghi tên + giờ
   async saveNote(period, cust_code, sku, note){ const {error} = await this.sb.from('fc_notes').upsert({period, cust_code, sku, by_email: lc(ME_REAL ? ME_REAL.email : ME.email), note: note || '', at: nowIso()}); if (error) throw error; }
+  async bumpSnap(period, rep, brand, d){ const {error} = await this.sb.rpc('fc_snap_bump', {p_period: period, p_rep: rep, p_brand: brand, p_delta: d}); if (error) throw error; }
   async saveSnaps(period, reps, rows){ for (const rep of reps){ const {error} = await this.sb.from('fc_snap').delete().eq('period', period).eq('rep_name', rep); if (error) throw error; } if (rows.length) await this.chunked('fc_snap', rows); }
   async saveTeam(team, patch){ const {data, error} = await this.sb.from('teams').update(patch).eq('team', team).select(); if (error) throw error;
     if (!data || !data.length){ const {error: e2} = await this.sb.from('teams').insert({team, name: team, ...patch}); if (e2) throw e2; } }
@@ -1753,7 +1755,7 @@ function scopeData(){
   D.wlog = (D.wlog || []).filter(e => !e.rep_name || seeR.has(e.rep_name)); D.snaps = (D.snaps || []).filter(s => seeR.has(s.rep_name));
 }
 var RB_T = 0;
-function build(){ clearTimeout(RB_T); RB_T = setTimeout(() => rbAutoSnap(), 4000); build0(); }
+function build(){ clearTimeout(RB_T); RB_T = setTimeout(() => { rbAutoSnap(); snapAutoFix(); }, 4000); build0(); }
 function build0(){
   scopeData(); WKX = null;
   { const pb = new Map(D.prices.map(p => [p.sku, p.brand])); D.mapping.forEach(m => { const b = pb.get(m.sku); if (b && m.brand !== b) m.brand = b; }); }   // brand theo công ty (bảng giá), không theo nhóm file team (bản 4.15.2)
@@ -1808,6 +1810,7 @@ function build0(){
   PEER = new Map(); for (const r of ALLROWS.concat(CO_ROWS)){ if (r.nl) continue; const k = peerKey(r); if (!PEER.has(k)) PEER.set(k, []); PEER.get(k).push(r); }
   for (const [k, rs] of PEER) if (new Set(rs.map(r => r.rep_name)).size < 2) PEER.delete(k);
   if (PEER.size){ for (const rs of PEER.values()) rs.forEach(derive); mergeUnits(ALLROWS); mergeUnits(CO_ROWS); }
+  if (ME) for (const r of ALLROWS.concat(CO_ROWS)) if (!r.nl && r.rep_name !== ME.rep_name && !saveTimers[r.id]) CO_BASE.set(r.id, num(r.fcv));   // 4.34: mốc FC dòng của MR khác
   setView();
 }
 // Danh sách merge → Map mã KH → {merge_code, merge_name}; chỉ giữ nhóm từ 2 mã (mã gốc tự thêm); tên merge trống thì lấy tên mã gốc
@@ -1943,7 +1946,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.33.1';
+const APP_VER = '4.34';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2513,11 +2516,23 @@ async function doSave(id){
 const SNAP_Q = new Set(); let snapTimer = null;
 function snapQueue(r){
   if (!r || r.nl || !wkOn() || !ME) return;
-  if (!(isAdmin() || r.rep_name === ME.rep_name)) return;   // MR chỉ ghi số của mình (quyền database)
+  if (!(isAdmin() || r.rep_name === ME.rep_name)){ snapBump(r); return; }   // MR chỉ ghi lại toàn bộ số của mình; dòng Địa bàn chung của MR khác → cộng chênh lệch FC (DB bản 20)
   SNAP_Q.add(r.rep_name); clearTimeout(snapTimer);
   snapTimer = setTimeout(() => { const reps = [...SNAP_Q]; SNAP_Q.clear(); saveSnaps(reps).catch(e => console.warn('fc_snap', e)); }, 2500);
 }
-async function flushSaves(){ if (snapTimer && SNAP_Q.size){ clearTimeout(snapTimer); snapTimer = null; const reps = [...SNAP_Q]; SNAP_Q.clear(); saveSnaps(reps).catch(e => console.warn('fc_snap', e)); }
+// 4.34: MR sửa dòng Địa bàn chung của đồng nghiệp → cộng chênh lệch FC vào fc_snap của đồng nghiệp (trước đây CFO / RFFM xem số cũ)
+const CO_BASE = new Map(), BUMP_Q = new Map(); let bumpTimer = null;
+function snapBump(r){
+  if (!CO_BASE.has(r.id) || !STORE.bumpSnap || !(MODE === 'demo' || D.dbv >= 20)) return;
+  const d = Math.round(num(r.fcv) - CO_BASE.get(r.id)); CO_BASE.set(r.id, num(r.fcv)); if (!d) return;
+  const k = r.rep_name + '|' + r.brand; BUMP_Q.set(k, (BUMP_Q.get(k) || 0) + d); clearTimeout(bumpTimer); bumpTimer = setTimeout(flushBumps, 2500);
+}
+function flushBumps(){
+  clearTimeout(bumpTimer); bumpTimer = null; const q = [...BUMP_Q]; BUMP_Q.clear();
+  return Promise.all(q.map(([k, d]) => { const [rep, brand] = k.split('|'); if (!d) return null;
+    return STORE.bumpSnap(PK, rep, brand, d).then(() => { const x = (D.snaps || []).find(z => z.period === PK && z.rep_name === rep && z.brand === brand); if (x){ x.fcv = Math.max(0, num(x.fcv) + d); x.at = nowIso(); } }).catch(e => console.warn('fc_snap_bump', e)); }));
+}
+async function flushSaves(){ if (BUMP_Q.size) flushBumps(); if (snapTimer && SNAP_Q.size){ clearTimeout(snapTimer); snapTimer = null; const reps = [...SNAP_Q]; SNAP_Q.clear(); saveSnaps(reps).catch(e => console.warn('fc_snap', e)); }
   for (const id of Object.keys(saveTimers)){ clearTimeout(saveTimers[id]); await doSave(Number(id)); } for (const k of Object.keys(tnFlush)){ clearTimeout(tnTimers[k]); await tnFlush[k](); } await Promise.all([...pending]); }
 addEventListener('beforeunload', e => { if (Object.keys(saveTimers).length || Object.keys(tnFlush).length){ e.preventDefault(); e.returnValue = ''; } });
 
@@ -4363,6 +4378,22 @@ async function saveSnaps(reps){
   await STORE.saveSnaps(PK, reps, rows); const at = nowIso();
   D.snaps = (D.snaps || []).filter(s => !reps.includes(s.rep_name)).concat(rows.map(r => ({...r, at})));
   return reps.length;
+}
+// 4.34: admin mở app → ghi lại fc_snap của MR nào lệch với số hiện tại (đồng nghiệp sửa Địa bàn chung, admin dời / nạp số, đổi target, nạp raw).
+// Giờ "cập nhật" giữ theo lần sửa FC cuối của dòng MR đó, không lấy giờ admin mở app.
+let SNAP_FIX_KEY = '';
+async function snapAutoFix(){
+  if (!wkOn() || !isAdmin() || !ALLROWS || !D || !STORE.saveSnaps) return;
+  const by = new Map(); (D.snaps || []).filter(s => s.period === PK).forEach(s => by.set(s.rep_name + '|' + s.brand, s));
+  const reps = [...new Set((D.snaps || []).filter(s => s.period === PK).map(s => s.rep_name))].filter(rep => ALLROWS.some(r => r.rep_name === rep && !r.nl));
+  const stale = reps.filter(rep => { const now = snapRows(rep), old = [...by.values()].filter(s => s.rep_name === rep);
+    if (now.length !== old.length) return true;
+    return now.some(n => { const o = by.get(rep + '|' + n.brand); return !o || ['fcv', 'tgt', 'act_ly', 'act_lq', 'act_qtd', 'n_rows', 'n_filled'].some(f => Math.abs(num(n[f]) - num(o[f])) > 1); }); });
+  if (!stale.length) return; const sig = stale.join('|') + stale.map(r => snapRows(r).map(x => x.fcv).join()).join(); if (sig === SNAP_FIX_KEY) return; SNAP_FIX_KEY = sig;
+  const lastAt = rep => { const t = ALLROWS.filter(r => r.rep_name === rep && !r.nl).reduce((m, r) => Math.max(m, Date.parse(r.f && r.f.updated_at) || 0), 0); return t ? new Date(t).toISOString() : nowIso(); };
+  try { const rows = stale.flatMap(rep => { const at = lastAt(rep); return snapRows(rep).map(x => ({...x, at})); });
+    await STORE.saveSnaps(PK, stale, rows); D.snaps = (D.snaps || []).filter(s => !(s.period === PK && stale.includes(s.rep_name))).concat(rows);
+    console.info('fc_snap auto-fix', stale.length, 'MR'); } catch(e){ SNAP_FIX_KEY = ''; console.warn('snapAutoFix', e); }
 }
 function snapList(reps, wkOf){
   const by = new Map(); (D.snaps || []).filter(s => s.period === PK).forEach(s => { if (!by.has(s.rep_name)) by.set(s.rep_name, []); by.get(s.rep_name).push(s); });

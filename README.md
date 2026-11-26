@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.34 – Số FC CFO / RFFM xem luôn khớp số mới nhất (DB bản 20)
+- MR sửa dòng Địa bàn chung của đồng nghiệp → số FC theo brand (fc_snap) của đồng nghiệp cập nhật theo (hàm `fc_snap_bump`, chỉ cho MR cùng account × SKU, RFFM, admin).
+- Admin mở app → tự ghi lại số FC theo brand của MR nào đang lệch số hiện tại (đồng nghiệp sửa trước đây, admin dời / nạp số, nạp raw, đổi target). Giờ cập nhật giữ theo lần sửa FC cuối.
+- Chạy `migration_v20.sql`.
+
 ## Bản 4.33.1 — tăng trưởng từng mã trong merge code
 - FC Input (từng MR + Cả team): dòng có FC + lịch sử sales luôn có Gr vs LYSP / Gr vs quý trước. Dòng dẫn của merge code giữ Gr tổng account, thêm dòng nhỏ "mã: …" là Gr riêng mã đó; các mã còn lại hiện Gr riêng mã (trước để "–").
 - %Ach vẫn tính theo merge code (target giao theo account): các mã không phải dòng dẫn ghi "·", rê chuột xem tính ở mã nào.
