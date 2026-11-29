@@ -1711,8 +1711,9 @@ const grRow = (filled, fc, base) => !filled ? '<span class="muted">–</span>' :
 const achRow = r => r.mu && !r.mlead ? `<span class="muted" data-tip="%Ach tính chung theo merge code ở dòng mã ${esc((r.mu.rows.find(x => x.mlead) || {}).cust_code || r.mc)} (target giao theo account)">·</span>` : achHtml(rowAch(r));
 const achLine = o => o.tu && !o.tlead ? `<span class="muted" data-tip="${esc(tTip(o))}">·</span>` : achHtml(tAch(o));
 // dòng dẫn của merge code: Gr tổng account (như cũ) + dòng nhỏ "mã này" là Gr riêng mã; các mã còn lại: Gr riêng mã
-const grCell = (r, i) => r.mu && r.mlead && r.mu.rows.length > 1 ? `<span data-tip="Tổng merge code ${esc(r.mc)} (${r.mu.rows.length} mã); dòng dưới: riêng mã ${esc(r.cust_code)}">${grHtml(rowGr(r, i))}</span><div class="sub grown">mã: ${grRow(r.filled, r.fcv, r.act[i])}</div>` : grRow(r.filled, r.fcv, r.act[i]);
-const grLine = (o, i) => o.tu && o.tlead ? `<span data-tip="${esc(tTip(o))}; dòng dưới: riêng mã ${esc(o.cust_code)}">${grHtml(tGr(o, i ? 'gQ' : 'gLy'))}</span><div class="sub grown">mã: ${grRow(o.filled, o.fcv, o.act[i])}</div>` : grRow(o.filled, o.fcv, o.act[i]);
+const grCell = (r, i) => grRow(r.filled, r.fcv, r.act[i]);   // 4.36: dòng SKU so với chính mã (kênh) đó kỳ trước; tổng merge code ở dòng BV
+const grLine = (o, i) => grRow(o.filled, o.fcv, o.act[i]);
+const accGr = (g, i) => grRow(g.filled > 0, g.fcv, g.act[i]);   // dòng tổng kênh / BV: cùng cách hiển thị với dòng SKU
 const rowGr = (r, i) => { const m = r.mu; if (m && !r.mlead) return null; return (m ? m.filled : r.filled) ? growth(m ? m.fcv : r.fcv, m ? m.act[i] : r.act[i]) : null; };
 const MTIP = r => { if (!r.mu) return ''; const mv = r.mu.rows.filter(x => x.tgtMv).map(x => x.cust_code);
   return r.mlead ? `Tính theo merge code ${r.mc}: cộng ${r.mu.rows.length} mã (${r.mu.rows.map(x => x.cust_code).join(' + ')})${mv.length ? `. Target của mã ${mv.join(', ')} (không có sales 4 quý) tính ở dòng này` : ''}` : `Tính chung ở dòng mã ${r.mu.lead.cust_code} (merge code ${r.mc})${r.tgtMv ? ', target của mã này đã chuyển sang mã có sales' : ''}`; };
@@ -1948,7 +1949,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.35';
+const APP_VER = '4.36';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2158,7 +2159,7 @@ function paintLine(o){ const row = $$('#fc-body [data-tl]').find(x => x.dataset.
   const set = (k, h) => $$(`[data-tf="${k}"]`, row).forEach(c => c.innerHTML = h);
   set('fcv', trU(o.fcv)); set('ach', achLine(o)); set('gly', grLine(o, 0)); set('gq', grLine(o, 3)); set('flag', teamFlag(o) + teamAuto(o)); set('rs', teamRs(o)); }
 function setAgg(el, g){ const set = (f, h) => { const c = $(`[data-ag="${f}"]`, el); if (c) c.innerHTML = h; };
-  set('fcv', trU(g.fcv)); set('ach', achHtml(g.ach)); set('gly', grHtml(g.gLy)); set('gq', grHtml(g.gQ)); }
+  set('fcv', trU(g.fcv)); set('ach', achHtml(g.ach)); set('gly', accGr(g, 0)); set('gq', accGr(g, 3)); }
 // Cả team: gộp dòng của các MR theo account × SKU → full sale account (không chia ratio)
 function teamCalc(o){
   const has = (r, i) => { const x = r.f['m' + (i + 1)]; return x !== null && x !== undefined && x !== ''; }, sum = f => o.rows.reduce((t, r) => t + num(f(r)), 0);
@@ -2340,7 +2341,7 @@ function viewFC(){
   const head = `<tr><th class="l stick" data-tip="${SZ_TIP}">Account / SKU ↓</th>${P.slice(0, 4).map((p, i) => `<th class="${i < 3 ? 'ho' : ''}">${p.label}</th>`).join('')}<th>QTD</th><th>Target</th><th class="grp" data-tip="TB box/tháng 2 quý gần nhất">TB 2Q<br>/tháng</th>
       ${mn.map((x, i) => `<th class="${MST[i] === 'closed' ? 'closed' : ''}" data-tip="${esc(mTip(i))}">${mHead(i)}</th>`).join('')}
       <th>FC</th><th class="h-ach">%Ach</th><th class="h-gr" data-tip="FC vs ${P[0].label}">Gr vs LYSP</th><th class="h-gr">Gr vs ${P[3].label}</th><th class="l">Lý do</th><th class="l">Note</th></tr>`;
-  const accCells = g => `<td data-ag="fcv">${trU(g.fcv)}</td><td data-ag="ach">${achHtml(g.ach)}</td><td data-ag="gly">${grHtml(g.gLy)}</td><td data-ag="gq">${grHtml(g.gQ)}</td>`;
+  const accCells = g => `<td data-ag="fcv">${trU(g.fcv)}</td><td data-ag="ach">${achHtml(g.ach)}</td><td data-ag="gly">${accGr(g, 0)}</td><td data-ag="gq">${accGr(g, 3)}</td>`;
   if (!rows.length) body.innerHTML = `<div class="card sub">Không có dòng nào${F !== 'all' || q || VIEW.fcBrand || (team && VIEW.fcTerr) ? ' theo bộ lọc này' : ''}.</div>`;
   else if (team){
     const lines = teamLines(rows); FC_VIEW.lines = new Map(lines.map(o => [o.key, o])); teamUnits(lines);
@@ -2365,7 +2366,7 @@ function viewFC(){
     const lineRow = o => `<tr data-tl="${esc(o.key)}"${o.tu ? ` class="${o.tlead ? 'mlead' : 'msub'}"` : ''}><td class="l stick">&nbsp;&nbsp;${o.tu || o.rows[0].mg ? '&nbsp;&nbsp;' : ''}${esc(o.sku)}${tqChip(o)}<div class="mrs sub">${teamMRs(o)}</div><div data-tf="flag">${teamFlag(o)}${teamAuto(o)}</div></td>${q4(o.act, 'act')}<td class="act">${trU(o.act[4])}</td>${tTd(o)}<td class="grp muted">${o.base || '–'}</td>
           ${[0, 1, 2].map(i => `<td class="in">${tIn(o, i)}</td>`).join('')}<td data-tf="fcv">${trU(o.fcv)}</td><td data-tf="ach"${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>${achLine(o)}</td><td data-tf="gly">${grLine(o, 0)}</td><td data-tf="gq">${grLine(o, 3)}</td><td class="l rsn" data-tf="rs">${teamRs(o)}</td><td class="l nt${noteEdit ? ' in' : ''}">${teamNoteCell(o, noteEdit)}</td></tr>`;
     const accHtml = x => (x.multi ? `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick">${mgLbl(x)}</td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>` : '')
-      + x.codes.map(c => `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.ls[0].cust_code)}"><td class="l stick">${accLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td><td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td></td><td></td>` : accCells(c.g)}<td></td><td></td></tr>` + c.ls.map(lineRow).join('')).join('');
+      + x.codes.map(c => `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.ls[0].cust_code)}"><td class="l stick">${accLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td><td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td><td></td></tr>` + c.ls.map(lineRow).join('')).join('');
     // Vẽ trước TEAM_N account lớn nhất (theo target); "Xem thêm" nối tiếp vào bảng, không vẽ lại, không mất vị trí cuộn. Subtotal vẫn tính mọi dòng theo bộ lọc.
     const sig = [VIEW.fcTerr, VIEW.fcBrand, VIEW.fcFlt, VIEW.fcSearch].join('|'); if (VIEW.fcTeamSig !== sig){ VIEW.fcTeamSig = sig; VIEW.fcTeamN = TEAM_N; }
     const mob = MOBILE(), n0 = Math.min(accs.length, VIEW.fcTeamN);
@@ -2398,7 +2399,7 @@ function viewFC(){
         if (x.multi) html += `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick"><b>${esc(x.mn)}</b></td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>`;
         for (const c of x.codes){
           html += `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.k)}"><td class="l stick">${x.multi ? '<span class="mgi">↳</span>' : ''}${codeLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td>
-            <td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td></td><td></td>` : accCells(c.g)}<td></td><td></td></tr>`;
+            <td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td><td></td></tr>`;
           for (const r of c.rs) html += skuRow(r, x.multi);
         }
       }

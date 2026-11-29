@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.36 – Tăng trưởng trong merge code gọn lại
+- Dòng SKU: Gr so với chính SKU đó ở kênh (mã KH) đó kỳ trước, bỏ dòng phụ "mã:".
+- Dòng tổng từng kênh (mã KH): thêm Gr vs LYSP, Gr vs quý trước của kênh đó.
+- Dòng tổng BV (merge code): Gr của cả BV. Kỳ trước chưa có sales ghi "mới".
+
 ## 4.35 – FC Input: bấm tên account xem chi tiết
 - Bấm dòng tổng account / merge code (máy tính) hoặc đầu thẻ account (điện thoại) → mở chi tiết account như Dashboard: Target, FC, %Ach, Act. QTD, TB 2Q, LYSP, FY/YTD, từng brand, tín hiệu cần chú ý.
 - Lọc theo brand đang chọn ở FC Input.
