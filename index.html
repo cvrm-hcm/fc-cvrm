@@ -810,6 +810,8 @@ html:has(.modal-bg),body:has(.modal-bg){overflow:hidden}
 /* 4.33: rà soát raw */
 .dupban{margin-bottom:10px}.dupt .dup-st{min-width:170px}.dupt .dup-nt{margin-top:4px;width:100%;min-width:170px}
 .grown{font-size:var(--fs1);white-space:nowrap}.grown .gr{font-weight:500}
+#fc-body :is(tr.mg, tr.acc) > td.stick, #fc-body :is(.acc-h, .mcode-h){cursor:pointer}
+#fc-body :is(tr.mg, tr.acc) > td.stick:hover, #fc-body :is(.acc-h, .mcode-h):hover > span:first-child{color:var(--navy2);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1946,7 +1948,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.34';
+const APP_VER = '4.35';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2403,6 +2405,11 @@ function viewFC(){
       body.innerHTML = `<div class="tw"><table class="t${VIEW.fcHist ? '' : ' nohist'}"><thead>${head}${stot}</thead><tbody>${html}</tbody></table></div>`; }
   }
   fixStot($('table.t', body));
+  // 4.35: bấm tên account (dòng tổng account / merge code) → xem chi tiết account như Dashboard
+  body.onclick = e => { const h = e.target.closest('tr.mg > td.stick, tr.acc > td.stick, .acc-h, .mcode-h'); if (!h || e.target.closest('input, select, textarea, button, a')) return;
+    const box = h.closest('[data-mgk], [data-agk]'); if (!box) return; let code = box.dataset.mgk;
+    if (!code){ const k = box.dataset.agk.split('|')[0], r = ROWS.find(x => x.cust_code === k); code = r ? (r.mc || r.cust_code) : k; }
+    bvDetail(code, {brand: VIEW.fcBrand || ''}); };
   $('#f-rep') && ($('#f-rep').onchange = e => { VIEW.fcRep = e.target.value; viewFC(); });
   $$('[data-fsh]', v).forEach(b => b.onclick = () => { VIEW.fcShared = b.dataset.fsh === '1'; VIEW.fcFlt = 'active'; viewFC(); });
   $$('[data-fm]', v).forEach(b => b.onclick = () => { VIEW.fcMode = b.dataset.fm; lsSet('fcapp_mode', VIEW.fcMode); viewFC(); });
@@ -4936,11 +4943,12 @@ function bvBrandRows(rows){
     return line(esc(x.b), 'BHYT + Self-pay', x.g, [], 'bvt', true) + [...chs].sort((p, q) => chOrd(p[0]) - chOrd(q[0])).map(([c, rs]) => line('', '↳ ' + esc(c), sum(rs), rs, 'bvc', false)).join('');
   }).join('');
 }
-function bvDetail(code){
-  const fil = r => (!VIEW.dBrand || r.brand === VIEW.dBrand) && (!VIEW.dCh || (r.channel || '(chưa gán)') === VIEW.dCh);
+function bvDetail(code, opt){
+  const fB = opt ? (opt.brand || '') : VIEW.dBrand, fC = opt ? '' : VIEW.dCh;   // 4.35: mở từ FC Input → lọc theo brand đang chọn ở FC Input
+  const fil = r => (!fB || r.brand === fB) && (!fC || (r.channel || '(chưa gán)') === fC);
   const rows = ROWS.filter(r => (r.mc || r.cust_code) === code && fil(r)); const o = accAnalysis(rows)[0]; if (!o) return; const multi = o.codes.size > 1;
   const mini = (l, v, d) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
-  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0" data-tip="Mã KH ${esc([...o.codes].join(', '))}">${esc(bvName(o.name))}</h3><div class="sub">${esc(typeLabel(accType(o)))} · ${esc([...o.chs].sort(chSort).map(chLabel).join(', ') || 'chưa gán kênh')} · MR: ${esc([...o.reps].join(', '))}${VIEW.dBrand || VIEW.dCh ? ` · đang lọc ${esc([VIEW.dBrand, VIEW.dCh].filter(Boolean).join(', '))}` : ''}</div></div><div class="acts" style="margin:0">${lvChip(o.level)}<button class="btn sm" data-a="close">Đóng</button></div></div>
+  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0" data-tip="Mã KH ${esc([...o.codes].join(', '))}">${esc(bvName(o.name))}</h3><div class="sub">${esc(typeLabel(accType(o)))} · ${esc([...o.chs].sort(chSort).map(chLabel).join(', ') || 'chưa gán kênh')} · MR: ${esc([...o.reps].join(', '))}${fB || fC ? ` · đang lọc ${esc([fB, fC].filter(Boolean).join(', '))}` : ''}</div></div><div class="acts" style="margin:0">${lvChip(o.level)}<button class="btn sm" data-a="close">Đóng</button></div></div>
     <div class="bvd-k">${mini(`Target ${P[4].label}`, big(o.tgt))}${mini(`FC ${P[4].label}`, big(o.fcv), o.tgt ? achHtml(o.ach) : 'không có target')}${mini('Act. QTD', big(o.qtd), `đến ${ASOF_DM}`)}${mini('TB 2Q', big(o.pace), o.vsPace !== null ? `FC ${o.vsPace >= 0 ? 'cao' : 'thấp'} hơn TB 2Q ${pct(Math.abs(o.vsPace))}` : o.base < RISK.mat ? 'ít sales 2Q gần nhất' : '')}${mini(`LYSP · ${P[0].label}`, big(o.ly), `Gr ${grHtml(o.gLy)}`)}${((L, y) => mini(L.fc, y.filled ? big(y.fy) : '–', `${L.gr} ${grHtml(y.g)}`))(ytdLbl(), ytdAgg(o.rows))}</div>
     ${o.sig.length ? `<div class="bvd-s">${sigHtml(o)}${topicHtml(o)}</div>` : ''}
     <div class="grid2"><div><h4>Sales by quarter</h4><div class="legend"><span><i style="background:var(--s1)"></i>Act.</span><span><i style="background:var(--s2)"></i>FC remain</span><span><i class="tick"></i>Target</span></div>${qChartHtml(o, 170)}</div>

@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.35 – FC Input: bấm tên account xem chi tiết
+- Bấm dòng tổng account / merge code (máy tính) hoặc đầu thẻ account (điện thoại) → mở chi tiết account như Dashboard: Target, FC, %Ach, Act. QTD, TB 2Q, LYSP, FY/YTD, từng brand, tín hiệu cần chú ý.
+- Lọc theo brand đang chọn ở FC Input.
+
 ## 4.34 – Số FC CFO / RFFM xem luôn khớp số mới nhất (DB bản 20)
 - MR sửa dòng Địa bàn chung của đồng nghiệp → số FC theo brand (fc_snap) của đồng nghiệp cập nhật theo (hàm `fc_snap_bump`, chỉ cho MR cùng account × SKU, RFFM, admin).
 - Admin mở app → tự ghi lại số FC theo brand của MR nào đang lệch số hiện tại (đồng nghiệp sửa trước đây, admin dời / nạp số, nạp raw, đổi target). Giờ cập nhật giữ theo lần sửa FC cuối.
