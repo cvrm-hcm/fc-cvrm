@@ -2,6 +2,12 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.38 – Thẻ Tools + sửa thanh tab điện thoại bị kẹt ẩn
+- FC POA và Ước tính thưởng gom vào thẻ **Tools** (chọn tool ở đầu trang, nhớ tool dùng gần nhất). Thêm tool mới: thêm 1 dòng vào `TOOLS`.
+- Thanh thẻ: FC Input · Listing · Dashboard · Tools · Admin.
+- Điện thoại: ô đang gõ bị app vẽ lại (tự lưu / làm mới) không còn làm thanh tab dưới đáy kẹt ẩn; đổi trang luôn hiện lại thanh tab.
+- Rà soát tự động mọi vai trò (Admin, RFFM, MR, CFO) × mọi thẻ trên điện thoại và máy tính: đủ thẻ, thanh tab hiện, không tràn ngang, không lỗi JS.
+
 ## 4.37.2 – Sửa lỗi mất thẻ FC POA / Thưởng / Admin
 - Bản 4.37.1 làm ẩn các thẻ sau Dashboard. Đã hiện lại đủ.
 

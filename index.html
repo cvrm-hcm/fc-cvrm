@@ -859,6 +859,13 @@ select.lss:disabled{cursor:default;opacity:.9}
 
 .lse{justify-content:flex-start;flex-wrap:wrap;text-align:left}.lse span{white-space:nowrap}.lscw{min-width:0}
 @media(max-width:760px){.lse input{font-size:14px;padding:3px 6px}.lsmch{grid-template-columns:78px minmax(0,1fr)}}
+
+/* 4.38: thẻ Tools */
+.toolnav{display:flex;gap:6px;margin:0 0 12px;padding:4px;background:var(--line2);border-radius:var(--r2);width:max-content;max-width:100%;overflow-x:auto}
+.toolnav button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:var(--fs3);font-weight:600;color:var(--ink2);padding:7px 14px;border-radius:calc(var(--r2) - 2px);cursor:pointer;white-space:nowrap}
+.toolnav button.on{background:#fff;color:var(--hdr-ink);box-shadow:0 1px 2px rgba(27,49,87,.12)}
+.toolnav button svg{width:16px;height:16px}
+@media(max-width:760px){.toolnav{width:100%}.toolnav button{flex:1;justify-content:center;padding:8px 8px}}
 </style>
 </head>
 <body>
@@ -979,6 +986,7 @@ function gapHtml(g){ if (g === null || g === undefined) return '<span class="mut
 function gapText(g){ if (g === null || g === undefined) return 'chưa có target'; if (Math.abs(g) < 5e4) return 'đạt target'; return g < 0 ? `<span class="gap neg">gap ${big(-g)} vs target</span>` : `<span class="gap pos">vượt target ${big(g)}</span>`; }
 // 4.26: bộ icon nét mảnh (SVG 16px, cùng màu chữ) thay emoji / ký tự ở nút và nhãn; chuỗi copy sang Zalo, tooltip, option vẫn giữ ký tự
 const ICN = {
+  grid: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/>',
   search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/>',
   user: '<circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.6-2.8 2.6-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/>',
   back: '<path d="M6 3.5L2.5 7 6 10.5"/><path d="M2.5 7h7.3a3.5 3.5 0 0 1 0 7H8"/>',
@@ -2008,7 +2016,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.37.2';
+const APP_VER = '4.38';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2036,7 +2044,12 @@ addEventListener('scroll', () => {
 // 4.26: đang gõ số trên điện thoại thì ẩn thanh tab dưới đáy (bàn phím đẩy thanh lên, che ô nhập)
 const isTyping = el => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit|range|color)$/.test(el.type)));
 document.addEventListener('focusin', e => { if (isTyping(e.target)) document.body.classList.add('kb'); });
-document.addEventListener('focusout', () => setTimeout(() => { if (!isTyping(document.activeElement)) document.body.classList.remove('kb'); }, 120));
+document.addEventListener('focusout', () => setTimeout(kbSync, 120));
+// 4.37.3: ô đang gõ bị vẽ lại (tự lưu, làm mới) thì trình duyệt không báo focusout → thanh tab kẹt ẩn. Đồng bộ lại theo ô đang focus thật.
+function kbSync(){ const t = isTyping(document.activeElement); document.body.classList.toggle('kb', t); return t; }
+addEventListener('touchstart', () => setTimeout(kbSync, 300), {passive: true});
+addEventListener('scroll', () => { if (document.body.classList.contains('kb')) kbSync(); }, {passive: true});
+setInterval(() => { if (document.body.classList.contains('kb')) kbSync(); }, 1500);
 // Quay lại tab app sau ≥ 1 phút: tự làm mới (trừ khi đang ở Admin, đang mở hộp thoại hoặc có ô lưu lỗi)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden'){ HIDDEN_AT = Date.now(); flushSaves().catch(() => {}); return; }   // 4.25.4: rời app (điện thoại chuyển app) → lưu ngay ô đang chờ
@@ -2101,17 +2114,24 @@ function passwordDialog(force){
       try { await STORE.setPassword(p1); bg.remove(); toast('Đã đổi mật khẩu'); res(true); } catch(err){ m.textContent = 'Lỗi: ' + err.message; } });
   });
 }
-const TAB_IC = {fc: 'edit', ls: 'list', dash: 'chart', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
+// 4.38: FC POA, Thưởng (và tool sau này) gom vào 1 thẻ Tools. Thêm tool mới: thêm 1 dòng vào TOOLS.
+const TOOLS = [{k: 'poa', l: 'FC POA', ic: 'slides', on: () => poaOn(), view: () => viewPOA()}, {k: 'inc', l: 'Ước tính thưởng', ic: 'award', on: () => incOn(), view: () => viewINC()}];
+const toolsOn = () => TOOLS.filter(t => t.on()), isTool = k => TOOLS.some(t => t.k === k);
+const TAB_IC = {fc: 'edit', ls: 'list', dash: 'chart', tool: 'grid', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
 function render(){
-  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); if (poaOn()) tabs.push(['poa', 'FC POA']); if (incOn()) tabs.push(['inc', 'Thưởng']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
-  if (!tabs.find(t => t[0] === VIEW.tab)) VIEW.tab = 'fc';
+  document.body.classList.remove('tbh'); setTimeout(kbSync, 0);   // 4.37.3: đổi trang luôn hiện lại thanh tab
+  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); const tls = toolsOn(); if (tls.length) tabs.push(['tool', 'Tools']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
+  if (VIEW.tab === 'tool') VIEW.tab = (tls.find(t => t.k === VIEW.lastTool) || tls[0] || {k: 'fc'}).k;
+  if (!tabs.find(t => t[0] === VIEW.tab) && !tls.some(t => t.k === VIEW.tab)) VIEW.tab = 'fc';
+  if (isTool(VIEW.tab)) VIEW.lastTool = VIEW.tab;
   const dl = wkOn() ? wkDlText() : s.deadline ? ` · deadline ${ddmm(s.deadline)}` : '';   // bản 4.20: header theo hạn nộp FC tuần
   const wkN = wkBadgeN(), lsN = tabs.some(t => t[0] === 'ls') ? lstLateN() : 0, tabLbl = (k, l) => k === 'dash' && wkN ? `${l}<span class="n" data-tip="CFO: MR trễ / chưa nộp FC tuần vừa rồi">${wkN}</span>` : k === 'ls' && lsN ? `${l}<span class="n" data-tip="BV quá ngày listing dự kiến">${lsN}</span>` : l;
   $('#app').innerHTML = `<header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
     <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${dl}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
-    <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k ? 'on' : ''}" data-tab="${k}">${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
+    <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}">${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
     <div class="who"><span class="me"><b>${esc(ME.rep_name)}</b> <span class="pill">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span><span class="btns">${canAsMR() ? `<button class="btn ghost sm" id="asmr" data-tip="${asMR() ? 'Về giao diện admin (xem cả team, Admin)' : 'Xem và nhập FC của bạn giống MR: chỉ dòng của bạn, Dashboard của tôi, hạn nộp FC tuần'}">${asMR() ? ico('back') + ' <span class="lb">Giao diện </span>Admin' : ico('user') + ' <span class="lb">Giao diện </span>MR'}</button>` : ''}${selfOn() ? `<button class="btn ghost sm" id="lookup" data-tip="Tra cứu địa bàn: mã KH / SĐT / tên PK, BV → đã có ai phụ trách chưa">${ico('search')}<span class="lb"> Tra cứu</span></button>` : ''}<button class="btn ghost sm rf" id="refresh" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="lb"> Làm mới</span><span class="t">${hhmm(LOADED_AT)}</span></button>${MODE === 'cloud' ? '<button class="btn ghost sm" id="chpw" aria-label="Đổi mật khẩu" data-tip="Đổi mật khẩu">' + ico('key') + '<span class="lb"> Đổi mật khẩu</span></button>' : ''}<button class="btn ghost sm" id="logout">Đăng xuất</button></span></div></header>
-    <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div><div id="view"></div></main>`;
+    <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main>`;
+  $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
   $$('.tab').forEach(b => b.onclick = () => { VIEW.tab = b.dataset.tab; document.body.classList.remove('tbh'); render(); });
   $('#wkban').onclick = onWkBanner; wkSchedule(); dupBind(); $('#asmr') && ($('#asmr').onclick = toggleAsMR);
   $('#logout').onclick = async () => { await flushSaves(); await STORE.signOut(); renderLogin(); };
