@@ -1338,6 +1338,7 @@ main input:is([type=text],[type=number],[type=search],[type=date],[type=email],:
 .rtl{margin:10px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .rtbg .modal{max-width:520px}
 .rtbg h3 .i{color:#b46a1f;vertical-align:-2px}
+.rtacts{flex-wrap:wrap}.rtacts .btn{flex:1 1 220px}
 </style>
 </head>
 <body>
@@ -2354,7 +2355,7 @@ function rtApply(){
         else if (/^t[123]$/.test(f)) el.value = v === null || v === undefined || v === '' ? '' : el.dataset.tmtd !== undefined ? Math.max(0, num(v) - num(el.dataset.tmtd)) : v;
         else if (f === 'note') el.value = r.f.note || ''; });
       $$(`[data-fcv="${r.id}"]`).forEach(x => x.innerHTML = trU(r.fcv)); for (const z of r.mu ? r.mu.rows : [r]) paintRow(z); fcRefreshTotals(r); }
-    const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(FC_VIEW && FC_VIEW.rep || ME.rep_name);
+    const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(VIEW.fcRep || ME.rep_name);
   }
   setTimeout(() => done.forEach(r => $$(`input[data-id="${r.id}"], tr[data-rid="${r.id}"]`).forEach(el => { el.classList.add('rtnew'); setTimeout(() => el.classList.remove('rtnew'), 2600); })), 30);
   const al = [...accs]; toast(`${[...who].join(', ')} vừa cập nhật FC · ${al.slice(0, 2).join(', ')}${al.length > 2 ? ` +${al.length - 2}` : ''}`, 3200);
@@ -2550,7 +2551,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.45';
+const APP_VER = '4.46';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2745,11 +2746,11 @@ const nextLbl = () => [...new Set(vTeams().map(t => TC[t] && TC[t].nextDM).filte
 const fcScope = rep => rep === TEAM ? ROWS : ROWS.filter(r => r.rep_name === rep);
 function fcKpiHtml(rep){
   const team = rep === TEAM, mine = fcScope(rep), a = agg(mine);
-  const nNeed = mine.filter(r => r.needReason).length, nEmpty = mine.filter(r => r.unfilledHist).length;
+  const nNeed = mine.filter(r => r.needReason).length, nEmpty = mine.filter(r => r.unfilledHist).length, nRt = team ? 0 : ratioOffList(mine).length;
   const tgtNote = team ? `${new Set(mine.map(r => r.cust_code + '|' + r.sku)).size} account × SKU · ${new Set(mine.map(r => r.rep_name)).size} MR` : `${a.n} dòng account × SKU`;
   const more = `<button class="btn sm kmore" data-k="more" aria-expanded="${!!VIEW.fcKpiOpen}">${VIEW.fcKpiOpen ? 'Thu gọn' : 'Chi tiết'}</button>`;
   if (VIEW.fcKpiOpen){
-    const todo = `<div class="kpi"><div class="l">Việc cần xử lý</div><div class="v">${nNeed + nEmpty ? `<span ${nNeed ? 'style="color:var(--critical)"' : ''}>${nNeed + nEmpty}</span> <span class="sub" style="font-size:13px;font-weight:500">dòng</span>` : '<span style="color:var(--up)">✓</span>'}</div><div class="d">${nNeed ? `<span class="warn">${nNeed} dòng cần chọn lý do</span>` : 'Không có dòng cần lý do'}${nEmpty ? ` · <span class="warn">${nEmpty} dòng chưa nhập FC</span>` : ''}</div><div class="d">Xử lý hết mới submit được</div></div>`;
+    const todo = `<div class="kpi"><div class="l">Việc cần xử lý</div><div class="v">${nNeed + nEmpty + nRt ? `<span ${nNeed ? 'style="color:var(--critical)"' : ''}>${nNeed + nEmpty + nRt}</span> <span class="sub" style="font-size:13px;font-weight:500">dòng</span>` : '<span style="color:var(--up)">✓</span>'}</div><div class="d">${nNeed ? `<span class="warn">${nNeed} dòng cần chọn lý do</span>` : 'Không có dòng cần lý do'}${nEmpty ? ` · <span class="warn">${nEmpty} dòng chưa nhập FC</span>` : ''}</div><div class="d">Xử lý hết mới submit được</div></div>`;
     return `<div class="kopen">${more}</div>` + kpiBlocks(a, {tgtNote, fcNote: `đã nhập ${a.filled}/${a.n} dòng`, third: todo}) + monthStrip(a);
   }
   // Dải 1 hàng: đủ để biết đang ở đâu, bảng nhập lên ngay màn hình đầu
@@ -2757,7 +2758,8 @@ function fcKpiHtml(rep){
   const meter = (x, cls, mk, mkTip) => { const has = x !== null && x !== undefined && isFinite(x), c = cls || achClass(x);
     return `<span class="km"><span class="pbar">${has ? `<i class="${c}" style="width:${Math.max(0, Math.min(100, x * 100))}%"></i>` : ''}${mk !== undefined ? `<s style="left:calc(${Math.min(100, mk * 100)}% - 1px)" data-tip="${esc(mkTip || '')}"></s>` : ''}</span><b class="mv ${has ? c : ''}">${has ? pct1(x) : '–'}</b></span>`; };
   const todo = [nNeed ? `<a href="#" class="kt bad" data-k="need" data-tip="FC lệch nhiều so với TB 2Q: chọn lý do trước khi submit (Khác thì ghi Note)">${ico('alert')} ${nNeed} dòng cần lý do</a>` : '',
-    nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="Có sales 2 quý gần nhất / target nhưng chưa nhập FC: nhập số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng chưa nhập FC</a>` : ''].filter(Boolean);
+    nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="Có sales 2 quý gần nhất / target nhưng chưa nhập FC: nhập số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng chưa nhập FC</a>` : '',
+    nRt ? `<a href="#" class="kt bad" data-k="ratio" data-tip="Địa bàn chung: số của bạn và partner không khớp ratio (quá ±${RATIO_TOL} box). Bấm để xử lý từng dòng">${ico('alert')} ${nRt} dòng lệch ratio địa bàn chung</a>` : ''].filter(Boolean);
   return `<div class="kstrip">
     <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
     <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${kvTr(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
@@ -3100,6 +3102,7 @@ function viewFC(){
   // Dải KPI: bấm Chi tiết / Thu gọn, bấm việc cần xử lý để lọc (ô #fc-kpi được vẽ lại khi gõ nên bắt sự kiện ở khung ngoài)
   $('#fc-kpi').onclick = e => { const a = e.target.closest('[data-k]'); if (!a) return; e.preventDefault();
     if (a.dataset.k === 'more'){ VIEW.fcKpiOpen = !VIEW.fcKpiOpen; lsSet('fcapp_kpi', VIEW.fcKpiOpen); $('#fc-kpi').innerHTML = fcKpiHtml(rep); return; }
+    if (a.dataset.k === 'ratio'){ ratioFixAll(ALLROWS.filter(r => r.rep_name === rep && !r.nl)).then(() => { const k = $('#fc-kpi'); if (k) k.innerHTML = fcKpiHtml(rep); }); return; }
     VIEW.fcFlt = a.dataset.k; viewFC(); $('#fc-body').scrollIntoView({block: 'start', behavior: 'smooth'}); };
   $('#f-hist') && ($('#f-hist').onclick = () => { VIEW.fcHist = !VIEW.fcHist; lsSet('fcapp_hist', VIEW.fcHist); viewFC(); });
   $('#go-auto') && ($('#go-auto').onclick = e => { e.preventDefault(); VIEW.fcFlt = 'auto'; viewFC(); });
@@ -3193,35 +3196,52 @@ function onFCInput(e){
   const ind = $('#saveind'); if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đang lưu…'; }
   clearTimeout(saveTimers[id]); saveTimers[id] = setTimeout(() => doSave(id), 700);
 }
-/* 4.44: account có từ 2 MR (ratio): người vừa nhập làm số mốc → số của từng partner phải ≈ (số mình / ratio mình) × ratio partner.
-   Lệch quá ±2 box (ratio lẻ: 100 chia 3 = 33 / 33 / 34 vẫn đúng) → hỏi có đổi số partner theo ratio không. Tháng đã chốt bỏ qua. */
-const RATIO_TOL = 2, RATIO_ASKED = new Set();
-const ratioPeers = r => (isAdmin() ? ALLROWS : CO_ROWS || []).filter(x => x.id !== r.id && !x.nl && x.cust_code === r.cust_code && x.sku === r.sku && x.rep_name !== r.rep_name && x.status !== 'proposed' && num(x.ratio) > 0);
+/* 4.46: Địa bàn chung không được lệch ratio. Số của từng MR ở account × SKU × tháng (chưa chốt) phải ≈ (số cả account) × ratio, cho phép ±2 box
+   (ratio lẻ: 100 chia 3 = 33 / 33 / 34). Nhập lệch → bắt chọn 1 trong 2: (1) Hủy: đưa số của mình về đúng ratio theo số partner đang có,
+   (2) Đổi số cả team theo số của mình. Không có lựa chọn giữ lệch; còn dòng lệch thì không Submit được. Partner chưa nhập tháng đó: chưa tính lệch. */
+const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null;
+function ratioPeers(r){
+  if (!RP_CACHE || RP_CACHE.a !== ALLROWS || RP_CACHE.c !== CO_ROWS){ const m = new Map(); for (const x of ALLROWS.concat(CO_ROWS || [])){ if (x.nl || x.status === 'proposed' || !(num(x.ratio) > 0)) continue; const k = x.cust_code + '|' + x.sku; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } RP_CACHE = {a: ALLROWS, c: CO_ROWS, m}; }
+  return (RP_CACHE.m.get(r.cust_code + '|' + r.sku) || []).filter(x => x.id !== r.id && x.rep_name !== r.rep_name);
+}
+const fcHas = (x, f) => x.f[f] !== null && x.f[f] !== undefined && x.f[f] !== '';
+function ratioState(r, i){
+  if (!r || r.nl || !(num(r.ratio) > 0) || num(r.ratio) >= 1) return null; if ((r.mst || MST)[i] === 'closed') return null;
+  const f = 'm' + (i + 1); if (!fcHas(r, f)) return null; const ps = ratioPeers(r).filter(p => fcHas(p, f)); if (!ps.length) return null;
+  const T = r.boxM[i] / num(r.ratio), offs = ps.map(p => ({p, exp: Math.max(0, Math.round(T * num(p.ratio))), cur: Math.round(p.boxM[i])})).filter(x => Math.abs(x.cur - x.exp) > RATIO_TOL);
+  if (!offs.length) return null; const Tp = ps.reduce((t, p) => t + p.boxM[i] / num(p.ratio), 0) / ps.length;
+  return {f, i, T, Tp, offs, back: Math.max(0, Math.round(Tp * num(r.ratio)))};
+}
+const ratioOffList = rows => rows.flatMap(r => [0, 1, 2].map(i => ratioState(r, i) ? {r, i} : null).filter(Boolean));
+// Ghi 1 tháng của 1 dòng (số cả tháng) + cập nhật ô đang hiện + lưu
+function fcSetMonth(x, f, val){ fcDirty(x.id, f); const chg = fcVal(x.f[f]) !== fcVal(val);
+  x.f = {...x.f, [f]: val, updated_at: nowIso(), updated_by: ME.email, ...(chg ? {auto_note: null, auto_at: null} : {})}; (x.co ? (D.coFc ||= {}) : D.fc)[x.id] = x.f; derive(x);
+  if (x.mu) unitCalc(x.mu.rows); $$(`#fc-body input[data-id="${x.id}"][data-f="${f}"]`).forEach(el => { el.value = el.dataset.mtd !== undefined ? Math.max(0, num(val) - num(el.dataset.mtd)) : val; });
+  $$(`[data-fcv="${x.id}"]`).forEach(z => z.innerHTML = trU(x.fcv)); if ($(`#fc-body [data-id="${x.id}"]`)) for (const z of x.mu ? x.mu.rows : [x]) paintRow(z);
+  clearTimeout(saveTimers[x.id]); saveTimers[x.id] = setTimeout(() => doSave(x.id), 300); }
 async function ratioCheck(id, f){
-  const r = ALLROWS.find(x => x.id === id); if (!r || r.nl || !(num(r.ratio) > 0) || num(r.ratio) >= 1) return;
-  const i = +f[1] - 1, st = (r.mst || MST)[i]; if (st === 'closed' || r.f[f] === null || r.f[f] === undefined || r.f[f] === '') return;
-  const T = r.boxM[i] / num(r.ratio), ps = ratioPeers(r); if (!ps.length) return;
-  const off = ps.map(p => { const has = p.f[f] !== null && p.f[f] !== undefined && p.f[f] !== ''; const exp = Math.max(0, Math.round(T * num(p.ratio))); return {p, exp, cur: has ? Math.round(p.boxM[i]) : null}; })
-    .filter(x => x.cur !== null && Math.abs(x.cur - x.exp) > RATIO_TOL);   // partner chưa nhập: chưa tính là lệch (partner nhập sau sẽ được hỏi)
-  const key = `${id}|${f}|${r.f[f]}`; if (!off.length || RATIO_ASKED.has(key)) return; RATIO_ASKED.add(key);
-  const ml = mlabel(D.settings.year, MS[i]), ed = off.filter(x => canEditRow(x.p)), ro = off.filter(x => !canEditRow(x.p));
-  const ln = x => `<li><b>${esc(x.p.rep_name)}</b> (ratio ${rto(x.p.ratio)}): đang ${x.cur === null ? '<i>chưa nhập</i>' : x.cur + ' box'} → đúng ratio ≈ <b>${x.exp} box</b></li>`;
+  const r = ALLROWS.find(x => x.id === id); if (!r || RATIO_OPEN) return true; const st = ratioState(r, +f[1] - 1); if (!st) return true;
+  RATIO_OPEN = true; try { return await ratioDialog(r, st); } finally { RATIO_OPEN = false; }
+}
+async function ratioDialog(r, st){
+  const ml = mlabel(D.settings.year, MS[st.i]), ed = st.offs.every(x => canEditRow(x.p)), lock = st.offs.filter(x => !canEditRow(x.p));
+  const ln = x => `<li><b>${esc(x.p.rep_name)}</b> (ratio ${rto(x.p.ratio)}): đang <b>${x.cur} box</b> · theo số của bạn phải ≈ ${x.exp} box</li>`;
   const bg = modal(`<h3 style="margin-top:0">${ico('alert')} Số địa bàn chung lệch ratio</h3>
     <div class="sub" style="margin-bottom:8px">${esc(bvName(r.cust_name))} · ${esc(r.sku)} · ${ml}</div>
-    <div>Bạn nhập <b>${Math.round(r.boxM[i])} box</b> cho ${esc(r.rep_name)} (ratio ${rto(r.ratio)}) → cả account ≈ <b>${Math.round(T)} box</b>.</div>
-    <ul class="rtl">${off.map(ln).join('')}</ul>
-    ${ro.length ? `<div class="note warn">Bạn không sửa được số của ${ro.map(x => esc(x.p.rep_name)).join(', ')} (FC đã duyệt / khoá): báo partner cập nhật.</div>` : ''}
-    <div class="sub">Cho phép lệch ±${RATIO_TOL} box do ratio lẻ.</div>
-    <div class="acts"><button class="btn" data-a="0">Giữ nguyên</button>${ed.length ? `<button class="btn pri" data-a="1">Đổi số ${ed.length > 1 ? ed.length + ' partner' : esc(ed[0].p.rep_name)} theo ratio</button>` : ''}</div>`);
+    <div>${esc(r.rep_name)} (ratio ${rto(r.ratio)}) đang <b>${Math.round(r.boxM[st.i])} box</b> → cả account ≈ <b>${Math.round(st.T)} box</b>. Partner đang tính cả account ≈ <b>${Math.round(st.Tp)} box</b>.</div>
+    <ul class="rtl">${st.offs.map(ln).join('')}</ul>
+    <div class="sub">Số các MR cùng địa bàn phải khớp ratio (cho phép ±${RATIO_TOL} box do ratio lẻ). Chọn 1 trong 2:</div>
+    ${lock.length ? `<div class="note warn" style="margin-top:8px">FC của ${lock.map(x => esc(x.p.rep_name)).join(', ')} đã duyệt / khoá: chỉ chọn được theo số partner.</div>` : ''}
+    <div class="acts rtacts"><button class="btn" data-a="0">Hủy · theo số partner: ${st.back} box</button>${ed ? `<button class="btn pri" data-a="1">Đổi số cả team theo ${Math.round(r.boxM[st.i])} box</button>` : ''}</div>`);
   bg.classList.add('rtbg');
-  const ok = await new Promise(res => bg.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (e.target === bg) { bg.remove(); res(false); } else if (b){ bg.remove(); res(b.dataset.a === '1'); } }));
-  if (!ok) return;
-  for (const x of ed){ const p = x.p; fcDirty(p.id, f); const chg = fcVal(p.f[f]) !== fcVal(x.exp);
-    p.f = {...p.f, [f]: x.exp, updated_at: nowIso(), updated_by: ME.email, ...(chg ? {auto_note: null, auto_at: null} : {})}; (p.co ? (D.coFc ||= {}) : D.fc)[p.id] = p.f; derive(p);
-    if (p.mu) unitCalc(p.mu.rows); if ($(`#fc-body [data-id="${p.id}"]`)) paintRow(p); clearTimeout(saveTimers[p.id]); saveTimers[p.id] = setTimeout(() => doSave(p.id), 300); }
+  const pick = await new Promise(res => bg.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b){ bg.remove(); res(b.dataset.a); } }));   // bấm ra ngoài không đóng: bắt chọn
+  if (pick === '1'){ for (const x of st.offs) fcSetMonth(x.p, st.f, x.exp); toast(`Đã đổi số ${ml} của ${st.offs.map(x => x.p.rep_name).join(', ')} theo ratio`, 3500); }
+  else { fcSetMonth(r, st.f, st.back); toast(`Đã đưa số ${ml} về đúng ratio theo partner: ${st.back} box`, 3500); }
   fcRefreshTotals(r); const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(r.rep_name);
-  toast(`Đã đổi số ${ml} của ${ed.map(x => x.p.rep_name).join(', ')} theo ratio`, 3500);
+  return true;
 }
+// Lần lượt xử lý mọi dòng lệch của 1 nhóm dòng (nút ở Việc cần xử lý, và trước khi Submit)
+async function ratioFixAll(rows){ if (RATIO_OPEN) return; RATIO_OPEN = true; try { let l, n = 0; while ((l = ratioOffList(rows)).length && n++ < 200){ const {r, i} = l[0]; await ratioDialog(r, ratioState(r, i)); } } finally { RATIO_OPEN = false; } }
 const pending = new Set(); let SAVE_ERR = false;
 /* 4.44: chỉ lưu đúng ô vừa sửa (tháng / lý do / ghi chú), không ghi đè các ô người khác (admin, MR cùng địa bàn) vừa sửa trên máy khác */
 const DIRTY = new Map();
@@ -3263,6 +3283,7 @@ addEventListener('beforeunload', e => { if (Object.keys(saveTimers).length || Ob
 
 async function submitFlow(rep){
   await flushSaves(); const rows = ROWS.filter(r => r.rep_name === rep);
+  if (ratioOffList(rows).length){ toast(`Còn ${ratioOffList(rows).length} dòng địa bàn chung lệch ratio: chọn cách xử lý từng dòng trước khi submit`, 4000); await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46
   const need = rows.filter(r => r.needReason);
   if (need.length){ VIEW.fcFlt = 'need'; viewFC(); return toast(`Còn ${need.length} dòng cần chọn lý do trước khi submit`, 4000); }
   const empty = rows.filter(r => r.unfilledHist);

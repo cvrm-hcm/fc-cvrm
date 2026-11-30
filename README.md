@@ -2,6 +2,14 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.46 – Địa bàn chung không được lệch ratio
+- Nhập số lệch ratio với partner quá ±2 box → bắt chọn 1 trong 2 (không có giữ lệch, bấm ra ngoài không đóng):
+  1. Hủy · theo số partner: số của mình về đúng ratio theo số partner đang có.
+  2. Đổi số cả team theo số của mình (chỉ hiện khi sửa được số mọi partner; FC partner đã duyệt / khoá thì chỉ còn lựa chọn 1).
+- Còn dòng lệch ratio thì không Submit được: bấm Submit sẽ lần lượt mở hộp xử lý từng dòng, xử lý xong mới submit.
+- Việc cần xử lý có thêm "n dòng lệch ratio địa bàn chung", bấm để xử lý.
+- Partner chưa nhập tháng đó: chưa tính lệch. Tháng đã chốt bỏ qua.
+
 ## Bản 4.45 – Đồng bộ FC tức thì (DB bản 25)
 - Admin / RFFM / MR cùng địa bàn lưu FC → máy đang mở nhận số mới sau 1–2 giây (Supabase Realtime, theo đúng quyền đọc RLS), không cần làm mới.
   - Đang không gõ: màn hình vẽ lại, giữ vị trí cuộn. Đang gõ dở: ô đang gõ giữ nguyên, các ô khác + tổng cập nhật.
