@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.48 – Menu trái cố định + chuyển động mượt
+- Xoay ngang / iPad / laptop: menu trái cố định khi cuộn (position fixed, không phụ thuộc sticky của Safari); màn thấp (điện thoại ngang) thu gọn icon cho vừa.
+- Điện thoại dọc giữ như cũ: thanh tab đáy lướt xuống thì ẩn, lướt lên hiện lại.
+- Vòng tròn tab đang mở trượt mượt sang tab mới (menu trái và thanh đáy); nội dung tab mới hiện dần; nút / chip nhún nhẹ khi bấm; header có bóng khi đã cuộn. Tôn trọng chế độ giảm chuyển động của máy.
+
 ## Bản 4.47 – Ô trống = 0, SKU có target / sales phải nhập đủ
 - Ô trống tính là 0 ở mọi chỗ, kể cả so ratio địa bàn chung: partner chưa nhập = 0 → vẫn tính lệch, bắt chọn theo partner hoặc đổi số cả team.
 - SKU có target hoặc sales 2 quý gần nhất: mọi tháng chưa chốt phải có số (không có đơn thì nhập 0). Ô còn trống nền cam, dấu "?"; còn ô trống thì không Submit được.

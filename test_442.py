@@ -12,7 +12,7 @@ async def main():
         await test_ui48.login(pg, 'admin@demo.vn'); await pg.wait_for_timeout(300)
         await pg.evaluate("VIEW.tab = 'dash'; VIEW.dTab = 'ov'; render()"); await pg.wait_for_timeout(900)
         st = await pg.evaluate("""(() => { const cs = (s, p) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : null; };
-          return {nav: cs('.side .tab.on .i', 'backgroundColor'), navRow: cs('.side .tab.on', 'backgroundColor'), th: cs('.t th', 'backgroundColor'), card: cs('.card', 'borderRadius'),
+          return {nav: (getComputedStyle(document.querySelector('.side .tab.on .i')).backgroundColor === 'rgba(0, 0, 0, 0)' ? cs('.tind', 'backgroundColor') : cs('.side .tab.on .i', 'backgroundColor')), navRow: cs('.side .tab.on', 'backgroundColor'), th: cs('.t th', 'backgroundColor'), card: cs('.card', 'borderRadius'),
             btn: cs('.btn', 'borderRadius'), xp: document.querySelectorAll('.xp').length, xpOn: document.querySelectorAll('.xp.on').length, otic: document.querySelectorAll('.otd .otic').length,
             hv: document.querySelectorAll('.hb .hv').length, cur: document.querySelectorAll('.cols .g.cur').length, act: document.querySelectorAll('#ov-act .ova').length}; })()""")
         ck(st['nav'] == 'rgb(40, 74, 132)' and st['navRow'] in ('rgba(0, 0, 0, 0)', 'transparent'), f"menu trái: vòng tròn tô navy, không tô cả hàng {st['nav']} {st['navRow']}")
