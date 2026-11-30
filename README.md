@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.38.4 – Listing sort theo trạng thái
+- Trong từng nhóm (Must win / Priority 1 / Priority 2 / BV core / MR tự thêm): BV Đã listing lên đầu, rồi Đang cài giá → Đợi họp HĐT → Chờ KQ thầu → Đợi mở thầu → Làm hồ sơ → Đã xin đề xuất → Chưa bắt đầu; Không listing được ở cuối. Cùng trạng thái xếp theo tên.
+- Firialta (2 kênh): xếp theo kênh tiến xa hơn, hoà thì xét kênh còn lại.
+- Đổi trạng thái: BV tự chuyển chỗ, app cuộn tới và nháy sáng dòng đó. File Excel xuất cùng thứ tự.
+
 ## 4.38.3 – Dashboard By MR chỉ còn số FC
 - By MR và By MR × brand: chỉ số FC mới nhất của MR. Bỏ cột Trạng thái, Duyệt, Nộp tuần, chip trễ / giờ nộp, "x/y đã submit", nút Copy nhắc submit.
 - Trạng thái nộp xem ở tab FC tuần (có link ngay đầu bảng). Duyệt / Trả lại FC vẫn ở FC Input của từng MR.

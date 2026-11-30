@@ -848,6 +848,7 @@ select.lss:disabled{cursor:default;opacity:.9}
 .lsnote:focus,.lse input:focus{outline:2px solid var(--hdr2);border-color:var(--navy2)}
 .lsal{max-height:52vh;overflow:auto;border-top:1px solid var(--line2)}.lsai{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line2)}
 .lsgh{font-weight:700;margin:14px 2px 6px;color:var(--hdr-ink)}
+@keyframes lsflash{0%,35%{background:#fff3c4}100%{background:transparent}}.lsflash,.lsflash td{animation:lsflash 2s ease-out}
 .lscard{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px;background:#fff}.lscard.late{border-left:3px solid var(--bad)}
 .lsmch{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 8px;align-items:start;margin-top:10px}.lsml{font-size:var(--fs2);font-weight:600;color:var(--ink2);padding-top:5px}
 .lscard .lsnote{margin-top:10px}.lsupd{margin-top:4px}
@@ -2025,7 +2026,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.38.3';
+const APP_VER = '4.38.4';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5066,6 +5067,11 @@ const lstChs = p => p === 'QLAIRA' ? [['ntbv', 'Nhà thuốc BV']] : [['ntbv', '
 const lstOn = () => MODE === 'demo' || (!!D && D.dbv >= 22);
 const lstProds = () => lstOn() && ME ? [...new Set(nlSkus(vTeams()).map(p => p.brand))].sort((a, b) => (a === 'FIRIALTA' ? -1 : b === 'FIRIALTA' ? 1 : a.localeCompare(b))) : [];   // 4.38.1: chỉ sản phẩm của TA (CVRM / WHC) đang chọn ở header
 const lstStep = st => st ? (LST_STEP.get(st) ?? 1) : 0;
+// 4.38.4: thứ tự trạng thái để sort (Đã listing trên cùng → thấp dần; Chờ KQ thầu đứng trên Đợi mở thầu; Không listing được cuối)
+const LST_RANK = new Map([['Đã listing', 8], ['Đang cài giá', 7], ['Đang đợi họp HĐT', 6], ['Đang chờ kết quả thầu', 5], ['Đang đợi đợt mở thầu', 4], ['Đang làm hồ sơ', 3], ['Đã xin đề xuất Khoa/Phòng', 2], ['Không listing được', 0]]);
+const lstRank = st => st ? (LST_RANK.get(st) ?? 2) : 1;
+const lstCmp = chs => (a, b) => { const ka = chs.map(([k]) => lstRank(a.x['st_' + k])).sort((x, y) => y - x), kb = chs.map(([k]) => lstRank(b.x['st_' + k])).sort((x, y) => y - x);
+  for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return a.name.localeCompare(b.name, 'vi'); };
 const lstBk = st => { const s = lstStep(st); return s === 0 ? 'n0' : s === 6 ? 'ok' : s === -1 ? 'no' : s === 5 ? 'pr' : s >= 3 ? 'wt' : 'st'; };
 const lstToday = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 const lstWho = e => { if (!e) return ''; const m = (D.members || []).find(x => lc(x.email) === lc(e)); return m ? m.rep_name : String(e).split('@')[0]; };
@@ -5148,9 +5154,9 @@ function lstMount(el){
         : [['BV công', base.filter(o => o.type === 'gov')], ['BV tư', base.filter(o => o.type === 'priv')], ...(base.some(o => o.type !== 'gov' && o.type !== 'priv') ? [['Chưa rõ', base.filter(o => o.type !== 'gov' && o.type !== 'priv')]] : [])]).filter(([, s]) => s.length)
         .map(([l, s]) => `<tr><td class="l">${esc(l)}</td><td>${s.length}</td>${prios.length ? `<td>${s.filter(o => o.type === 'gov').length}</td><td>${s.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${s.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(s.filter(o => o.listed).length / s.length)}</td></tr>`).join('')}
       <tr class="tot"><td class="l">Tổng</td><td>${N}</td>${prios.length ? `<td>${base.filter(o => o.type === 'gov').length}</td><td>${base.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${base.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(pctOk)}</td></tr></tbody></table></div></div></div></details>` : '';
-  // Danh sách: nhóm theo priority / core / MR tự thêm, thứ tự theo tên (giữ yên khi đang sửa)
+  // Danh sách: nhóm theo priority / core / MR tự thêm; trong nhóm sort theo trạng thái listing (Đã listing trên cùng), cùng trạng thái theo tên
   const grp = o => o.x.core ? (o.x.priority || 'BV core') : 'MR tự thêm', order = [...LST_PRIO, 'BV core', 'MR tự thêm'];
-  const groups = order.map(g => [g, list.filter(o => grp(o) === g).sort((a, b) => a.name.localeCompare(b.name, 'vi'))]).filter(([, s]) => s.length);
+  const groups = order.map(g => [g, list.filter(o => grp(o) === g).sort(lstCmp(chs))]).filter(([, s]) => s.length);
   const canEd = o => rev || o.reps.includes(ME.rep_name), canDel = o => rev || (!o.x.core && lc(o.x.added_by || '') === lc(ME.email));
   const upd = o => o.x.updated_at && o.x.updated_by ? `${ddmm(o.x.updated_at)} · ${esc(lstWho(o.x.updated_by))}` : '<span class="muted">–</span>';
   const bvCell = o => `<a href="#" class="lsn" data-lsh="1">${esc(o.name)}</a>
@@ -5190,7 +5196,9 @@ function lstBind(el, P0, AM, items){
       if (v && !iso){ t.classList.add('bad'); toast('Ngày dạng dd/mm/yyyy, ví dụ 15/12/2026'); return; } t.classList.remove('bad'); lstSave(o.x, t.dataset.ld, iso); return lstMount(el); }
     const fld = t.dataset.lf; if (!fld) return; const o = find(t); if (!o) return;
     const v = t.value === '' ? null : t.value; if (fld === 'note') return lstSave(o.x, 'note', v);
-    lstSave(o.x, fld, v); lstMount(el); };
+    lstSave(o.x, fld, v); lstMount(el);
+    if (/^st_/.test(fld)){ const w = [...el.querySelectorAll('[data-lsmc]')].find(n => n.dataset.lsmc === o.x.mc && n.offsetParent);   // 4.38.4: BV đổi chỗ theo trạng thái → cuộn tới và nháy sáng
+      if (w){ w.scrollIntoView({block: 'center', behavior: 'smooth'}); w.classList.add('lsflash'); setTimeout(() => w.classList.remove('lsflash'), 2100); } } };
   el.oninput = e => { const t = e.target;
     if (t.dataset.ld && e.inputType !== 'deleteContentBackward'){ const dg = t.value.replace(/\D/g, '').slice(0, 8), v = dg.length > 4 ? `${dg.slice(0, 2)}/${dg.slice(2, 4)}/${dg.slice(4)}` : dg.length > 2 ? `${dg.slice(0, 2)}/${dg.slice(2)}` : dg; if (v !== t.value) t.value = v; return; }
     if (t.dataset.lf === 'note'){ const o = find(t); if (o) lstSave(o.x, 'note', t.value || null, 900); } };
@@ -5224,7 +5232,7 @@ async function lstHist(o, P0){
       : '<div class="sub">Chưa có thay đổi nào.</div>'; } catch(err){ const b = $('#lsh-b', bg); if (b) b.textContent = 'Lỗi tải lịch sử: ' + err.message; }
 }
 async function lstExport(P0, AM){
-  try { const X = await getXLSX(), chs = lstChs(P0), it = lstItems(P0, AM).sort((a, b) => (a.x.core === b.x.core ? 0 : a.x.core ? -1 : 1) || (LST_PRIO.indexOf(a.x.priority) + 1 || 9) - (LST_PRIO.indexOf(b.x.priority) + 1 || 9) || a.name.localeCompare(b.name, 'vi'));
+  try { const X = await getXLSX(), chs = lstChs(P0), it = lstItems(P0, AM).sort((a, b) => (a.x.core === b.x.core ? 0 : a.x.core ? -1 : 1) || (LST_PRIO.indexOf(a.x.priority) + 1 || 9) - (LST_PRIO.indexOf(b.x.priority) + 1 || 9) || lstCmp(chs)(a, b));
     const dt = v => v ? `${String(v).slice(8, 10)}/${String(v).slice(5, 7)}/${String(v).slice(0, 4)}` : '';
     const head = ['STT', 'Bệnh viện', 'Nguồn', 'Priority', 'Type account', 'MR phụ trách', ...chs.flatMap(([, l]) => [l, l + ' (dự kiến)']), 'Quá hạn', 'Ghi chú', 'Cập nhật', 'Người cập nhật'];
     const rows = it.map((o, i) => [i + 1, o.name, o.x.core ? 'Core' : 'MR tự thêm', o.x.priority || '', o.type ? typeLabel(o.type) : '', o.reps.join(', '), ...chs.flatMap(([k]) => [o.x['st_' + k] || 'Chưa bắt đầu', dt(o.x['exp_' + k])]), o.late.length ? 'Quá hạn' : '', o.x.note || '', dt(o.x.updated_at), lstWho(o.x.updated_by)]);
