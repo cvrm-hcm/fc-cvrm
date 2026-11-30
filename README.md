@@ -2,6 +2,15 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.43 – Giao diện điện thoại theo mẫu (DESIGN.md mục 6b)
+- Header 1 hàng: tên app + kính lúp (bấm mới hiện ô tìm) + chuông + avatar; kỳ · team · ngày sales thành dòng phụ. Làm mới nằm trong menu avatar.
+- FC Input: KPI lưới 2×2; chip lọc cuộn ngang (Cần làm · Chưa nhập · Cần lý do · Lệch TB 2Q · Dòng có số · Tất cả). Lọc "Cần làm" có cả trên máy tính (ô lọc dòng).
+- Card account: pill trạng thái (cần lý do / chưa nhập / đã nhập, tự cập nhật khi gõ), FC + %Ach, nút mũi tên thu gọn; account đã xong tự thu gọn khi có > 3 account.
+- Nút tròn giữa thanh tab: Submit ở FC Input, Thêm BV ở Listing (bỏ thanh Submit cố định).
+- Chi tiết account và lịch sử listing mở thành trang riêng có nút quay lại. Lịch sử listing có timeline từng bước theo kênh (ngày đạt lấy từ nhật ký).
+- Chip trạng thái rút gọn trên điện thoại ("Đã submit · chờ duyệt", "· đã sửa", "Hạn 13:00 T3 01/12 · còn …").
+- Mới: chart "FC quý qua các tuần" (Dashboard tổng quan + Dashboard của tôi), dựng lại từ lịch sử sửa FC, có vạch target.
+
 ## Bản 4.42 – Design system thống nhất (DESIGN.md)
 - Thêm `DESIGN.md`: token màu, chữ, bo góc, icon, card, tile, nút, chip, bảng, chart. Mọi màn hình theo file này.
 - Menu trái: icon trong vòng tròn, mục đang mở tô vòng tròn navy (không tô cả hàng). Header: chip, tìm kiếm, nút tròn viền mảnh.

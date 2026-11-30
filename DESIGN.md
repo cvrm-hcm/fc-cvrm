@@ -90,6 +90,18 @@ Số luôn `tabular-nums`.
 - Chú thích (legend): chấm tròn 9px + chữ 12.5 `--ink2`.
 - Tooltip: nền `--ink`, chữ trắng, radius 10.
 
+## 6b. Điện thoại (≤760px) — theo mẫu SellRecord
+Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sách card. Chi tiết mở trang riêng.
+- **Header 1 hàng**: tên app trái; phải là nút tròn kính lúp (bấm mới hiện ô tìm), chuông, avatar. Dòng phụ nhỏ bên dưới: kỳ · team · ngày sales (chữ trơn, ngăn bằng chấm). Nút Làm mới nằm trong menu avatar.
+- **Lưới KPI 2×2**: các ô cao bằng nhau, nhãn nhỏ, số 19px + đơn vị, 1 dòng ngữ cảnh. Ô "Việc cần xử lý" chiếm cả hàng.
+- **Chip lọc cuộn ngang**: Cần làm (nền peach khi > 0) · Chưa nhập · Cần lý do · Lệch TB 2Q · Dòng có số · Tất cả. Không dùng select xếp chồng.
+- **Card danh sách**: tên đậm 15px + dòng phụ xám; bên phải pill trạng thái (đỏ cần lý do / cam chưa nhập / xanh đã nhập) + số FC + %Ach; nút tròn mũi tên để thu gọn. Account đã xong tự thu gọn khi có > 3 account.
+- **Pill trạng thái**: chấm / nền nhạt + chữ ngắn. Chi tiết dài (giờ, "có sửa sau submit") ẩn trên điện thoại, chỉ còn "· đã sửa".
+- **Nút giữa thanh tab (FAB)**: tròn 50px nền `--acc`, viền trắng 4px, nhãn dưới. FC Input = Submit, Listing = Thêm BV; tab khác không có. Không dùng thanh Submit cố định khi đã có FAB.
+- **Trang chi tiết**: modal chi tiết account / lịch sử listing mở full màn hình, header dính trên cùng với nút tròn quay lại.
+- **Timeline**: vòng tròn 22px nối bằng đường 1.5px; bước đã qua tô `--acc` có dấu ✓ và ngày bên phải; bước kế tiếp viền `--acc` có quầng nhạt.
+- **Line chart** (FC qua các tuần): đường `--acc` 2.5px, chấm trắng viền, điểm cuối tô đặc + bong bóng giá trị; target vạch hồng đứt; lưới đứt rất mờ.
+
 ## 7. Kiểm tra trước khi deploy
-- Chụp desktop 1440 + điện thoại 390 cho: Dashboard (mọi sub-tab), FC Input (MR, admin), Listing, Tools, Admin, popup chi tiết account.
+- Chụp desktop 1440 + điện thoại 390 (is_mobile) cho: Dashboard (mọi sub-tab), FC Input (MR, admin), Listing, Tools, Admin, popup chi tiết account.
 - Header bảng cùng 1 nền lavender. Không còn: header tô màu khác nhau theo nhóm cột, cột cam/xanh dương cũ, dòng Total nền xanh lá, viền trái màu ở thẻ, nút vuông góc, hàng nav tô cả khối.

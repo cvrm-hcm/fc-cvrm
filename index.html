@@ -1244,6 +1244,93 @@ main input:is([type=text],[type=number],[type=search],[type=date],[type=email],:
 .t th .hs{color:#6b7fa6}
 .t thead tr:first-child th:first-child{border-top-left-radius:15px}.t thead tr:first-child th:last-child{border-top-right-radius:15px}
 .rkh{background:#e9f0fb;color:#34476b;border-radius:12px;padding-top:8px;padding-bottom:8px}
+
+/* ===== 4.43: mobile theo mẫu SellRecord — header 1 hàng, KPI 2×2, chip lọc, card account, FAB, trang chi tiết, timeline ===== */
+.gsb,.mi.mob,.fabslot,.bvback,.fcchips{display:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--tile);color:var(--ink2)}
+.pill.ok{background:#eaf6ee;color:var(--good)}.pill.warn{background:#fdf1e4;color:#9a5b00}.pill.bad{background:#fdece6;color:var(--bad,#b3261e)}
+/* Chart FC qua các tuần */
+.ovtrend{grid-column:1/-1}
+.trsvg{display:block;width:100%;height:auto;max-height:240px}
+.trsvg text{font-size:11px;fill:var(--ink3);font-family:inherit}
+.trsvg .trg{stroke:var(--line2);stroke-dasharray:3 4}
+.trsvg .trt{stroke:var(--c-tgt);stroke-width:1.5;stroke-dasharray:5 4}.trsvg .trtl{fill:var(--c-tgt);font-weight:600}
+.trsvg .trl{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.trsvg circle{fill:#fff;stroke:var(--acc);stroke-width:2}.trsvg circle.on{fill:var(--acc);stroke:#fff;stroke-width:2.5}
+.trsvg .trb{fill:#fff;stroke:#c9d3e3}.trsvg .trbt{fill:var(--ink);font-weight:600;font-size:11.5px}
+/* Timeline listing */
+.lsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.lstep{background:var(--tile);border-radius:18px;padding:14px 16px}
+.lsh{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.tl{display:flex;flex-direction:column}
+.tli{position:relative;display:flex;gap:12px;padding:0 0 14px 0}
+.tli:last-child{padding-bottom:0}
+.tli>i{position:relative;flex:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #c9d3e3;display:inline-flex;align-items:center;justify-content:center;color:#fff;z-index:1}
+.tli>i .i{width:13px;height:13px;stroke-width:2.4}
+.tli:not(:last-child)::before{content:"";position:absolute;left:10.5px;top:22px;bottom:0;width:1.5px;background:#dfe5ef}
+.tli.done>i{background:var(--acc);border-color:var(--acc)}.tli.done:not(:last-child)::before{background:var(--acc)}
+.tli.next>i{border-color:var(--acc);box-shadow:0 0 0 3px #dbe5f5}
+.tli>div{flex:1;min-width:0;font-size:13.5px}
+.tlh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex:1;min-height:22px}
+.tli:not(.done) .tlh>span:first-child{color:var(--ink3)}
+
+@media (max-width:760px){
+  /* Header 1 hàng: tên app + kính lúp + chuông + avatar; dòng phụ: kỳ · team · ngày sales */
+  .top{padding:max(10px, env(safe-area-inset-top)) 14px 6px;gap:4px 8px;background:rgba(238,242,248,.96)}
+  .top .brand{font-size:19px;color:var(--ink)}
+  .gsb{display:inline-flex}#refresh{display:none}.mi.mob{display:flex}
+  .top:not(.so) .gsearch{display:none}
+  .top .chips{order:3;gap:6px;flex-wrap:nowrap}
+  .top .period,.top .tsel{background:transparent;border:0;padding:0 2px;font-size:12.5px;color:var(--ink2);font-weight:500}
+  .top .chips>*+*::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--ink3);margin:0 8px 2px 0;vertical-align:middle}
+  .top .tsel{padding-right:14px}
+  .ibtn{min-width:40px;height:40px}
+  /* KPI 2×2 bằng nhau, việc cần xử lý cả hàng */
+  .kstrip{grid-template-columns:1fr 1fr!important;gap:10px}
+  .kstrip .kc{grid-column:auto!important;order:0!important;border:0!important;padding:12px 13px;min-height:96px}
+  .kstrip .kc.kfc{order:-1!important}
+  .kstrip .kc.kto{grid-column:1/-1!important;min-height:0}
+  .kstrip .kd{display:block!important;font-size:12px}
+  .kv{font-size:19px}.kv .gr{font-size:19px}.km .mv{font-size:13px}
+  .kstrip .kmore{grid-column:1/-1;justify-self:center;margin:0}
+  /* Chip lọc cuộn ngang */
+  .fcchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 12px;padding:2px 10px}.fcchips::-webkit-scrollbar{display:none}
+  .fcchips .fchip{flex:none;padding:8px 14px;font-size:13.5px;min-height:38px}.fcchips .fchip b{font-weight:700;margin-left:3px}
+  .fcchips .fchip.hot:not(.on){background:#fdf1e4;border-color:transparent;color:#9a5b00}
+  .fbar #f-flt{display:none}
+  /* Card account */
+  .mcards .acc{border:0;border-radius:20px;background:#fff;margin-bottom:12px;overflow:hidden}
+  .mcards .acc-h{background:#fff;padding:14px 12px 12px 16px;align-items:center;gap:10px;font-weight:400}
+  .mcards .mgc>.acc-h{background:#fff}
+  .acn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.acn b{font-size:15px;font-weight:600;line-height:1.3}
+  .acr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;font-size:13px}
+  .acr b{font-size:15px}
+  .acc-tg{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .acc-tg .i{width:16px;height:16px;transition:transform .15s}
+  .acc-tg[aria-expanded="false"] .i{transform:rotate(-90deg)}
+  .acc.shut>:not(.acc-h){display:none}
+  .mcards .sku{border-top:1px solid var(--line2);padding:12px 16px}
+  .mcards .mcode-h{background:var(--tile);padding:9px 16px}
+  /* FAB giữa thanh tab */
+  .side .tabs>.tab:nth-child(n+3){order:3}
+  .fabslot{order:2;flex:1;display:flex;justify-content:center;align-items:flex-start}
+  .fabslot[hidden]{display:none}
+  .fab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;margin-top:-18px;font:inherit;font-size:var(--fs1);font-weight:600;color:var(--acc);cursor:pointer}
+  .fabc{width:50px;height:50px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(40,74,132,.35);border:4px solid #fff}
+  .fabc .i{width:22px;height:22px;stroke-width:2.2}
+  .mact.fabbed{display:none!important}
+  body.hasfab #ls-add{display:none}
+  body.hasfab main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  /* Chi tiết account: trang riêng */
+  .modal-bg:has(.bvd-h) .modal{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;padding:0 16px 24px}
+  .modal-bg:has(.bvd-h) .bvd-h{position:sticky;top:0;margin:0 -16px;padding:max(10px, env(safe-area-inset-top)) 16px 10px;align-items:center;gap:10px;background:#fff}
+  .bvback{display:inline-flex;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;align-items:center;justify-content:center;color:var(--ink)}
+  .bvt0{flex:1;min-width:0}.bvt0 h3{font-size:17px}
+  .modal-bg:has(.bvd-h) .bvd-h [data-a="close"]:not(.bvback),.modal-bg:has(.bvd-h) .bvd-h [data-a="x"]:not(.bvback){display:none}
+  .ovtrend .ovh{flex-wrap:wrap;row-gap:2px}.ovtrend .ovh h2{font-size:19px}
+  .lsteps{grid-template-columns:1fr}
+  .ovtrend .trsvg{max-height:200px}
+}
 </style>
 </head>
 <body>
@@ -1744,6 +1831,7 @@ class DemoStore {
   async saveFC(period, mid, rec){ const t = (this.db.fc[period] ||= {}), o = t[mid] || {}, nb = norm(rec.note) !== norm(o.note) ? {note_by: this.user, note_at: nowIso()} : {note_by: o.note_by || null, note_at: o.note_at || null};
     if (['m1', 'm2', 'm3'].some(k => (o[k] ?? null) !== (rec[k] ?? null))) (this.db.hist ||= []).push({period, mapping_id: mid, old_m1: o.m1 ?? null, old_m2: o.m2 ?? null, old_m3: o.m3 ?? null, new_m1: rec.m1 ?? null, new_m2: rec.m2 ?? null, new_m3: rec.m3 ?? null, changed_by: this.user, changed_at: nowIso()});
     t[mid] = {...rec, ...keepAuto(t[mid], rec), ...nb, updated_at: nowIso(), updated_by: this.user}; this.persist(); }
+  async fcTrendHist(period, since){ return (await this.recentActivity(period, since)).hist; }   // 4.43: FC quý qua các tuần
   async recentActivity(period, since){   // 4.42: demo chưa có lịch sử → dựng vài dòng mẫu từ FC đang có (không lưu)
     if (!(this.db.hist || []).some(h => h.period === period)){ const mem = D.members || [], rs = ALLROWS.filter(r => !r.nl && r.f && num(r.f.m3) > 0).slice(0, 40).filter((r, i) => i % 7 === 0).slice(0, 5);
       const demo = rs.map((r, i) => { const em = (mem.find(m => m.rep_name === r.rep_name) || {}).email || r.rep_name; return {period, mapping_id: r.id, old_m1: r.f.m1 ?? null, old_m2: r.f.m2 ?? null, old_m3: Math.max(0, num(r.f.m3) - 10 * (i + 1)), new_m1: r.f.m1 ?? null, new_m2: r.f.m2 ?? null, new_m3: r.f.m3, changed_by: em, changed_at: new Date(Date.now() - (i * 5 + 1) * 36e5).toISOString()}; });
@@ -1865,6 +1953,7 @@ class CloudStore {
   async dbVersion(){ const {data, error} = await this.sb.rpc('app_db_version'); return error ? 0 : num(data); }
   async customerNames(){ const out = []; for (let from = 0; ; from += 1000){ const {data, error} = await this.sb.rpc('customer_names').range(from, from + 999); if (error) throw error; out.push(...data); if (data.length < 1000) break; } return out.map(r => [r.cust_code, r.cust_name]); }
   async chunked(table, rows, opts){ for (let i = 0; i < rows.length; i += 500){ const {error} = await this.sb.from(table).upsert(rows.slice(i, i + 500), opts); if (error) throw error; } }
+  async fcTrendHist(period, since){ return this.all('fc_history', 'mapping_id,old_m1,old_m2,old_m3,new_m1,new_m2,new_m3,changed_at', q => q.eq('period', period).gte('changed_at', since)); }   // 4.43: FC quý qua các tuần (RLS: MR thấy dòng của mình)
   async recentActivity(period, since){   // 4.41: Hoạt động gần đây + FC đổi 7 ngày (fc_history: RFFM / admin thấy cả team, MR thấy của mình)
     const [h, l] = await Promise.all([this.sb.from('fc_history').select('*').eq('period', period).gte('changed_at', since).order('changed_at', {ascending: false}).limit(600),
       D.dbv >= 22 ? this.sb.from('listing_log').select('*').gte('at', since).order('at', {ascending: false}).limit(150) : Promise.resolve({data: []})]);
@@ -2358,7 +2447,7 @@ function accuracy(pk, brand){
 function statusChip(rep){ const st = repStatus(rep); const s = D.subs[rep] || {}; const [t, c] = STATUS[st];
   const time = st === 'draft' ? '' : ' ' + fmtTime(st === 'approved' || st === 'returned' ? s.reviewed_at : s.submitted_at);
   const ea = (st === 'submitted' || st === 'approved') && editedAfter(rep) ? ' · có sửa sau submit' : '';
-  return `<span class="chip ${c}" ${s.review_note ? `data-tip="${esc(s.review_note)}"` : ''}>${t}${time}${ea}</span>`; }
+  return `<span class="chip ${c}" ${s.review_note ? `data-tip="${esc(s.review_note)}"` : ''}>${t}<span class="dt">${time}${ea}</span>${ea ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
 
 /* =========================================================
    5. KHUNG APP
@@ -2407,7 +2496,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.42';
+const APP_VER = '4.43';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2555,15 +2644,15 @@ function render(){
   const nts = notifItems(); NOTIFS = nts;
   // 4.40: khung mới — menu trái (máy tính) / tab dưới đáy (điện thoại), header gọn: chip kỳ FC, tìm kiếm, làm mới, thông báo, menu người dùng
   $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="sbrand">FC Sale <span>Team HCM</span></div>
-    <nav class="tabs" aria-label="Menu chính">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}"${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? ' aria-current="page"' : ''}>${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
+    <nav class="tabs" aria-label="Menu chính">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}"${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? ' aria-current="page"' : ''}>${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}<span class="fabslot" hidden></span></nav>
     ${wkOn() ? `<div class="sfoot"><b>Hạn FC tuần</b><div>${esc(wkDlText().replace(/^\s*·\s*(hạn\s*)?/i, ''))}</div></div>` : ''}</aside>
     <div class="smain"><header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
     <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
     <div class="gsearch"><span class="gsi">${ico('search')}</span><input type="search" id="gs-q" placeholder="Tìm account, mã KH${isReviewer() ? ', MR' : ''}" aria-label="Tìm account" autocomplete="off"><div class="gsres" id="gs-res" hidden></div></div>
     <div class="who"><button class="ibtn rf" id="refresh" aria-label="Làm mới" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="t">${hhmm(LOADED_AT)}</span></button>
-      <div class="nwrap"><button class="ibtn" id="bell" aria-label="Thông báo${nts.length ? ': ' + nts.length + ' việc' : ''}" aria-expanded="false">${ico('bell')}${nts.length ? `<span class="dot">${nts.length}</span>` : ''}</button><div class="npop" id="npop" hidden></div></div>
+      <button class="ibtn gsb" id="gs-btn" aria-label="Tìm account" aria-expanded="false">${ico('search')}</button><div class="nwrap"><button class="ibtn" id="bell" aria-label="Thông báo${nts.length ? ': ' + nts.length + ' việc' : ''}" aria-expanded="false">${ico('bell')}${nts.length ? `<span class="dot">${nts.length}</span>` : ''}</button><div class="npop" id="npop" hidden></div></div>
       <details class="umenu"><summary aria-label="Tài khoản"><span class="avt">${avt}</span><span class="me"><b>${esc(ME.rep_name)}</b><span class="rl">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span>${ico('chev')}</summary>
-      <div class="umenu-b">${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
+      <div class="umenu-b"><button class="mi mob" id="refresh2">${ico('refresh')} Làm mới · ${hhmm(LOADED_AT)}</button>${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
     <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
   $$('.tab').forEach(b => b.onclick = () => { VIEW.tab = b.dataset.tab; document.body.classList.remove('tbh'); render(); });
@@ -2572,7 +2661,10 @@ function render(){
   $('#chpw') && ($('#chpw').onclick = () => passwordDialog(false));
   $('#refresh').onclick = () => refreshData(false); $('#lookup') && ($('#lookup').onclick = () => { $('.umenu').open = false; lookupDialog(); });
   gsBind(); notifBind();
+  $('#gs-btn').onclick = e => { e.stopPropagation(); const t = $('.top'), on = !t.classList.contains('so'); t.classList.toggle('so', on); $('#gs-btn').setAttribute('aria-expanded', on); if (on) $('#gs-q').focus(); else { $('#gs-q').blur(); document.body.classList.remove('kb'); } };   // 4.43: điện thoại — kính lúp mở ô tìm
+  $('#refresh2').onclick = () => { $('.umenu').open = false; refreshData(false); };
   $('#team-sel') && ($('#team-sel').onchange = e => setTeam(e.target.value));
+  document.body.classList.remove('hasfab');
   ({fc: viewFC, ls: viewLS, poa: viewPOA, inc: viewINC, dash: viewDash, admin: viewAdmin})[VIEW.tab]();
 }
 
@@ -2641,8 +2733,9 @@ function fcRefreshTotals(r){
   const a = agg(FC_VIEW.rows), st = $('#fc-body tr.stot'), sb = $('#fc-body .mstot');
   if (st) st.innerHTML = stotRow(a, FC_VIEW.nAcc); if (sb) sb.innerHTML = stotBar(a, FC_VIEW.nAcc);
   if (!r) return; const k = r.cust_code + '|' + r.cust_name, el = $$('#fc-body [data-agk]').find(x => x.dataset.agk === k);
-  if (el) setAgg(el, agg(FC_VIEW.rows.filter(x => x.cust_code + '|' + x.cust_name === k)));
-  const mg = $$('#fc-body [data-mgk]').find(x => x.dataset.mgk === r.mc); if (mg) setAgg(mg, agg(FC_VIEW.rows.filter(x => x.mc === r.mc)));
+  const pl = (box, rs) => { const c = box && $('[data-ag="st"]', box); if (c) c.innerHTML = accPill(rs); };
+  if (el){ const rs = FC_VIEW.rows.filter(x => x.cust_code + '|' + x.cust_name === k); setAgg(el, agg(rs)); pl(el, rs); }
+  const mg = $$('#fc-body [data-mgk]').find(x => x.dataset.mgk === r.mc); if (mg){ const rs = FC_VIEW.rows.filter(x => x.mc === r.mc); setAgg(mg, agg(rs)); pl(mg, rs); }
 }
 // Nhóm dòng theo merge code → từng mã KH (mã gốc trước, rồi mã lớn trước); nhóm lớn trước (target / TB 2Q)
 function mGroups(rows, sz){
@@ -2736,6 +2829,13 @@ function onFCKey(e){
   const col = x => x.dataset.f || 'i' + x.dataset.i, c = col(t), list = $$('#fc-body input.box').filter(x => !x.disabled && col(x) === c), i = list.indexOf(t), nx = list[i + dir];
   e.preventDefault(); if (nx){ nx.focus(); nx.scrollIntoView({block: 'nearest'}); }
 }
+// 4.43: thẻ account trên điện thoại — pill trạng thái, thu gọn account đã xong (giữ lựa chọn mở / đóng của MR)
+const accTodo = rs => ({need: rs.filter(r => r.needReason).length, empty: rs.filter(r => r.unfilledHist).length, filled: rs.some(r => r.filled)});
+const accPill = rs => { const t = accTodo(rs); return t.need ? `<span class="pill bad">${t.need} cần lý do</span>` : t.empty ? `<span class="pill warn">${t.empty} chưa nhập</span>` : t.filled ? '<span class="pill ok">Đã nhập</span>' : '<span class="pill">Chưa có số</span>'; };
+const accShut = (k, rs) => { const o = (VIEW.mcOpen || {})[k]; if (o !== undefined) return !o; const t = accTodo(rs); return VIEW.fcFlt !== 'todo' && !t.need && !t.empty && t.filled && FC_VIEW && FC_VIEW.nAcc > 3; };
+const accTg = (k, rs) => `<button class="acc-tg" data-tg="${esc(k)}" aria-expanded="${!accShut(k, rs)}" aria-label="Mở / thu gọn">${ico('chev')}</button>`;
+function fabSync(label, ic, fn){ const s = $('.fabslot'); if (!s) return; if (!label){ s.hidden = true; document.body.classList.remove('hasfab'); return; }
+  s.hidden = false; document.body.classList.add('hasfab'); s.innerHTML = `<button class="fab" id="fab" aria-label="${esc(label)}"><span class="fabc">${ico(ic)}</span><span class="fabl">${esc(label)}</span></button>`; $('#fab').onclick = fn; }
 function viewFC(){
   const v = $('#view');
   const withRows = [...new Set(ROWS.map(m => m.rep_name))].sort();   // MR của team đang xem
@@ -2747,17 +2847,17 @@ function viewFC(){
   useClock(team || VIEW.team !== 'ALL' ? vTeams() : [teamOfRep(rep)]);   // Cả 2 team, xem 1 MR: nhãn ngày theo team của MR
   const mine = shared ? ROWS.filter(r => r.shared).concat(CO_ROWS.filter(r => ROWS.some(x => x.shared && x.cust_code === r.cust_code && x.sku === r.sku))) : fcScope(rep), st = team ? '' : repStatus(rep), sub = team ? {} : (D.subs[rep] || {}), editable = !team && canEdit(rep);
   const brands = [...new Set(mine.map(r => r.brand))].sort(); const F = VIEW.fcFlt;
-  const nNeed = mine.filter(r => r.needReason).length, nEmpty = mine.filter(r => r.unfilledHist).length, nFlag = mine.filter(r => r.flag).length, nAuto = mine.filter(r => r.f.auto_note).length, nSelf = mine.filter(r => r.self_add).length, nQuiet = mine.filter(r => !isLive(r)).length;
+  const nNeed = mine.filter(r => r.needReason).length, nEmpty = mine.filter(r => r.unfilledHist).length, nTodo = mine.filter(r => r.needReason || r.unfilledHist).length, nFlag = mine.filter(r => r.flag).length, nAuto = mine.filter(r => r.f.auto_note).length, nSelf = mine.filter(r => r.self_add).length, nQuiet = mine.filter(r => !isLive(r)).length;
   const key = r => r.cust_code + '|' + r.sku, q = lc(VIEW.fcSearch);
   // Xếp từ lớn đến bé: quy mô = số lớn hơn giữa target quý FC và TB sales 2 quý gần nhất (ổn định trong quý, không nhảy khi MR nhập FC)
   const sz = x => Math.max(x.tgt || 0, ((x.act[2] || 0) + (x.act[3] || 0)) / 2), SZ_TIP = 'Xếp từ lớn đến bé theo target hoặc TB sales 2 quý gần nhất (lấy số lớn hơn)';
-  const passF = r => F === 'all' ? true : F === 'self' ? !!r.self_add : F === 'need' ? r.needReason : F === 'empty' ? r.unfilledHist : F === 'flag' ? !!r.flag : F === 'auto' ? !!r.f.auto_note : isLive(r);
+  const passF = r => F === 'all' ? true : F === 'todo' ? !!(r.needReason || r.unfilledHist) : F === 'self' ? !!r.self_add : F === 'need' ? r.needReason : F === 'empty' ? r.unfilledHist : F === 'flag' ? !!r.flag : F === 'auto' ? !!r.f.auto_note : isLive(r);
   const passQ = r => !q || lc(`${r.cust_name} ${r.cust_code} ${r.mg ? r.mn + ' ' + r.mc + ' ' : ''}${r.sku}${team ? ' ' + r.rep_name : ''}`).includes(q);
   let base = mine.filter(r => !VIEW.fcBrand || r.brand === VIEW.fcBrand), rows;
   if (team && VIEW.fcTerr){ const ks = new Set(base.filter(r => r.rep_name === VIEW.fcTerr).map(key)); base = base.filter(r => ks.has(key(r))); }   // địa bàn 1 MR: các account × SKU MR đó giữ, số của mọi MR
   // Lọc cần lý do / lệch / chưa nhập: dòng trong merge code kéo theo các mã cùng nhóm (cảnh báo tính trên tổng các mã)
   const sel0 = base.filter(r => passF(r) && passQ(r)), sel = new Set(sel0), bset = new Set(base);
-  if (['need', 'flag', 'empty'].includes(F)) for (const r of sel0) if (r.mu) r.mu.rows.forEach(x => { if (bset.has(x)) sel.add(x); });
+  if (['need', 'flag', 'empty', 'todo'].includes(F)) for (const r of sel0) if (r.mu) r.mu.rows.forEach(x => { if (bset.has(x)) sel.add(x); });
   if (team){ const ks = new Set([...sel].map(key)); rows = base.filter(r => ks.has(key(r))); }
   else rows = base.filter(r => sel.has(r));
   const teamEdit = team && (isAdmin() || shared);   // Cả team: admin sửa số tổng, app chia cho từng MR theo ratio
@@ -2793,6 +2893,7 @@ function viewFC(){
   const mn = MS.map(m => mlabel(D.settings.year, m)), mob = MOBILE();
   if (VIEW.fcHist === undefined) VIEW.fcHist = !!lsGet('fcapp_hist'); if (VIEW.fcKpiOpen === undefined) VIEW.fcKpiOpen = !!lsGet('fcapp_kpi');
   const histBtn = `<button class="btn" id="f-hist" aria-pressed="${!!VIEW.fcHist}" data-tip="Cột sales ${P[0].label}, ${P[1].label}, ${P[2].label}">${VIEW.fcHist ? 'Ẩn' : 'Hiện'} ${P[0].label}–${P[2].label}</button>`;
+  const fabFC = mob && acts.length === 1 && /id="submit"/.test(acts[0]);   // 4.43: điện thoại — Submit thành nút tròn giữa thanh tab
   const saveInd = `<span class="save-ind" id="saveind">${teamEdit ? (shared ? 'Nhập box cả account · tự chia theo ratio' : 'Nhập box tổng · tự chia theo ratio') : team ? 'Chỉ xem · cộng cả team' : editable ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
   v.innerHTML = `
     <div class="bar filters fchead">${canSeeAll() ? `<label class="fl wide">MR <select id="f-rep"><option value="${TEAM}" ${team ? 'selected' : ''}>Cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === rep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>` : ''}
@@ -2802,10 +2903,11 @@ function viewFC(){
     <div class="bar filters fbar"><input type="search" id="f-q" placeholder="${team ? 'Tìm account / mã KH / SKU / MR' : 'Tìm account / mã KH / SKU'}" value="${esc(VIEW.fcSearch)}" style="flex:1 1 180px">
       ${team ? `<select id="f-terr"><option value="">Địa bàn: cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === VIEW.fcTerr ? 'selected' : ''}>Địa bàn ${esc(r)}</option>`).join('')}</select>` : ''}
       <select id="f-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.fcBrand ? 'selected' : ''}>${b}</option>`).join('')}</select>
-      <select id="f-flt" data-tip="${esc(`Mặc định ẩn dòng không có sales 4 quý gần nhất + QTD, không có target (merge code: target tính ở dòng có sales), FC = 0 hoặc chỉ có Note. Chọn Tất cả dòng để hiện.`)}">${[['active', 'Dòng có sales / target / FC'], ['all', `Tất cả dòng${nQuiet ? ` (+${nQuiet} dòng trống)` : ''}`], ['need', `Cần chọn lý do (${nNeed})`], ['empty', `Chưa nhập, có lịch sử (${nEmpty})`], ['flag', `FC lệch TB 2Q (${nFlag})`], ...(nAuto || F === 'auto' ? [['auto', `Tự dời theo sales (${nAuto})`]] : []), ...(nSelf || F === 'self' ? [['self', `Địa bàn tự add (${nSelf})`]] : [])].map(([k, l]) => `<option value="${k}" ${k === F ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="f-flt" data-tip="${esc(`Mặc định ẩn dòng không có sales 4 quý gần nhất + QTD, không có target (merge code: target tính ở dòng có sales), FC = 0 hoặc chỉ có Note. Chọn Tất cả dòng để hiện.`)}">${[['active', 'Dòng có sales / target / FC'], ...(nTodo || F === 'todo' ? [['todo', `Cần làm (${nTodo})`]] : []), ['all', `Tất cả dòng${nQuiet ? ` (+${nQuiet} dòng trống)` : ''}`], ['need', `Cần chọn lý do (${nNeed})`], ['empty', `Chưa nhập, có lịch sử (${nEmpty})`], ['flag', `FC lệch TB 2Q (${nFlag})`], ...(nAuto || F === 'auto' ? [['auto', `Tự dời theo sales (${nAuto})`]] : []), ...(nSelf || F === 'self' ? [['self', `Địa bàn tự add (${nSelf})`]] : [])].map(([k, l]) => `<option value="${k}" ${k === F ? 'selected' : ''}>${l}</option>`).join('')}</select>
       ${!team && ((isOwner && ME.role === 'MR' && !D.settings.locked) || isAdmin()) ? '<button class="btn" id="propose">' + ico('plus') + ' Đề xuất<span class="dt"> account/SKU</span></button>' : ''}${!team && addedOn() ? '<button class="btn" id="added" data-tip="Xem lại account đã add new / đề xuất, gỡ dòng điền nhầm">' + ico('list') + '<span class="dt"> Đã add</span></button>' : ''}
-      ${mob ? '' : histBtn}<span class="grow"></span>${mob && acts.length === 1 ? '' : saveInd}</div>
-    <div id="fc-body"></div>${mob && acts.length ? `<div class="mact">${acts.length === 1 ? saveInd + '<span class="grow"></span>' : ''}${acts.join(' ')}</div>` : ''}
+      ${mob ? '' : histBtn}<span class="grow"></span>${mob && acts.length === 1 && !fabFC ? '' : saveInd}</div>
+    ${mob ? `<div class="fcchips" role="group" aria-label="Lọc nhanh">${[['todo', 'Cần làm', nTodo], ['empty', 'Chưa nhập', nEmpty], ['need', 'Cần lý do', nNeed], ['flag', 'Lệch TB 2Q', nFlag], ['active', 'Dòng có số', null], ['all', 'Tất cả', null]].filter(([k, , n]) => n === null || n > 0 || F === k).map(([k, l, n]) => `<button class="fchip${F === k ? ' on' : ''}${k === 'todo' && n ? ' hot' : ''}" data-fq="${k}" aria-pressed="${F === k}">${l}${n !== null ? ` <b>${n}</b>` : ''}</button>`).join('')}</div>` : ''}
+    <div id="fc-body"></div>${mob && acts.length ? `<div class="mact${fabFC ? ' fabbed' : ''}">${acts.length === 1 ? saveInd + '<span class="grow"></span>' : ''}${acts.join(' ')}</div>` : ''}
     <details class="howto"><summary>Cách nhập</summary><div>${team ? `Cột tháng theo box (tổng các MR). Mỗi dòng = account × SKU cộng mọi MR; số cạnh tên MR là ratio. ${teamEdit ? 'Nhập số tổng, app chia cho từng MR theo tỷ trọng ratio (làm tròn box, tổng giữ đúng số nhập) và tự lưu. ' : ''}${shared ? '' : 'Bấm tên MR để mở FC của MR đó.'}`
       : `Ô tháng nhập theo box. ${MST.includes('closed') ? 'Tháng đã chốt: FC khoá = Act. ' : ''}${MST.includes('current') ? `Tháng đang chạy: chỉ nhập FC từ ${NEXT_DM}, số nhỏ bên trái ô là đơn đã lên đến ${ASOF_DM} (đã cộng sẵn). ` : ''}Tháng tới: FC cả tháng. Dòng có FC lệch quá ${pct(RULE.pct)} so với TB 2Q (và từ ${big(RULE.min)}/quý) cần chọn lý do.`}</div></details>`;
   const body = $('#fc-body');
@@ -2906,9 +3008,9 @@ function viewFC(){
             ${[0, 1, 2].map(i => `<td class="in">${inp(r, i)}</td>`).join('')}<td data-fcv="${r.id}">${trU(r.fcv)}</td><td data-ach="${r.id}"${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>${achRow(r)}</td><td data-gly="${r.id}">${grCell(r, 0)}</td><td data-gq="${r.id}">${grCell(r, 3)}</td>
             <td class="l" data-rs="${r.id}">${reasonCell(r, editable, false)}</td><td class="in l">${noteInp(r)}${rowPeerNotes(r)}</td></tr>`;
     if (MOBILE()) body.innerHTML = sbar + `<div class="mcards">${groups.map(x => x.multi
-      ? `<div class="acc mgc" data-mgk="${esc(x.mc)}"><div class="acc-h"><span>${esc(x.mn)}<br><span class="sub">target ${trU(x.a.tgt)}</span></span><span style="text-align:right"><span data-ag="fcv">${trU(x.a.fcv)}</span><br><span data-ag="ach">${achHtml(x.a.ach)}</span></span></div>
+      ? `<div class="acc mgc${accShut(x.mc, x.codes.flatMap(c => c.rs)) ? ' shut' : ''}" data-mgk="${esc(x.mc)}"><div class="acc-h"><span class="acn"><b>${esc(x.mn)}</b><span class="sub">${x.codes.length} mã · target ${trU(x.a.tgt)}</span></span><span class="acr"><span data-ag="st">${accPill(x.codes.flatMap(c => c.rs))}</span><span><b data-ag="fcv">${trU(x.a.fcv)}</b> <span data-ag="ach">${achHtml(x.a.ach)}</span></span></span>${accTg(x.mc, x.codes.flatMap(c => c.rs))}</div>
         ${x.codes.map(c => `<div class="mcode" data-agk="${esc(c.k)}"><div class="mcode-h"><span>↳ ${codeLbl(c, x)}</span><span data-ag="fcv">${trU(c.g.fcv)}</span></div>${c.rs.map(skuCard).join('')}</div>`).join('')}</div>`
-      : x.codes.map(c => `<div class="acc" data-agk="${esc(c.k)}"><div class="acc-h"><span>${esc(c.rs[0].cust_name)}<br>${chChip(c.rs[0].channel)}</span><span style="text-align:right"><span data-ag="fcv">${trU(c.g.fcv)}</span><br><span data-ag="ach">${achHtml(c.g.ach)}</span></span></div>${c.rs.map(skuCard).join('')}</div>`).join('')).join('')}</div>`;
+      : x.codes.map(c => `<div class="acc${accShut(c.k, c.rs) ? ' shut' : ''}" data-agk="${esc(c.k)}"><div class="acc-h"><span class="acn"><b>${esc(c.rs[0].cust_name)}</b><span class="sub">${esc(c.rs[0].channel || '')}${c.rs[0].channel ? ' · ' : ''}${c.rs.length} SKU</span></span><span class="acr"><span data-ag="st">${accPill(c.rs)}</span><span><b data-ag="fcv">${trU(c.g.fcv)}</b> <span data-ag="ach">${achHtml(c.g.ach)}</span></span></span>${accTg(c.k, c.rs)}</div>${c.rs.map(skuCard).join('')}</div>`).join('')).join('')}</div>`;
     else { let html = '';
       for (const x of groups){
         if (x.multi) html += `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick"><b>${esc(x.mn)}</b></td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>`;
@@ -2922,6 +3024,10 @@ function viewFC(){
   }
   fixStot($('table.t', body));
   // 4.35: bấm tên account (dòng tổng account / merge code) → xem chi tiết account như Dashboard
+  $$('[data-fq]', v).forEach(b => b.onclick = () => { VIEW.fcFlt = b.dataset.fq; viewFC(); });
+  body.addEventListener('click', e => { const t = e.target.closest('.acc-tg'); if (!t) return; e.stopPropagation(); const box = t.closest('.acc'), k = t.dataset.tg, sh = !box.classList.contains('shut');
+    box.classList.toggle('shut', sh); t.setAttribute('aria-expanded', !sh); (VIEW.mcOpen ||= {})[k] = !sh; }, true);
+  if (fabFC) fabSync('Submit', 'check', () => $('#submit') && $('#submit').click());
   body.onclick = e => { const h = e.target.closest('tr.mg > td.stick, tr.acc > td.stick, .acc-h, .mcode-h'); if (!h || e.target.closest('input, select, textarea, button, a')) return;
     const box = h.closest('[data-mgk], [data-agk]'); if (!box) return; let code = box.dataset.mgk;
     if (!code){ const k = box.dataset.agk.split('|')[0], r = ROWS.find(x => x.cust_code === k); code = r ? (r.mc || r.cust_code) : k; }
@@ -4774,7 +4880,7 @@ function wkMineChip(rep){
   if (cur.st !== 'open') return '';
   if (now <= cur.due - WK_OPEN && prev && (prev.st === 'ok' || prev.st === 'late')) return `<span class="chip ${prev.st === 'ok' ? 'ok' : 'no'}" data-tip="${esc(`${tip} Tuần tới (hạn ${c.short} ${vnDm(cur.due)}) nhận Submit từ ${vnWhen(cur.due - WK_OPEN)}.`)}">${prev.st === 'ok' ? 'FC tuần ' + vnDm(prev.due) + ' đúng giờ' : 'FC tuần ' + vnDm(prev.due) + ': trễ ' + durTxt(prev.min)}</span>`;
   const left = Math.max(0, Math.round((cur.due - now) / 6e4));
-  return `<span class="chip ${left < 1440 ? 'no' : 'sb'}" data-tip="${esc(tip + ' Chưa Submit tuần này.')}">Hạn FC tuần ${c.short} ${vnDm(cur.due)} · còn ${durTxt(left)}</span>`;
+  return `<span class="chip ${left < 1440 ? 'no' : 'sb'}" data-tip="${esc(tip + ' Chưa Submit tuần này.')}">Hạn<span class="dt"> FC tuần</span> ${c.short} ${vnDm(cur.due)} · còn ${durTxt(left)}</span>`;
 }
 // Nhắc ở FC Input (MR tự xem): quá hạn chưa nộp / còn < 24 giờ tới hạn
 function wkMineNote(rep){
@@ -5069,10 +5175,38 @@ function ovHeroHtml(c){
       <div class="ovchips"><a href="#" data-go="mr">By MR</a>${tabsOn.includes('bv') ? '<a href="#" data-go="bv">Account</a>' : ''}<a href="#" data-go="risk" data-lv="hm">Rủi ro</a>${tabsOn.includes('tq') ? '<a href="#" data-go="tq">Tender quota</a>' : ''}${tabsOn.includes('nl') ? '<a href="#" data-go="nl">New launch</a>' : ''}</div>
     </section>
     <section class="card ovc ovact"><div class="ovh"><h2>Hoạt động gần đây</h2><span class="grow"></span><span class="sub">7 ngày</span></div><div id="ov-act"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>
+    ${trendCard()}
   </div>`;
 }
 let OV_ACT = null;
+/* 4.43: FC quý qua các tuần — dựng ngược từ lịch sử sửa FC (fc_history): FC tại mốc t = FC hiện tại − các thay đổi sau t (tháng chưa chốt × giá) */
+const trendCard = () => `<section class="card ovc ovtrend"><div class="ovh"><h2>FC ${P[4].label} qua các tuần</h2><span class="grow"></span><span class="sub" id="tr-d"></span></div><div id="tr-c" class="trc"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>`;
+async function trendMount(sel, a){
+  const box = $('#tr-c'); if (!box || !STORE.fcTrendHist) return;
+  const Y = +D.settings.year, m0 = MS[0], q0 = new Date(Date.UTC(Y, m0 - 1, 1) - VN_OFF), now = Date.now();
+  let H; try { H = await STORE.fcTrendHist(PK, q0.toISOString()); } catch(e){ box.innerHTML = `<div class="sub">Không tải được: ${esc(e.message)}</div>`; return; }
+  if (!document.body.contains(box)) return;
+  const R = new Map(sel.map(r => [String(r.id), r])), ev = [];
+  for (const h of H || []){ const r = R.get(String(h.mapping_id)); if (!r) continue; let d = 0;
+    for (let i = 0; i < 3; i++) if ((r.mst || MST)[i] !== 'closed') d += (num(h['new_m' + (i + 1)]) - num(h['old_m' + (i + 1)])) * num(r.price);
+    if (d) ev.push([new Date(h.changed_at).getTime(), d]); }
+  const pts = [], np = (box.clientWidth || 640) < 500 ? 7 : 14; for (let t = now; t >= q0.getTime() - 1 && pts.length < np; t -= WEEK) pts.unshift(t);
+  if (pts.length < 2) pts.unshift(Math.max(q0.getTime(), now - WEEK));
+  const val = t => a.fcv - ev.reduce((x, [w, d]) => x + (w > t ? d : 0), 0), V = pts.map(val);
+  const W = Math.max(300, Math.min(1100, Math.round(box.clientWidth) || 640)), Hh = W < 500 ? 200 : 190, pl = 52, pr = 16, pt = 30, pb = 30, tg = a.tgt || 0;
+  const lo = Math.min(...V, tg || Infinity) * 0.97, hi = Math.max(...V, tg) * 1.03 || 1, X = i => pl + i * (W - pl - pr) / Math.max(1, pts.length - 1), Yv = v => pt + (1 - (v - lo) / ((hi - lo) || 1)) * (Hh - pt - pb);
+  const U = chUnit(hi), path = V.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Yv(v).toFixed(1)}`).join(' '), li = V.length - 1, dm = t => { const d = new Date(t + VN_OFF); return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+  const grid = [0, 1, 2, 3].map(k => lo + (hi - lo) * k / 3).map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Yv(v).toFixed(1)}" y2="${Yv(v).toFixed(1)}" class="trg"/><text x="${pl - 8}" y="${(Yv(v) + 4).toFixed(1)}" text-anchor="end">${U.lab(v)}</text>`).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" class="trsvg" role="img" aria-label="FC quý qua các tuần">${grid}
+    ${tg ? `<line x1="${pl}" x2="${W - pr}" y1="${Yv(tg).toFixed(1)}" y2="${Yv(tg).toFixed(1)}" class="trt"/><text x="${W - pr}" y="${(Yv(tg) - 6).toFixed(1)}" text-anchor="end" class="trtl">Target ${U.lab(tg)}</text>` : ''}
+    <path d="${path}" class="trl"/>${V.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Yv(v).toFixed(1)}" r="${i === li ? 5.5 : 3.5}" class="${i === li ? 'on' : ''}"><title>${dm(pts[i])}: ${big(v)}</title></circle>`).join('')}
+    ${pts.map((t, i) => `<text x="${X(i).toFixed(1)}" y="${Hh - 8}" text-anchor="middle">${i === li ? 'nay' : dm(t)}</text>`).join('')}
+    <g transform="translate(${Math.min(W - pr - 58, Math.max(pl + 58, X(li))).toFixed(1)},${Math.max(16, Yv(V[li]) - 22).toFixed(1)})"><rect x="-56" y="-15" width="112" height="24" rx="10" class="trb"/><text y="2" text-anchor="middle" class="trbt">${U.lab(V[li])} ${U.u}${tg ? ' · ' + pct(V[li] / tg) : ''}</text></g></svg>
+    <div class="sub cunit">Đơn vị: ${U.u} VND · mỗi điểm = FC quý tại mốc 7 ngày, dựng lại từ lịch sử sửa FC (tháng đã chốt tính theo Act.)</div>`;
+  const d0 = V[li] - V[0], tr = $('#tr-d'); if (tr) tr.innerHTML = `${dm(pts[0])} → nay: <b class="${d0 >= 0 ? 'good' : 'bad'}-t">${d0 >= 0 ? '+' : '−'}${ovNum(Math.abs(d0)).join(' ')}</b>`;
+}
 async function ovHeroBind(c){
+  trendMount(c.sel, c.a);
   $$('[data-otd]', c.el).forEach(b => b.onclick = e => { e.preventDefault(); const x = OV_TODO[+b.dataset.otd]; if (x) x.go(); });
   const box = $('#ov-act'), del = $('#ov-delta'); if (!box || !STORE.recentActivity) return;
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
@@ -5547,7 +5681,7 @@ function bvDetail(code, opt){
   const fil = r => (!fB || r.brand === fB) && (!fC || (r.channel || '(chưa gán)') === fC);
   const rows = ROWS.filter(r => (r.mc || r.cust_code) === code && fil(r)); const o = accAnalysis(rows)[0]; if (!o) return; const multi = o.codes.size > 1;
   const mini = (l, v, d) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
-  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0" data-tip="Mã KH ${esc([...o.codes].join(', '))}">${esc(bvName(o.name))}</h3><div class="sub">${esc(typeLabel(accType(o)))} · ${esc([...o.chs].sort(chSort).map(chLabel).join(', ') || 'chưa gán kênh')} · MR: ${esc([...o.reps].join(', '))}${fB || fC ? ` · đang lọc ${esc([fB, fC].filter(Boolean).join(', '))}` : ''}</div></div><div class="acts" style="margin:0">${lvChip(o.level)}<button class="btn sm" data-a="close">Đóng</button></div></div>
+  const bg = modal(`<div class="bvd-h"><button class="bvback" data-a="close" aria-label="Quay lại">${ico('back')}</button><div class="bvt0"><h3 style="margin:0" data-tip="Mã KH ${esc([...o.codes].join(', '))}">${esc(bvName(o.name))}</h3><div class="sub">${esc(typeLabel(accType(o)))} · ${esc([...o.chs].sort(chSort).map(chLabel).join(', ') || 'chưa gán kênh')} · MR: ${esc([...o.reps].join(', '))}${fB || fC ? ` · đang lọc ${esc([fB, fC].filter(Boolean).join(', '))}` : ''}</div></div><div class="acts" style="margin:0">${lvChip(o.level)}<button class="btn sm" data-a="close">Đóng</button></div></div>
     <div class="bvd-k">${mini(`Target ${P[4].label}`, big(o.tgt))}${mini(`FC ${P[4].label}`, big(o.fcv), o.tgt ? achHtml(o.ach) : 'không có target')}${mini('Act. QTD', big(o.qtd), `đến ${ASOF_DM}`)}${mini('TB 2Q', big(o.pace), o.vsPace !== null ? `FC ${o.vsPace >= 0 ? 'cao' : 'thấp'} hơn TB 2Q ${pct(Math.abs(o.vsPace))}` : o.base < RISK.mat ? 'ít sales 2Q gần nhất' : '')}${mini(`LYSP · ${P[0].label}`, big(o.ly), `Gr ${grHtml(o.gLy)}`)}${((L, y) => mini(L.fc, y.filled ? big(y.fy) : '–', `${L.gr} ${grHtml(y.g)}`))(ytdLbl(), ytdAgg(o.rows))}</div>
     ${o.sig.length ? `<div class="bvd-s">${sigHtml(o)}${topicHtml(o)}</div>` : ''}
     <div class="grid2"><div><h4>Sales by quarter</h4><div class="legend"><span><i style="background:var(--s1)"></i>Act.</span><span><i style="background:var(--s2)"></i>FC remain</span><span><i class="tick"></i>Target</span></div>${qChartHtml(o, 170)}</div>
@@ -5555,7 +5689,7 @@ function bvDetail(code, opt){
     <h4>Chi tiết theo brand <span class="sub">· tr VND</span></h4><div class="tw" style="max-height:none"><table class="t bvb"><thead><tr><th class="l stick">Brand</th><th class="l">Kênh</th><th>Target</th>${MS.map((m, i) => `<th class="${MST[i] === 'closed' ? 'closed' : ''}">${mlabel(D.settings.year, m)}<div class="hs">${MST[i] === 'closed' ? 'Act.' : MST[i] === 'current' ? 'Act. + FC' : 'FC'}</div></th>`).join('')}<th>FC ${P[4].label}</th><th class="h-ach">%Ach</th><th>QTD</th><th data-tip="TB sales quý của 2 quý gần nhất">TB 2Q</th><th class="h-gr" data-tip="FC ${P[4].label} vs sales ${P[0].label}">Gr vs LYSP</th><th class="h-gr" data-tip="FC ${P[4].label} vs sales ${P[3].label}">Gr vs ${P[3].label}</th>${(L => `<th data-tip="${esc(L.tip)}">${L.fc}</th><th class="h-gr" data-tip="${esc(L.tip)}">${L.gr}</th>`)(ytdLbl())}<th class="l">Note / lý do</th></tr></thead><tbody>
       ${bvBrandRows(o.rows)}</tbody></table></div>`);
   bg.querySelector('.modal').classList.add('wide');
-  bg.addEventListener('click', e => { if (e.target === bg || e.target.dataset.a === 'close') bg.remove(); });
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-a="close"]')) bg.remove(); });
 }
 
 function demoListing(d){   // demo: vài BV mẫu cho mỗi sản phẩm new launch
@@ -5739,6 +5873,7 @@ function lstBind(el, P0, AM, items){
     if (t.dataset.lf === 'note'){ const o = find(t); if (o) lstSave(o.x, 'note', t.value || null, 900); } };
   const qi = $('#ls-q', el); if (qi) qi.oninput = () => { VIEW.lstQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = qi.selectionStart; lstMount(el); const n = $('#ls-q', el); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }, 250); };
   $('#ls-add', el) && ($('#ls-add', el).onclick = () => lstAddDlg(el, P0, AM));
+  if ($('#ls-add', el) && MOBILE()) fabSync('Thêm BV', 'plus', () => $('#ls-add').click());   // 4.43
   $('#ls-sort', el) && ($('#ls-sort', el).onchange = e => { VIEW.lstSort = e.target.value; lstMount(el); });
   $('#ls-exp', el) && ($('#ls-exp', el).onclick = () => lstExport(P0, AM));
 }
@@ -5758,13 +5893,22 @@ function lstAddDlg(el, P0, AM){
     const row = {product: P0, mc: a.mc, core, priority: core && rev ? ($('#lsa-pr', bg).value || null) : null, st_ntbv: null, st_kd: null, exp_ntbv: null, exp_kd: null, note: null, alias: null, added_by: (ME_REAL || ME).email, updated_at: nowIso(), updated_by: (ME_REAL || ME).email};
     try { await STORE.addListing(row); D.listing = (D.listing || []).concat(row); have.add(a.mc); cand.splice(cand.indexOf(a), 1); toast('Đã thêm ' + bvName(a.name)); draw(); lstMount(el); } catch(err){ b.disabled = false; toast('Lỗi: ' + err.message); } };
 }
+// 4.43: tiến độ listing từng kênh dạng timeline (bước đã qua có dấu ✓ và ngày đạt, lấy từ nhật ký)
+function lstSteps(o, P0, log){
+  const ST = [[1, 'Đề xuất Khoa/Phòng'], [2, 'Làm hồ sơ'], [3, 'Thầu'], [4, 'Họp HĐT'], [5, 'Cài giá'], [6, 'Đã listing']];
+  return `<div class="lsteps">${lstChs(P0).map(([ch, lb]) => { const v = o.x['st_' + ch] || '', cur = LST_STEP.get(v) || 0, exp = o.x['exp_' + ch];
+    const when = n => { const l = [...log].reverse().find(x => x.field === 'st_' + ch && (LST_STEP.get(x.new_v) || 0) >= n); return l ? ddmm(l.at) : ''; };
+    return `<div class="lstep"><div class="lsh"><b>${esc(lb)}</b><span class="sub">${cur === -1 ? '<span class="bad-t">Không listing được</span>' : v ? esc(v) : 'Chưa bắt đầu'}${exp && cur < 6 && cur >= 0 ? ' · dự kiến ' + lstDmy(String(exp).slice(0, 10)) : ''}</span></div>
+      <div class="tl">${ST.map(([n, t]) => `<div class="tli${cur >= n ? ' done' : cur + 1 === n && cur >= 0 ? ' next' : ''}"><i>${cur >= n ? ico('check') : ''}</i><div class="tlh"><span>${t}</span><span class="sub">${cur >= n ? when(n) : ''}</span></div></div>`).join('')}</div></div>`; }).join('')}</div>`;
+}
 async function lstHist(o, P0){
   const L = {priority: 'Priority', st_ntbv: 'NTBV', st_kd: 'Khoa Dược', exp_ntbv: 'Dự kiến NTBV', exp_kd: 'Dự kiến Khoa Dược', fo_date: 'First order dự kiến', fo_box: 'First order (box)'}, fv = (f, v) => !v ? '<span class="muted">trống</span>' : /^(exp|fo_date)/.test(f) ? lstDmy(String(v).slice(0, 10)) : esc(v);
-  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0">${esc(o.name)}</h3><div class="sub">${esc(lstPname(P0))} · ${o.type ? typeLabel(o.type) + ' · ' : ''}MR: ${esc(o.reps.join(', ') || 'chưa có')}</div></div><div class="acts" style="margin:0">${o.a ? '<button class="btn" data-a="bv">Chi tiết account</button>' : ''}<button class="btn" data-a="x">Đóng</button></div></div>
+  const bg = modal(`<div class="bvd-h"><button class="bvback" data-a="back" aria-label="Quay lại">${ico('back')}</button><div class="bvt0"><h3 style="margin:0">${esc(o.name)}</h3><div class="sub">${esc(lstPname(P0))} · ${o.type ? typeLabel(o.type) + ' · ' : ''}MR: ${esc(o.reps.join(', ') || 'chưa có')}</div></div><div class="acts" style="margin:0">${o.a ? '<button class="btn" data-a="bv">Chi tiết account</button>' : ''}<button class="btn" data-a="x">Đóng</button></div></div>
     <div id="lsh-b" class="sub" style="padding:10px 0">Đang tải lịch sử…</div>`);
-  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-a="x"]')) bg.remove(); if (e.target.closest('[data-a="bv"]')){ bg.remove(); bvDetail(o.x.mc, {}); } };
+  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-a="x"], [data-a="back"]')) bg.remove(); if (e.target.closest('[data-a="bv"]')){ bg.remove(); bvDetail(o.x.mc, {}); } };
   try { const log = await STORE.listingLog(P0, o.x.mc), b = $('#lsh-b', bg); if (!b) return;
-    b.className = ''; b.innerHTML = log.length ? `<table class="t mini"><thead><tr><th class="l">Ngày</th><th class="l">Ai</th><th class="l">Mục</th><th class="l">Thay đổi</th></tr></thead><tbody>${log.map(l => `<tr><td class="l">${ddmm(l.at)} ${hm(new Date(l.at))}</td><td class="l">${esc(lstWho(l.by_email))}</td><td class="l">${L[l.field] || esc(l.field)}</td><td class="l">${fv(l.field, l.old_v)} → <b>${fv(l.field, l.new_v)}</b></td></tr>`).join('')}</tbody></table>`
+    b.className = ''; b.innerHTML = lstSteps(o, P0, log) + `<h4 style="margin:18px 0 8px">Nhật ký cập nhật</h4>` + (log.length ? `<div class="tl">${log.map(l => `<div class="tli"><i></i><div><div class="tlh"><b>${L[l.field] || esc(l.field)}</b><span class="sub">${ddmm(l.at)} ${hm(new Date(l.at))}</span></div><div>${fv(l.field, l.old_v)} → <b>${fv(l.field, l.new_v)}</b></div><div class="sub">${esc(lstWho(l.by_email))}</div></div></div>`).join('')}</div>` : '<div class="sub">Chưa có thay đổi nào.</div>');
+    if (false) b.innerHTML = log.length ? `<table class="t mini"><thead><tr><th class="l">Ngày</th><th class="l">Ai</th><th class="l">Mục</th><th class="l">Thay đổi</th></tr></thead><tbody>${log.map(l => `<tr><td class="l">${ddmm(l.at)} ${hm(new Date(l.at))}</td><td class="l">${esc(lstWho(l.by_email))}</td><td class="l">${L[l.field] || esc(l.field)}</td><td class="l">${fv(l.field, l.old_v)} → <b>${fv(l.field, l.new_v)}</b></td></tr>`).join('')}</tbody></table>`
       : '<div class="sub">Chưa có thay đổi nào.</div>'; } catch(err){ const b = $('#lsh-b', bg); if (b) b.textContent = 'Lỗi tải lịch sử: ' + err.message; }
 }
 async function lstExport(P0, AM){
@@ -5809,7 +5953,7 @@ function viewDash(){
     <div class="grid2">
       <div class="card"><h3>Sales by quarter</h3><div class="legend"><span><i style="background:var(--s1)"></i>Act.</span><span><i style="background:var(--s2)"></i>FC remain</span><span><i class="tick"></i>Target</span></div><div id="ch-q"></div></div>
       <div class="card"><h3>By month ${P[4].label}</h3><div class="legend"><span><i style="background:var(--s1)"></i>Act. / đơn đã lên</span><span><i style="background:var(--s2)"></i>FC remain</span></div><div id="ch-m"></div></div>
-    </div>${tradeCardHtml(sel, false)}${nlMineCard()}`
+    </div>${trendCard()}${tradeCardHtml(sel, false)}${nlMineCard()}`
     : T === 'brand' ? dimTableHtml('brand', sel)
     : T === 'ch' ? dimTableHtml('channel', sel) + dimTableHtml('atype', sel)
     : T === 'acc' ? `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By account</h3>
@@ -5834,7 +5978,7 @@ function viewDash(){
   $('#d-b').onchange = e => { VIEW.dBrand = e.target.value; viewDash(); };
   $('#d-c').onchange = e => { VIEW.dCh = e.target.value; viewDash(); };
   v.onclick = e => { const b = e.target.closest('[data-bv]'); if (b){ e.preventDefault(); return bvDetail(b.dataset.bv); } onReviewClick(e); };
-  if (T === 'ov'){ $('#ch-q').innerHTML = qChartHtml(a); $('#ch-m').innerHTML = mChartHtml(a); }
+  if (T === 'ov'){ $('#ch-q').innerHTML = qChartHtml(a); $('#ch-m').innerHTML = mChartHtml(a); trendMount(sel, a); }
   if (T !== 'acc') return;
   const drawAcc = () => {
     let l = accs.filter(o => (!VIEW.accSeg || o.seg === VIEW.accSeg) && (!VIEW.accQ || lc(o.name + ' ' + [...o.codes].join(' ')).includes(lc(VIEW.accQ))));
