@@ -1007,6 +1007,243 @@ main{max-width:1440px;padding:8px 24px 60px}
 
 .ovpill,.ovchips a,.ovt{text-decoration:none!important}.ovpill:hover,.ovchips a:hover{background:var(--hdr)}
 @media (max-width:760px){.ovbrand .ovh .sub{display:none}}
+
+/* ===== 4.42: Design system — theo DESIGN.md (template BindWise). Lớp cuối, áp cho mọi tab ===== */
+:root{--bg:#eef2f8;--card:#fff;--tile:#f4f6fa;--line:#e6eaf1;--line2:#eef1f6;--ink:#16223a;--ink2:#4a5f86;--ink3:#8792a8;
+  --acc:#284a84;--navy:#284a84;--c-act:#1b3157;--c-fc:#8fb0e3;--c-ly:#c9d8ee;--c-tgt:#d6479a;--s1:#1b3157;--s2:#8fb0e3;
+  --good:#1f7a45;--up:#1f7a45;--down:#b3261e;--critical:#b3261e;--hdr:#e9f0fb}
+html,body{background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}
+
+/* --- Khung: sidebar icon tròn --- */
+.side{background:var(--bg)}
+.sbrand{font-size:20px;color:var(--ink);padding:6px 10px 20px}.sbrand span{color:var(--acc)}
+.side .tabs{gap:6px}
+.side .tab,.side .tab:hover,.side .tab.on{background:transparent;box-shadow:none}
+.side .tab{padding:4px 8px;border-radius:14px;color:var(--ink2);font-weight:500}
+.side .tab .i{width:44px;height:44px;padding:12px;background:#fff;border:1px solid var(--line);color:var(--ink);transition:background .15s,border-color .15s}
+.side .tab:hover .i{border-color:#c9d3e3}
+.side .tab.on{color:var(--acc);font-weight:600}
+.side .tab.on .i{background:var(--acc);border-color:var(--acc);color:#fff}
+.sfoot{background:#fff;border-radius:18px;padding:14px 16px}
+
+/* --- Header --- */
+.top{background:rgba(238,242,248,.94)}
+.top .period,.top .tsel{background:#fff;border:1px solid var(--line);color:var(--ink);padding:8px 14px}
+.top .period.lock{background:var(--bad,#b3261e);border-color:transparent;color:#fff}
+.gsearch{border:1px solid var(--line);min-height:42px}
+.gsearch:focus-within{border-color:#c9d3e3;box-shadow:0 0 0 3px #dbe5f5}
+.ibtn{background:#fff;border:1px solid var(--line);min-width:42px;height:42px;color:var(--ink)}
+.ibtn:hover{background:#fff;border-color:#c9d3e3}
+.umenu>summary{background:transparent;padding:2px 4px 2px 2px}
+.umenu .avt{width:42px;height:42px;background:#fff;border:1px solid var(--line);color:var(--acc)}
+.umenu .me b{font-size:14px;color:var(--ink)}.umenu .me .rl{font-size:12px;color:var(--ink3)}
+
+/* --- Chữ --- */
+h2{font-size:24px;font-weight:600;letter-spacing:-.3px;color:var(--ink)}
+.card h3,h3{font-size:18px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+h4{font-size:15px;font-weight:600}
+.sub{color:var(--ink3)}
+
+/* --- Card + tile --- */
+.card{background:#fff;border:0;border-radius:24px;padding:22px 24px;margin-bottom:16px}
+.card .card{background:var(--tile);border-radius:18px}
+.kpi{background:#fff;border:0;border-radius:18px;padding:16px 18px}
+.card .kpi,.modal .kpi{background:var(--tile)}
+.kpi .l{font-size:14px;color:var(--ink2)}
+.kpi .v{font-size:28px;font-weight:600;letter-spacing:-.6px;color:var(--ink)}
+.kpi .v .u,.kpi .v .sub{font-size:14px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.kpi .d{font-size:13px;color:var(--ink2)}
+.kpi.k-ach,.kpi.k-gr{background:#fff;border:0}
+.card .kpi.k-ach,.card .kpi.k-gr{background:var(--tile)}
+.kcap{color:var(--ink2)!important;font-size:13px}
+.att{gap:14px}.att .kpi{background:#fff;border-radius:20px;padding:18px}
+.att .k-risk{border-left:0}
+.att .kpi .l::before,.lv3 .kpi.hi .l::before,.lv3 .kpi.md .l::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-fc);margin-right:2px;flex:none}
+.att .k-risk .l::before,.lv3 .kpi.hi .l::before{background:var(--bad,#b3261e)}.lv3 .kpi.md .l::before{background:#d9a441}
+.att li{border-top-color:var(--line2)}
+.lv3{gap:14px}.lv3 .kpi{border-left:0!important;background:#fff}.lv3 .kpi:hover{box-shadow:none;outline:1px solid #c9d3e3}
+.lv3 .kpi.on{outline:0;box-shadow:inset 0 0 0 2px var(--acc)}
+.bvf{background:#fff;border:1px solid var(--line);border-radius:16px}
+.card .bvf{background:var(--tile);border-color:transparent}
+.bvf.on{background:#fff;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.lsk .kpi{border:0}.lsk .kpi.bad{background:#fdece6}.lsk .lsk-fo{background:#fff;border:0}
+
+/* --- Banner / note --- */
+.demo-banner{background:#fdf1e4;border:0;border-radius:16px;color:#6b4a22;padding:10px 16px}
+.note{border:0;border-radius:16px;background:var(--tile);padding:11px 14px}
+.note.warn{background:#fdf1e4;color:#6b4a22}.note.bad{background:#fdece6;color:#7d1f1f}.note.good{background:#eaf6ee;color:#1d5e33}
+
+/* --- Nút --- */
+.btn{border:1px solid #c9d3e3;background:#fff;border-radius:999px;padding:8px 16px;font-weight:500;color:var(--ink)}
+.btn:hover{border-color:#9fb2d2;background:#fff}
+.btn.sm{padding:5px 12px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:#1f3c6e;border-color:#1f3c6e}
+.btn.danger{color:var(--bad,#b3261e);border-color:#efc4c0}
+.btn.ok{color:var(--good);border-color:#bfe0c9}
+
+/* --- Tab con, chip lọc --- */
+.dnav,.toolnav,.dnav.fcmode{background:transparent;padding:0;gap:6px;border-radius:0;box-shadow:none}
+.dnav button,.toolnav button,.dnav.fcmode button{border:1.5px solid transparent;background:transparent;border-radius:999px;padding:8px 16px;font-weight:500;color:var(--ink2);box-shadow:none}
+.dnav button:hover,.toolnav button:hover{background:#fff}
+.dnav button.on,.toolnav button.on,.dnav.fcmode button.on{background:#fff;border-color:var(--acc);color:var(--acc);font-weight:600;box-shadow:none}
+.fchip,.chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;color:var(--ink2)}
+.card .fchip,.card .chipbtn{background:var(--tile);border-color:transparent}
+.fchip.on,.chipbtn.on,.card .fchip.on,.card .chipbtn.on{background:#fff;border:1.5px solid var(--acc);color:var(--acc);font-weight:600}
+.shtg{border-radius:999px;background:#fff;border:1px solid var(--line)}.shtg.on{border-color:var(--acc);color:var(--acc)}
+
+/* --- Ô chọn, ô nhập --- */
+.bar select,.bar input[type=search],.bar input[type=text],.bar input[type=number],.bar input[type=date],.fctl select,.fctl input[type=text],.fctl input[type=number],.fctl input[type=date]{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.card .bar select,.card .bar input[type=search],.card .bar input[type=text]{background:var(--tile);border-color:transparent}
+.modal input,.modal select,.modal textarea,textarea.inp{border-radius:12px;border-color:var(--line)}
+.modal-bg{background:rgba(22,34,58,.32)}
+.modal{border-radius:24px;padding:24px;box-shadow:0 16px 48px rgba(27,49,87,.18)}
+
+/* --- Bảng --- */
+.tw{border:1px solid var(--line);border-radius:16px;background:#fff}
+.t th,.t th.stick,.t th.closed,.t.fyt th.fym,.t.fyt th.fyp,.hmb th{background:#fff;color:var(--ink3);font-weight:500;font-size:12px;border-bottom:1px solid var(--line)}
+.t th.h-ach,.t th.h-gr{background:#fff!important;color:var(--ink3)!important}
+.t th .hs{color:#a3acbd}
+.t thead th[data-sort]{color:var(--acc)}
+.t td{border-bottom:1px solid var(--line2)}
+.t.fyt td.fym{background:transparent}
+.t tr.acc td,.t tr.acc td.stick,.t.dimt tr.dgrp td,.t.fyt tr.fysub td,.t.bvb tr.bvt td,.t tr.mg td,.t tr.mg td.stick{background:var(--tile);border-top:1px solid var(--line)}
+.t tr.acc.mcode td,.t tr.acc.mcode td.stick{background:#fafbfd;border-top:1px solid var(--line2)}
+.t tr.tot td,.t tr.tot td.stick,.t.fyt tr.tot td,.t thead tr.stot td,.t thead tr.stot td.stick{background:#e9eef7;border-bottom:1px solid var(--line)}
+.tw .t tbody tr.tot td{box-shadow:0 -1px 0 var(--line)}
+.t tr.clk:hover td,.t tbody tr:hover td{background-color:#f7f9fc}
+.t tr.acc:hover td,.t tr.mg:hover td{background:var(--tile)}.t tr.tot:hover td{background:#e9eef7}
+.t.fyt tr.fynlh th{border-top:12px solid #fff}
+.t input.box,.t input.note,.mcards input.box,.mcards input.note,.t input.box.trd{background:#fff;border:1px solid #d5dceb;border-radius:10px}
+.t input.box{padding:5px 7px}
+.t input:focus,.t input.box:focus,.mcards input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #dbe5f5}
+.t input::placeholder,.mcards input.box::placeholder{color:#a3acbd}
+.t input:disabled,.mcards input:disabled{background:var(--tile);border-color:transparent;color:var(--ink3)}
+select.rs{border-radius:10px}
+.hm td.c.good{background:#eaf6ee;color:var(--good)}.hm td.c.mid{background:#fdf3e1;color:#8a5a00}.hm td.c.bad{background:#fdece6;color:var(--bad,#b3261e)}
+
+/* --- Badge số: growth = chữ màu, %Ach = thanh mảnh + số --- */
+.gr.up,.gx.up{color:var(--good)}.gr.down,.gx.down{color:var(--bad,#b3261e)}
+.ach,.ach.good,.ach.mid,.ach.bad{background:none;padding:0}
+.ach.good{color:var(--good)}.ach.mid{color:#8a5a00}.ach.bad{color:var(--bad,#b3261e)}
+.ach .ab{height:4px;background:#e6eaf1}
+.pbar{height:6px;background:#e6eaf1;border-radius:999px}.pbar i{border-radius:999px}
+.pbar i.good{background:var(--good)}.pbar s{background:var(--c-tgt)}
+
+/* --- Chart cột dọc (quý, tháng) --- */
+.cols{border-bottom:1px solid var(--line);gap:18px;padding-top:24px}
+.cols .g{z-index:0}
+.cols .g.cur::before,.ovm.cur::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-14px;bottom:0;width:min(100%,72px);border-radius:999px 999px 0 0;background:linear-gradient(180deg,rgba(143,176,227,0) 0%,rgba(143,176,227,.32) 100%);z-index:-1}
+.cols .c{width:28px;border-radius:10px 10px 4px 4px}
+.cols .stk i:first-of-type{border-radius:10px 10px 0 0}.cols .stk i:last-of-type{border-radius:0 0 4px 4px}.cols .stk i:only-of-type{border-radius:10px 10px 4px 4px}
+.cols .c span{color:var(--ink2);font-weight:500}
+.cols .tline{background:var(--c-tgt);height:2px}
+.cols .tline span{color:var(--c-tgt);background:rgba(255,255,255,.92)}
+.xl{gap:18px;padding-top:10px}.xl div{color:var(--ink3);font-size:12px}
+.xp{display:inline-block;min-width:36px;padding:3px 10px;border-radius:999px;background:var(--tile);color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.4;margin-bottom:3px}
+.xp.on{background:var(--acc);color:#fff}
+.legend{gap:16px;font-size:12.5px}
+.legend i{width:9px;height:9px;border-radius:50%}
+.legend i.tick{width:3px;height:12px;border-radius:1px;background:var(--c-tgt)}
+#tip{background:var(--ink);border-radius:10px;padding:7px 10px}
+
+/* --- Bar ngang (MR, brand, bridge) --- */
+.hb{grid-template-columns:150px minmax(0,1fr) 84px;gap:14px;padding:5px 0;border-radius:10px}
+.hb:hover{background:transparent}.hb:hover .nm{color:var(--ink)}
+.hb .nm{text-align:right;color:var(--ink2)}
+.hbm{min-width:0}.hv{display:block;font-size:12px;color:var(--ink);font-weight:500;margin-bottom:3px;font-variant-numeric:tabular-nums}.hv .sub{font-weight:400}
+.hb .tr{height:10px;border-radius:999px;background:#eef1f6}
+.hb .tr .b{top:0;height:10px;border-radius:999px;background:var(--c-act)}
+.hb .tr .tk{top:-4px;height:18px;width:2px;background:var(--c-tgt)}
+.wf{gap:14px;padding:5px 0}.wf .lb{text-align:right;color:var(--ink2)}
+.wf .tk{height:10px;border-radius:999px;background:#eef1f6}
+.wf .tk i{top:0;bottom:0;border-radius:999px}
+.wf i.tg{background:var(--c-ly)}.wf i.fc{background:var(--c-act)}.wf i.nt{background:var(--c-fc)}.wf i.up{background:var(--good)}.wf i.dn{background:var(--bad,#b3261e)}
+.wf.sum{border-top:1px solid var(--line2)}
+.cc .sh{height:10px;border-radius:999px;background:#eef1f6}.cc .sh i{border-radius:999px;background:var(--c-act)}
+.segbar{border-radius:999px}
+.mx .grid{stroke:var(--line2)}
+
+/* --- Overview hero: tile trắng nền tile, chart pill, card việc kiểu News & Updates --- */
+.ovt{background:var(--tile);border-radius:18px}
+.ovt:hover{background:#eaf0f8}
+.ovt .v{font-weight:600}
+.ovpill{border-color:#c9d3e3;color:var(--ink)}
+.ovms{border-bottom-color:var(--line)}
+.ovm{position:relative;z-index:0}
+.ovm .xp{margin:0}
+.ovml{font-size:12px;color:var(--ink3)}
+.ovmb i,.ovmb .stk{border-radius:10px 10px 4px 4px}
+.ovleg i{border-radius:50%;width:9px;height:9px}
+.otd{align-items:center;text-align:center;gap:8px;padding:18px;border-radius:20px}
+.otic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--ink2)}
+.otic .i{width:18px;height:18px}
+.otd b{font-size:15px}
+.otd .otb{align-self:stretch;margin-top:4px;border:0;padding:10px}
+.otd.peach{background:#fdf1e4}.otd.peach .otdd{color:#5b4a36}.otd.peach .otb{background:#f6c58f;color:#4a2e0b}.otd.peach .otic{color:#b46a1f}
+.otd.lav{background:#e9f0fb}.otd.lav .otdd{color:#34476b}.otd.lav .otb{background:#8fb0e3;color:#10284f}.otd.lav .otic{color:var(--acc)}
+.ovbg-g .ovbn{color:var(--ink2)}
+.ovbr{height:10px;border-radius:999px}.ovbr i{height:10px;border-radius:999px;background:var(--c-act)}
+.ovbr b{background:var(--c-tgt);opacity:1}
+.ovchips a{background:var(--tile)}
+.ova .avt{width:42px;height:42px;background:var(--tile);color:var(--ink)}
+.ova .avt.s{background:#eaf6ee;color:var(--good)}
+.ovah b{font-size:15px}
+
+/* --- FC Input: dải KPI thành các tile trắng --- */
+.kstrip{background:transparent;border:0;border-radius:0;gap:12px;overflow:visible}
+.kc{background:#fff;border-left:0;border-radius:18px;padding:14px 16px}
+.kc.kfc{background:#fff;box-shadow:inset 0 0 0 1.5px var(--c-fc)}
+.kl{font-size:13.5px}
+.kv{font-size:22px;font-weight:600;letter-spacing:-.4px;flex-wrap:wrap;gap:4px 12px;white-space:normal}
+.kv .gr{font-size:22px}
+.kmore{align-self:center}
+.mon{background:#fff;border:0;border-radius:18px}
+.lsbar{border-radius:999px;height:32px}
+
+/* --- Điện thoại --- */
+@media (max-width:1180px) and (min-width:761px){.side .tab .i{width:42px;height:42px;padding:11px}}
+@media (max-width:760px){
+  .side .tabs{background:#fff}
+  .side .tab .i{width:32px;height:32px;padding:7px;background:transparent;border:0;border-radius:50%}
+  .side .tab.on{background:transparent;color:var(--acc)}
+  .side .tab.on .i{background:var(--acc);color:#fff}
+  .card{border-radius:20px;padding:16px}
+  .kstrip{gap:8px}.kc{border-radius:16px;padding:11px 12px}.kv{font-size:18px}.kv .gr{font-size:18px}
+  .umenu .avt{width:38px;height:38px}
+  .ibtn{min-width:38px;height:38px}
+  .hb{grid-template-columns:96px minmax(0,1fr) 62px;gap:10px}
+  .cols{gap:10px}.cols .c{width:22px}.xl{gap:10px}.xp{min-width:0;padding:2px 7px;font-size:11.5px}
+}
+.ku{font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px;letter-spacing:0}
+#fc-body td.stick .chip,.t td.stick .chip{display:inline-block;padding:1px 9px;margin-left:4px;font-size:11px;border-radius:999px;vertical-align:1px;background:var(--tile);color:var(--ink2);font-weight:600}
+.sbrand{white-space:nowrap;font-size:19px}
+.ovbr i.mid,.ovbr i.bad{background:var(--c-act)}
+.chip.lk{display:inline-block;padding:1px 9px;border:0;border-radius:999px;background:var(--tile);color:var(--ink2);gap:0}
+.kpi.k-ok,.kpi.k-bad{border-left:0}
+.kpi.k-ok .l::before,.kpi.k-bad .l::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:2px;background:var(--good)}
+.kpi.k-bad .l::before{background:var(--bad,#b3261e)}.kpi.k-bad .v{color:var(--bad,#b3261e)}
+.lscard{border:0;border-radius:18px;background:#fff}.lscard.late{border-left:0;box-shadow:inset 0 0 0 1.5px #f2b8b5}
+.tqk{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px}
+.tqk .v{font-size:28px;font-weight:600}.tqk.on{box-shadow:inset 0 0 0 2px var(--acc);border-color:transparent}
+.t a{text-decoration-color:#c3cee0;text-underline-offset:3px}
+@media (min-width:761px){main .bar select,main .bar input[type=search],main .bar input[type=text]{font-size:14px}}
+.incseg{border-radius:999px;background:var(--tile);border:0;padding:3px;gap:2px}
+.incseg-b{border-radius:999px;background:transparent;border:0!important;padding:6px 14px}
+.incseg-b.on{background:#fff;color:var(--acc);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.inctile{border:0;border-radius:18px;background:var(--tile);padding:14px 16px}.inctile.main{background:#e9f0fb;border:0}
+table.lst tr.late td.stick{box-shadow:none}
+main input:is([type=text],[type=number],[type=search],[type=date],[type=email],:not([type])),main textarea{border-radius:10px;border-color:var(--line)}
+.kgrid .kpi .v{font-size:26px}
+@media (max-width:760px){.kpi .v,.kgrid .kpi .v{font-size:20px;letter-spacing:-.3px}.kpi{padding:13px 14px;border-radius:16px}.att .kpi{padding:14px}}
+.ovtodo .otd.more{display:none}.ovtodo.all .otd.more{display:flex}
+.otmore{align-self:center;border:1px solid #c9d3e3;background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.ovmb{height:210px}
+/* Header bảng đổ nền (yêu cầu 21:51) */
+.t th,.t th.stick,.t th.closed,.t.fyt th.fym,.t.fyt th.fyp,.hmb th,.t th.h-ach,.t th.h-gr{background:#e9f0fb!important;color:#34476b!important;font-weight:600;border-bottom:1px solid #d5e0f2}
+.t th .hs{color:#6b7fa6}
+.t thead tr:first-child th:first-child{border-top-left-radius:15px}.t thead tr:first-child th:last-child{border-top-right-radius:15px}
+.rkh{background:#e9f0fb;color:#34476b;border-radius:12px;padding-top:8px;padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -1507,7 +1744,11 @@ class DemoStore {
   async saveFC(period, mid, rec){ const t = (this.db.fc[period] ||= {}), o = t[mid] || {}, nb = norm(rec.note) !== norm(o.note) ? {note_by: this.user, note_at: nowIso()} : {note_by: o.note_by || null, note_at: o.note_at || null};
     if (['m1', 'm2', 'm3'].some(k => (o[k] ?? null) !== (rec[k] ?? null))) (this.db.hist ||= []).push({period, mapping_id: mid, old_m1: o.m1 ?? null, old_m2: o.m2 ?? null, old_m3: o.m3 ?? null, new_m1: rec.m1 ?? null, new_m2: rec.m2 ?? null, new_m3: rec.m3 ?? null, changed_by: this.user, changed_at: nowIso()});
     t[mid] = {...rec, ...keepAuto(t[mid], rec), ...nb, updated_at: nowIso(), updated_by: this.user}; this.persist(); }
-  async recentActivity(period, since){ return {hist: (this.db.hist || []).filter(h => h.period === period && h.changed_at >= since).slice(-400).reverse(), lst: (this.db.listingLog || []).filter(l => l.at >= since).slice(-100).reverse()}; }
+  async recentActivity(period, since){   // 4.42: demo chưa có lịch sử → dựng vài dòng mẫu từ FC đang có (không lưu)
+    if (!(this.db.hist || []).some(h => h.period === period)){ const mem = D.members || [], rs = ALLROWS.filter(r => !r.nl && r.f && num(r.f.m3) > 0).slice(0, 40).filter((r, i) => i % 7 === 0).slice(0, 5);
+      const demo = rs.map((r, i) => { const em = (mem.find(m => m.rep_name === r.rep_name) || {}).email || r.rep_name; return {period, mapping_id: r.id, old_m1: r.f.m1 ?? null, old_m2: r.f.m2 ?? null, old_m3: Math.max(0, num(r.f.m3) - 10 * (i + 1)), new_m1: r.f.m1 ?? null, new_m2: r.f.m2 ?? null, new_m3: r.f.m3, changed_by: em, changed_at: new Date(Date.now() - (i * 5 + 1) * 36e5).toISOString()}; });
+      return {hist: demo, lst: (this.db.listingLog || []).filter(l => l.at >= since).slice(-100).reverse()}; }
+    return {hist: (this.db.hist || []).filter(h => h.period === period && h.changed_at >= since).slice(-400).reverse(), lst: (this.db.listingLog || []).filter(l => l.at >= since).slice(-100).reverse()}; }
   async upsertFC(period, list){ const t = (this.db.fc[period] ||= {}); list.forEach(r => t[r.mapping_id] = {t1: t[r.mapping_id]?.t1 ?? null, t2: t[r.mapping_id]?.t2 ?? null, t3: t[r.mapping_id]?.t3 ?? null, m1: r.m1, m2: r.m2, m3: r.m3, note: r.note, reason: r.reason || null, ...keepAuto(t[r.mapping_id], r), updated_at: nowIso(), updated_by: this.user}); this.persist(); }
   // Tự trừ sales vào FC: chỉ ghi dòng còn đúng số cũ (o1..o3), giữ người sửa / giờ sửa của MR
   async rollFC(period, list){ const t = (this.db.fc[period] ||= {}); let n = 0;
@@ -2166,7 +2407,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.41';
+const APP_VER = '4.42';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2369,14 +2610,15 @@ function fcKpiHtml(rep){
   const todo = [nNeed ? `<a href="#" class="kt bad" data-k="need" data-tip="FC lệch nhiều so với TB 2Q: chọn lý do trước khi submit (Khác thì ghi Note)">${ico('alert')} ${nNeed} dòng cần lý do</a>` : '',
     nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="Có sales 2 quý gần nhất / target nhưng chưa nhập FC: nhập số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng chưa nhập FC</a>` : ''].filter(Boolean);
   return `<div class="kstrip">
-    <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${big(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
-    <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${big(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
-    <div class="kc"><div class="kl">Act. QTD · đến ${asof}</div><div class="kv">${big(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
+    <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
+    <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${kvTr(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
+    <div class="kc"><div class="kl">Act. QTD · đến ${asof}</div><div class="kv">${kvTr(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
     <div class="kc"><div class="kl">Growth FC</div><div class="kv">${grHtml(a.gLy)}<span class="ks">vs LYSP</span></div><div class="kd">${grHtml(a.gQ)} vs ${P[3].label}</div></div>
     <div class="kc kto"><div class="kl">Việc cần xử lý</div>${todo.length ? todo.map(x => `<div>${x}</div>`).join('') : '<div class="kv"><span class="gr up">' + ico('check') + ' Không có</span></div>'}</div>
     ${more}</div>`;
 }
 let kpiTimer;
+const kvTr = v => `<span class="kvn" data-tip="${big(v)} VND">${nf0.format(Math.round((v || 0) / 1e6))}<small class="ku">tr</small></span>`;   // 4.42: tile FC Input ghi tr như bảng, số đủ ở tooltip
 function monthStrip(a){
   return `<div class="months">${MS.map((m, i) => { const st = MST[i], act = a.actM[i], fc = a.fcvM[i], rem = Math.max(0, fc - act);
     const h = `<div class="h"><b>${mlabel(D.settings.year, m)}</b><span>${st === 'closed' ? 'đã chốt' : st === 'current' ? 'đang chạy' : 'chưa tới'}</span></div>`;
@@ -4368,22 +4610,22 @@ function qChartHtml(a, height){
   const qv = i => i < 4 ? a.act[i] : (a.filled ? a.fcv : null), gq = i => i === 0 ? null : (qv(i) === null ? null : growth(qv(i), a.act[i - 1]));
   return `<div class="cols${nearT ? ' tall' : ''}" ${height ? `style="height:${height}px"` : ''}>${P.map((p, i) => i < 4
       ? `<div class="g"><div class="c" style="height:${h(a.act[i])}%;background:var(--s1)" data-tip="${p.label}\nAct.: ${big(a.act[i])}${i ? `\nvs ${P[i - 1].label}: ${gq(i) === null ? '–' : pct1(gq(i))}` : ''}"><span>${lab(a.act[i])}</span></div></div>`
-      : `<div class="g">${(() => { const tot = a.filled ? Math.max(a.fcv, a.act[4]) : a.act[4], rem = tot - a.act[4]; return `<div class="c stk" style="height:${h(tot)}%" data-tip="${p.label}\nAct. QTD: ${big(a.act[4])}${a.filled ? `\nFC remain: ${big(rem)}\nFC ${p.label}: ${big(a.fcv)} · %Ach ${pct1(a.ach)}\nFC vs ${P[3].label}: ${gq(4) === null ? '–' : pct1(gq(4))}` : '\nChưa nhập FC'}">${rem > 0 ? `<i class="o" style="height:${rem / tot * 100}%"></i>` : ''}<i class="b" style="height:${tot ? a.act[4] / tot * 100 : 0}%"></i><span${nearT ? ' class="two"' : ''}>${nearT ? (totQ >= a.tgt ? `FC ${lab(totQ)}<br>Target ${lab(a.tgt)}` : '') : lab(tot)}</span></div>`; })()}${a.tgt ? `<div class="tline" style="bottom:${h(a.tgt)}%" data-tip="Target ${p.label}: ${big(a.tgt)}"><span${nearT ? ' class="two"' : ''}>${nearT ? (totQ >= a.tgt ? '' : `FC ${lab(totQ)}<br>Target ${lab(a.tgt)}`) : `Target ${lab(a.tgt)}`}</span></div>` : ''}</div>`).join('')}</div>
-    <div class="xl">${P.map((p, i) => `<div>${i === 4 ? '<b>' + p.label + '</b>' : p.label}<br>${i === 0 ? '<span class="gx">LYSP</span>' : grMini(gq(i))}</div>`).join('')}</div>
+      : `<div class="g cur">${(() => { const tot = a.filled ? Math.max(a.fcv, a.act[4]) : a.act[4], rem = tot - a.act[4]; return `<div class="c stk" style="height:${h(tot)}%" data-tip="${p.label}\nAct. QTD: ${big(a.act[4])}${a.filled ? `\nFC remain: ${big(rem)}\nFC ${p.label}: ${big(a.fcv)} · %Ach ${pct1(a.ach)}\nFC vs ${P[3].label}: ${gq(4) === null ? '–' : pct1(gq(4))}` : '\nChưa nhập FC'}">${rem > 0 ? `<i class="o" style="height:${rem / tot * 100}%"></i>` : ''}<i class="b" style="height:${tot ? a.act[4] / tot * 100 : 0}%"></i><span${nearT ? ' class="two"' : ''}>${nearT ? (totQ >= a.tgt ? `FC ${lab(totQ)}<br>Target ${lab(a.tgt)}` : '') : lab(tot)}</span></div>`; })()}${a.tgt ? `<div class="tline" style="bottom:${h(a.tgt)}%" data-tip="Target ${p.label}: ${big(a.tgt)}"><span${nearT ? ' class="two"' : ''}>${nearT ? (totQ >= a.tgt ? '' : `FC ${lab(totQ)}<br>Target ${lab(a.tgt)}`) : `Target ${lab(a.tgt)}`}</span></div>` : ''}</div>`).join('')}</div>
+    <div class="xl">${P.map((p, i) => `<div><span class="xp${i === 4 ? ' on' : ''}">${p.label}</span><br>${i === 0 ? '<span class="gx">LYSP</span>' : grMini(gq(i))}</div>`).join('')}</div>
     <div class="sub cunit">Đơn vị: ${U.u} VND · % so với quý trước${a.filled ? ` (${P[4].label} theo FC)` : ''}</div>`;
 }
 function mChartHtml(a, u){
   const asof = vTeams().some(t => TC[t] && TC[t].raw) ? ASOF_DM : 'nay', mm = Math.max(1, ...a.actM, ...a.fcvM), U = u === 'tr' ? chUnit(0) : chUnit(mm), lab = U.lab;
   const tots = MS.map((m, i) => Math.max(a.actM[i], a.fcvM[i])), qt = tots.reduce((x, y) => x + y, 0), std = SEAS && SEAS.sh && SEAS.sh.length === 3 ? SEAS.sh : null;   // phasing chuẩn: TB các quý trước
   return `<div class="cols" style="height:180px">${MS.map((m, i) => { const act = a.actM[i], tot = tots[i], rem = tot - act;
-      return `<div class="g"><div class="c stk" style="height:${tot / mm * 100}%;width:46px" data-tip="${mlabel(D.settings.year, m)}\n${MST[i] === 'closed' ? `Act.: ${big(act)} (FC khoá = Act.)` : MST[i] === 'current' ? `Act. đến ${ASOF_DM}: ${big(act)}\nFC từ ${NEXT_DM}: ${big(rem)}\nCả tháng: ${big(tot)}` : `FC: ${big(tot)}`}${qt ? `\nPhasing: ${pct(tot / qt)} quý${std ? ` (chuẩn ${pct(std[i])})` : ''}` : ''}">${rem > 0 ? `<i class="o" style="height:${rem / tot * 100}%"></i>` : ''}${act > 0 ? `<i class="b" style="height:${act / tot * 100}%"></i>` : ''}<span>${lab(tot)}</span></div></div>`; }).join('')}</div>
-    <div class="xl">${MS.map((m, i) => `<div>${mlabel(D.settings.year, m)} <b class="ph">${qt ? pct(tots[i] / qt) : '–'}</b><br><span class="sub">${MST[i] === 'closed' ? 'đã chốt' : MST[i] === 'current' ? 'đến ' + asof : 'chưa tới'}</span></div>`).join('')}</div>
+      return `<div class="g${MST[i] === 'current' ? ' cur' : ''}"><div class="c stk" style="height:${tot / mm * 100}%;width:46px" data-tip="${mlabel(D.settings.year, m)}\n${MST[i] === 'closed' ? `Act.: ${big(act)} (FC khoá = Act.)` : MST[i] === 'current' ? `Act. đến ${ASOF_DM}: ${big(act)}\nFC từ ${NEXT_DM}: ${big(rem)}\nCả tháng: ${big(tot)}` : `FC: ${big(tot)}`}${qt ? `\nPhasing: ${pct(tot / qt)} quý${std ? ` (chuẩn ${pct(std[i])})` : ''}` : ''}">${rem > 0 ? `<i class="o" style="height:${rem / tot * 100}%"></i>` : ''}${act > 0 ? `<i class="b" style="height:${act / tot * 100}%"></i>` : ''}<span>${lab(tot)}</span></div></div>`; }).join('')}</div>
+    <div class="xl">${MS.map((m, i) => `<div><span class="xp${MST[i] === 'current' ? ' on' : ''}">${mlabel(D.settings.year, m)}</span> <b class="ph">${qt ? pct(tots[i] / qt) : '–'}</b><br><span class="sub">${MST[i] === 'closed' ? 'đã chốt' : MST[i] === 'current' ? 'đến ' + asof : 'chưa tới'}</span></div>`).join('')}</div>
     <div class="sub cunit">Đơn vị: ${U.u} VND · % phasing trong quý${std ? ` (chuẩn ${std.map(x => Math.round(x * 100)).join(' / ')}%)` : ''}</div>`;
 }
 function mrBarsHtml(byRep){
   const list = [...byRep].sort((x, y) => (VIEW.dRep ? (y.rep === VIEW.dRep) - (x.rep === VIEW.dRep) : 0) || (y.ach ?? -1) - (x.ach ?? -1)); const mx = Math.max(1, ...list.map(x => Math.max(x.fcv, x.tgt)));
   return list.map(x => `<div class="hb" data-tip="${esc(x.rep)}\nFC: ${big(x.fcv)}\nTarget: ${big(x.tgt)}\n%Ach FC: ${pct1(x.ach)}" style="${VIEW.dRep && VIEW.dRep !== x.rep ? 'opacity:.45' : ''}">
-    <div class="nm"${VIEW.dRep === x.rep ? ' style="font-weight:700"' : ''}>${esc(x.rep)}</div><div class="tr"><div class="b" style="width:${x.fcv / mx * 100}%"></div>${x.tgt ? `<div class="tk" style="left:calc(${x.tgt / mx * 100}% - 1px)"></div>` : ''}</div><div class="pc">${achHtml(x.ach)}</div></div>`).join('') || '<div class="sub">Không có dữ liệu</div>';
+    <div class="nm"${VIEW.dRep === x.rep ? ' style="font-weight:700"' : ''}>${esc(x.rep)}</div><div class="hbm"><span class="hv">${ovNum(x.fcv).join(' ')}${x.tgt ? ` <span class="sub">/ ${ovNum(x.tgt).join(' ')}</span>` : ''}</span><div class="tr"><div class="b" style="width:${x.fcv / mx * 100}%"></div>${x.tgt ? `<div class="tk" style="left:calc(${x.tgt / mx * 100}% - 1px)"></div>` : ''}</div></div><div class="pc">${achHtml(x.ach)}</div></div>`).join('') || '<div class="sub">Không có dữ liệu</div>';
 }
 
 /* =========================================================
@@ -4785,11 +5027,11 @@ let OV_TODO = [];
 function ovTodo(c){
   const it = notifItems(), {byRep, sel} = c;
   const need = sel.filter(r => r.needReason).length;
-  if (need) it.push({k: 'rs', btn: 'Xem account cần kiểm tra', t: `${need} dòng lệch nhiều chưa có lý do`, d: 'FC lệch TB 2Q, MR chưa chọn lý do.', go: () => { VIEW.dTab = 'risk'; VIEW.rkLv = 'all'; VIEW.rkSig = ''; VIEW.rkTopic = ''; VIEW.rkQ = ''; viewDashTeam(); scrollTo({top: 0}); }});
+  if (need) it.push({k: 'rs', ic: 'alert', btn: 'Xem account cần kiểm tra', t: `${need} dòng lệch nhiều chưa có lý do`, d: 'FC lệch TB 2Q, MR chưa chọn lý do.', go: () => { VIEW.dTab = 'risk'; VIEW.rkLv = 'all'; VIEW.rkSig = ''; VIEW.rkTopic = ''; VIEW.rkQ = ''; viewDashTeam(); scrollTo({top: 0}); }});
   if (!it.some(x => x.k === 'wk')){ const dr = byRep.filter(x => x.st === 'draft' || x.st === 'returned').length;
-    if (dr) it.push({k: 'sub', btn: canWk() ? 'Xem FC tuần' : 'Xem By MR', t: `Còn ${dr} MR chưa submit FC`, d: wkOn() ? `Hạn FC tuần ${wkDlText().replace(/^\s*·\s*(hạn\s*)?/i, '')}.` : 'Nhắc MR submit trước hạn.', go: () => { VIEW.dTab = canWk() ? 'wk' : 'mr'; viewDashTeam(); scrollTo({top: 0}); }}); }
+    if (dr) it.push({k: 'sub', ic: 'clock', btn: canWk() ? 'Xem FC tuần' : 'Xem By MR', t: `Còn ${dr} MR chưa submit FC`, d: wkOn() ? `Hạn FC tuần ${wkDlText().replace(/^\s*·\s*(hạn\s*)?/i, '')}.` : 'Nhắc MR submit trước hạn.', go: () => { VIEW.dTab = canWk() ? 'wk' : 'mr'; viewDashTeam(); scrollTo({top: 0}); }}); }
   const ed = byRep.filter(x => (x.st === 'submitted' || x.st === 'approved') && editedAfter(x.rep)).length;
-  if (ed) it.push({k: 'ed', btn: 'Xem By MR', t: `${ed} MR sửa FC sau khi submit`, d: 'Dashboard đã dùng số mới nhất; MR chưa submit lại.', go: () => { VIEW.dTab = 'mr'; viewDashTeam(); scrollTo({top: 0}); }});
+  if (ed) it.push({k: 'ed', ic: 'edit', btn: 'Xem By MR', t: `${ed} MR sửa FC sau khi submit`, d: 'Dashboard đã dùng số mới nhất; MR chưa submit lại.', go: () => { VIEW.dTab = 'mr'; viewDashTeam(); scrollTo({top: 0}); }});
   return it;
 }
 function ovHeroHtml(c){
@@ -4797,7 +5039,7 @@ function ovHeroHtml(c){
   const pace = PACE ? Math.round((a.achQ || 0) * 100) - Math.round(PACE * 100) : null;
   const mx = Math.max(1, ...MS.map((m, i) => Math.max(a.lyM[i], Math.max(a.actM[i], a.fcvM[i])))), H = 170;
   const bars = MS.map((m, i) => { const act = a.actM[i], tot = Math.max(act, a.fcvM[i]), rem = Math.max(0, tot - act), st = MST[i];
-    return `<div class="ovm"><div class="ovmb"><i class="ly" style="height:${a.lyM[i] / mx * H}px" data-tip="${mlabel(+D.settings.year - 1, m)}: ${big(a.lyM[i])}"></i><span class="stk" data-tip="${mlabel(D.settings.year, m)}\nAct.: ${big(act)}${rem ? `\nFC còn lại: ${big(rem)}` : ''}"><i class="rm" style="height:${rem / mx * H}px"></i><i class="ac" style="height:${act / mx * H}px"></i></span></div><span class="ovml">T${m} · ${st === 'closed' ? 'đã chốt' : st === 'current' ? 'đến ' + ASOF_DM : 'FC'}</span></div>`; }).join('');
+    return `<div class="ovm${st === 'current' ? ' cur' : ''}"><div class="ovmb"><i class="ly" style="height:${a.lyM[i] / mx * H}px" data-tip="${mlabel(+D.settings.year - 1, m)}: ${big(a.lyM[i])}"></i><span class="stk" data-tip="${mlabel(D.settings.year, m)}\nAct.: ${big(act)}${rem ? `\nFC còn lại: ${big(rem)}` : ''}"><i class="rm" style="height:${rem / mx * H}px"></i><i class="ac" style="height:${act / mx * H}px"></i></span></div><span class="xp${st === 'current' ? ' on' : ''}">T${m}</span><span class="ovml">${st === 'closed' ? 'đã chốt' : st === 'current' ? 'đến ' + ASOF_DM : 'FC'}</span></div>`; }).join('');
   const sv = v => ovNum(v).join(' '), gap = a.gap === null ? '' : a.gap < -5e4 ? `Cần thêm <b>${sv(-a.gap)}</b> để đạt 100% target` : a.gap > 5e4 ? `Vượt target <b>${sv(a.gap)}</b>` : 'Đạt target';
   const gl = a.gLy === null || a.gLy === undefined ? '–' : `${a.gLy >= 0 ? '+' : '−'}${Math.abs(Math.round(a.gLy * 100))}%`;
   const todo = OV_TODO = ovTodo(c);
@@ -4820,7 +5062,7 @@ function ovHeroHtml(c){
           <div class="ovleg"><span><i class="ly"></i>Cùng kỳ năm trước</span><span><i class="ac"></i>Sales thực tế</span><span><i class="rm"></i>FC còn lại</span></div></div></div>
     </section>
     <section class="card ovc ovtodo" aria-label="Cần xử lý"><div class="ovh"><h2>Cần xử lý</h2><span class="grow"></span><span class="sub">${todo.length ? todo.length + ' việc' : ''}</span></div>
-      ${todo.length ? todo.slice(0, 5).map((x, i) => `<div class="otd k-${x.k}"><b>${esc(x.t)}</b><div class="otdd">${esc(x.d)}</div><button class="otb" data-otd="${i}">${esc(x.btn || 'Xem')}</button></div>`).join('') : '<div class="otd k-ok"><b>Không có việc cần xử lý</b><div class="otdd">Team đã nộp đủ, không có đơn trùng hay BV quá hạn.</div></div>'}
+      ${todo.length ? todo.slice(0, 6).map((x, i) => `<div class="otd k-${x.k}${i > 2 ? ' more' : ''} ${/^(dup|ls|ret|rs)$/.test(x.k) ? 'peach' : 'lav'}"><span class="otic">${ico(x.ic || 'bell')}</span><b>${esc(x.t)}</b><div class="otdd">${esc(x.d)}</div><button class="otb" data-otd="${i}">${esc(x.btn || 'Xem')}</button></div>`).join('') : '<div class="otd k-ok lav"><span class="otic">' + ico('check') + '</span><b>Không có việc cần xử lý</b><div class="otdd">Team đã nộp đủ, không có đơn trùng hay BV quá hạn.</div></div>'}${todo.length > 3 ? `<button class="otmore" aria-expanded="false" onclick="this.closest('.ovtodo').classList.toggle('all');this.setAttribute('aria-expanded',this.closest('.ovtodo').classList.contains('all'));this.textContent=this.closest('.ovtodo').classList.contains('all')?'Thu gọn':'Xem thêm ${Math.min(6, todo.length) - 3} việc'">Xem thêm ${Math.min(6, todo.length) - 3} việc</button>` : ''}
     </section>
     <section class="card ovc ovbrand"><div class="ovh"><h2>FC theo brand</h2><span class="grow"></span><span class="sub">thanh = %Ach FC · bên phải = Gr vs LYSP</span></div>
       <div class="ovbg-g">${byB.map(bRow).join('') || '<span class="sub">Chưa có số</span>'}</div>

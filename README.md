@@ -2,6 +2,16 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.42 – Design system thống nhất (DESIGN.md)
+- Thêm `DESIGN.md`: token màu, chữ, bo góc, icon, card, tile, nút, chip, bảng, chart. Mọi màn hình theo file này.
+- Menu trái: icon trong vòng tròn, mục đang mở tô vòng tròn navy (không tô cả hàng). Header: chip, tìm kiếm, nút tròn viền mảnh.
+- Card trắng bo 24, tile số nền nhạt bo 18, nút / chip / tab con dạng pill, tab đang chọn viền navy.
+- Bảng: header đổ nền lavender, dòng nhóm nền nhạt, dòng tổng nền xanh nhạt, bỏ tô màu riêng từng nhóm cột; ô nhập trắng viền mảnh.
+- Chart: cùng 1 bộ màu (sales thực tế navy đậm, FC còn lại xanh pastel, cùng kỳ xanh xám, target vạch hồng); cột bo tròn, nhãn trục dạng pill, kỳ hiện tại tô navy + nền cột nhạt. Bar ngang (FC vs target by MR, bridge, brand) có số phía trên thanh.
+- Cần xử lý: card peach / lavender có icon tròn, nút full-width; hiện 3 việc, bấm Xem thêm.
+- FC Input: dải KPI thành các tile riêng, số ghi tr như bảng (số đủ ở tooltip).
+- Sửa: chip "Đã duyệt · khoá" bị phình thành khối ở FC tuần.
+
 ## 4.41 – Dashboard tổng quan mới
 - Overview: thẻ "Tổng quan" (FC quý / Act. QTD / FC FY–YTD, biểu đồ tháng so cùng kỳ, Gr vs LYSP, cần thêm bao nhiêu để đạt target, FC đổi 7 ngày qua theo MR), "Cần xử lý" (đơn trùng, BV quá hạn listing, dòng lệch chưa lý do, MR chưa submit, MR sửa sau submit), "FC theo brand", "Hoạt động gần đây" (sửa FC, đổi trạng thái listing, submit).
 - Bảng Forecast theo brand (template báo cáo) giữ nguyên chỉ số, đưa lên ngay dưới Tổng quan.
