@@ -1917,7 +1917,10 @@ class CloudStore {
   async currentEmail(){ const {data} = await this.sb.auth.getSession(); return data.session?.user?.email?.toLowerCase() || null; }
   async signInPassword(email, pw){ const {error} = await this.sb.auth.signInWithPassword({email, password: pw}); if (error) throw error; }
   async sendLink(email){ const {error} = await this.sb.auth.signInWithOtp({email, options: {shouldCreateUser: false, emailRedirectTo: location.href.split('#')[0]}}); if (error) throw error; }
-  async signOut(){ await this.sb.auth.signOut({scope: 'local'}); }   // bản 4.21.4: chỉ đăng xuất máy đang dùng (mặc định của Supabase là đăng xuất mọi thiết bị)
+  async signOut(){ if (this.rt){ try { this.sb.removeChannel(this.rt); } catch(e){} this.rt = null; RT_KEY = ''; } await this.sb.auth.signOut({scope: 'local'}); }
+  // 4.45: nhận thay đổi fc_entries tức thì (Supabase Realtime, theo đúng quyền đọc RLS)
+  listenFC(pk, cb, onState){ if (this.rt){ try { this.sb.removeChannel(this.rt); } catch(e){} }
+    this.rt = this.sb.channel('fc-' + pk).on('postgres_changes', {event: '*', schema: 'public', table: 'fc_entries', filter: 'period=eq.' + pk}, p => cb(p.new || {})).subscribe(st => onState && onState(st)); }   // bản 4.21.4: chỉ đăng xuất máy đang dùng (mặc định của Supabase là đăng xuất mọi thiết bị)
   async getUser(){ const {data} = await this.sb.auth.getUser(); return data.user; }
   async setPassword(pw){ const {error} = await this.sb.auth.updateUser({password: pw, data: {pw_changed: true}}); if (error) throw error; }
   // Đọc cả bảng theo trang 1000 dòng (giới hạn mặc định của Supabase): trang đầu kèm tổng số dòng, các trang sau tải song song.
@@ -2316,7 +2319,46 @@ function scopeData(){
   D.wlog = (D.wlog || []).filter(e => !e.rep_name || seeR.has(e.rep_name)); D.snaps = (D.snaps || []).filter(s => seeR.has(s.rep_name));
 }
 var RB_T = 0;
-function build(){ clearTimeout(RB_T); RB_T = setTimeout(() => { rbAutoSnap(); snapAutoFix(); wkhBackfill(); }, 4000); build0(); }
+function build(){ clearTimeout(RB_T); RB_T = setTimeout(() => { rbAutoSnap(); snapAutoFix(); wkhBackfill(); }, 4000); build0(); rtStart(); }
+/* 4.45: đồng bộ tức thì. Admin / RFFM / MR cùng địa bàn lưu FC → database đẩy dòng vừa đổi về các máy đang mở (1–2 s), app ghép số vào
+   đúng dòng: ô người đang gõ dở (chưa lưu) giữ nguyên, các ô khác lấy số mới; đang không gõ thì vẽ lại màn hình, đang gõ thì chỉ cập nhật
+   các ô khác + tổng. Thay đổi của chính mình bỏ qua. Dòng chưa có trên máy (mapping mới) → tải lại đầy đủ như cũ. */
+let RT_KEY = '', RT_OK = false; const RT_Q = new Map(); let RT_T = null;
+function rtStart(){
+  if (MODE !== 'cloud' || !ME || !D || D.dbv < 25 || !STORE.listenFC || RT_KEY === PK) return; RT_KEY = PK;
+  STORE.listenFC(PK, onRemoteFC, st => { RT_OK = st === 'SUBSCRIBED'; if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') RT_KEY = ''; });
+}
+function onRemoteFC(rec){
+  if (!rec || rec.period !== PK || !ME || rec.mapping_id === undefined) return;
+  if (lc(rec.updated_by || '') === lc((ME_REAL || ME).email || '')) return;
+  RT_Q.set(Number(rec.mapping_id), rec); clearTimeout(RT_T); RT_T = setTimeout(rtApply, 250);
+}
+const RT_F = ['m1', 'm2', 'm3', 't1', 't2', 't3', 'note', 'reason'];
+function rtApply(){
+  const recs = [...RT_Q.values()]; RT_Q.clear(); if (!recs.length || !ALLROWS) return;
+  const ae = document.activeElement, busy = !!(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)), fid = busy && ae.dataset ? Number(ae.dataset.id) : null, ff = busy && ae.dataset ? ae.dataset.f : null;
+  const done = [], who = new Set(), accs = new Set(); let unknown = false;
+  for (const rec of recs){ const id = Number(rec.mapping_id), r = ALLROWS.find(x => x.id === id) || (CO_ROWS || []).find(x => x.id === id); if (!r){ unknown = true; continue; }
+    const dirty = DIRTY.get(id) || new Set(), nf = {...r.f}; let chg = false;
+    for (const k of RT_F) if (k in rec && !dirty.has(k) && !(id === fid && k === ff) && fcVal(nf[k]) !== fcVal(rec[k]) && (k !== 'note' || norm(nf[k]) !== norm(rec[k]))){ nf[k] = rec[k]; chg = true; }
+    for (const k of ['updated_by', 'updated_at', 'auto_note', 'auto_at', 'note_by', 'note_at']) if (k in rec) nf[k] = rec[k];
+    r.f = nf; (r.co ? (D.coFc ||= {}) : D.fc)[id] = nf; if (!chg) continue;
+    derive(r); if (r.mu) unitCalc(r.mu.rows); if (CO_BASE.has(id)) CO_BASE.set(id, num(r.fcv));
+    done.push(r); who.add(memName(rec.updated_by)); accs.add(bvName(r.mn || r.cust_name)); }
+  if (!done.length){ if (unknown) autoTick(true); return; }
+  if (PEER.size) for (const r of done){ const ps = PEER.get(peerKey(r)); if (ps) ps.forEach(derive); }
+  if (!busy && !$('.modal-bg')){ const y = scrollY, tw = $('#fc-body .tw'), ty = tw ? tw.scrollTop : 0; render(); scrollTo(0, y); const t2 = $('#fc-body .tw'); if (t2) t2.scrollTop = ty; }
+  else if (VIEW.tab === 'fc'){
+    for (const r of done){ $$(`#fc-body input[data-id="${r.id}"]`).forEach(el => { if (el === ae) return; const f = el.dataset.f, v = r.f[f];
+        if (/^m[123]$/.test(f)) el.value = v === null || v === undefined || v === '' ? '' : el.dataset.mtd !== undefined ? Math.max(0, num(v) - num(el.dataset.mtd)) : v;
+        else if (/^t[123]$/.test(f)) el.value = v === null || v === undefined || v === '' ? '' : el.dataset.tmtd !== undefined ? Math.max(0, num(v) - num(el.dataset.tmtd)) : v;
+        else if (f === 'note') el.value = r.f.note || ''; });
+      $$(`[data-fcv="${r.id}"]`).forEach(x => x.innerHTML = trU(r.fcv)); for (const z of r.mu ? r.mu.rows : [r]) paintRow(z); fcRefreshTotals(r); }
+    const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(FC_VIEW && FC_VIEW.rep || ME.rep_name);
+  }
+  setTimeout(() => done.forEach(r => $$(`input[data-id="${r.id}"], tr[data-rid="${r.id}"]`).forEach(el => { el.classList.add('rtnew'); setTimeout(() => el.classList.remove('rtnew'), 2600); })), 30);
+  const al = [...accs]; toast(`${[...who].join(', ')} vừa cập nhật FC · ${al.slice(0, 2).join(', ')}${al.length > 2 ? ` +${al.length - 2}` : ''}`, 3200);
+}
 function build0(){
   scopeData(); WKX = null;
   { const pb = new Map(D.prices.map(p => [p.sku, p.brand])); D.mapping.forEach(m => { const b = pb.get(m.sku); if (b && m.brand !== b) m.brand = b; }); }   // brand theo công ty (bảng giá), không theo nhóm file team (bản 4.15.2)
@@ -2508,7 +2550,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.44';
+const APP_VER = '4.45';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3005,6 +3047,8 @@ function viewFC(){
     const moreHtml = n => n < accs.length ? `<div class="bar more" id="fc-more-bar"><span class="sub">Đang hiện ${n}/${accs.length} account, xếp từ lớn đến bé</span><button class="btn" id="fc-more">Xem thêm ${Math.min(TEAM_N, accs.length - n)} account</button><button class="btn ghost" id="fc-all">Hiện tất cả</button></div>` : '';
     if (mob) body.innerHTML = sbar + `<div class="mcards">${accs.slice(0, n0).map(cardHtml).join('')}</div>` + moreHtml(n0);
     else body.innerHTML = `<div class="tw"><table class="t${VIEW.fcHist ? '' : ' nohist'}"><thead>${head}${stot}</thead><tbody>${accs.slice(0, n0).map(accHtml).join('')}</tbody></table></div>` + moreHtml(n0);
+    if (VIEW.fcTerr){ const me = VIEW.fcTerr, mine = agg(rows.filter(r => r.rep_name === me)), nM = new Set(rows.map(r => r.rep_name)).size;   // 4.45: Địa bàn 1 MR = số cả account (mọi MR), khác số của riêng MR đó
+      body.insertAdjacentHTML('afterbegin', `<div class="note terrn">${ico('user')} <span>Địa bàn ${esc(me)} ở Cả team là số <b>cả account</b>${nM > 1 ? ` (cộng ${nM} MR cùng phụ trách)` : ''}: Target ${big(a0.tgt)} · FC ${big(a0.fcv)} · ${pct1(a0.ach)}. <b>Phần của ${esc(me)} theo ratio</b>: Target ${big(mine.tgt)} · FC ${big(mine.fcv)} · ${pct1(mine.ach)} = số ở màn hình <a href="#" data-open="${esc(me)}">FC của ${esc(me)}</a>.</span></div>`); }
     const showMore = all => { const from = Math.min(accs.length, VIEW.fcTeamN), to = all ? accs.length : Math.min(accs.length, from + TEAM_N); VIEW.fcTeamN = to;
       const part = accs.slice(from, to); if (mob) $('.mcards', body).insertAdjacentHTML('beforeend', part.map(cardHtml).join('')); else $('tbody', body).insertAdjacentHTML('beforeend', part.map(accHtml).join(''));
       const mb = $('#fc-more-bar'); if (mb) mb.outerHTML = moreHtml(to); bindMore(); };

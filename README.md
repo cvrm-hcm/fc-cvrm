@@ -2,6 +2,13 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.45 – Đồng bộ FC tức thì (DB bản 25)
+- Admin / RFFM / MR cùng địa bàn lưu FC → máy đang mở nhận số mới sau 1–2 giây (Supabase Realtime, theo đúng quyền đọc RLS), không cần làm mới.
+  - Đang không gõ: màn hình vẽ lại, giữ vị trí cuộn. Đang gõ dở: ô đang gõ giữ nguyên, các ô khác + tổng cập nhật.
+  - Ô có số mới nháy nhẹ, thông báo "<người> vừa cập nhật FC · <account>". Thay đổi của chính mình bỏ qua.
+  - Vẫn giữ lớp dự phòng: hỏi server mỗi 30 s và khi mở lại app.
+- Cả team → Địa bàn 1 MR: ghi chú rõ đây là số cả account (cộng mọi MR cùng phụ trách) và phần của MR đó theo ratio (= số ở FC của MR).
+
 ## Bản 4.44 – Đồng bộ số FC, cảnh báo lệch ratio, lịch sử FC chốt 17:00
 - Sửa lỗi admin sửa số nhưng máy MR không thấy: MR cũng tự nhận số mới (hỏi server mỗi 30 s, và ngay khi mở lại app), không tải lại vì thay đổi của chính mình.
 - Lưu từng ô: chỉ ghi đúng tháng / lý do / ghi chú vừa sửa → không đè số admin hoặc MR cùng địa bàn vừa sửa trên máy khác.
