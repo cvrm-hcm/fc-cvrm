@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.37.2 – Sửa lỗi mất thẻ FC POA / Thưởng / Admin
+- Bản 4.37.1 làm ẩn các thẻ sau Dashboard. Đã hiện lại đủ.
+
 ## 4.37.1 – Listing thành thẻ riêng
 - Thẻ **Listing** nằm ngay sau FC Input (máy tính và thanh tab dưới đáy điện thoại), có số BV quá hạn trên thẻ. Bỏ tab Listing trong Dashboard.
 - Admin / RFFM thấy cả Firialta và Qlaira, không phụ thuộc team đang chọn ở header.
