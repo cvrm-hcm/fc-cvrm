@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.38.1 – Listing theo TA, ngày dd/mm/yyyy
+- Listing theo TA đang chọn ở header: CVRM → Firialta, WHC → Qlaira, cả 2 TA → cả 2.
+- Ngày dự kiến / ngày listing hiển thị và nhập theo dd/mm/yyyy (gõ 15122026 tự thành 15/12/2026), nút lịch để chọn ngày; ngày sai báo lỗi, không lưu.
+
 ## 4.38 – Thẻ Tools + sửa thanh tab điện thoại bị kẹt ẩn
 - FC POA và Ước tính thưởng gom vào thẻ **Tools** (chọn tool ở đầu trang, nhớ tool dùng gần nhất). Thêm tool mới: thêm 1 dòng vào `TOOLS`.
 - Thanh thẻ: FC Input · Listing · Dashboard · Tools · Admin.
