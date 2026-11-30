@@ -2,6 +2,14 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.37 – Tracking listing New launch (Firialta, Qlaira) · DB bản 21 + 22
+- Dashboard → tab **Listing** (admin, RFFM, MR). Chọn sản phẩm; Qlaira chỉ theo dõi Nhà thuốc BV, Firialta theo dõi NTBV + Khoa Dược.
+- Đầu trang: BV đã listing / đang xử lý / quá ngày dự kiến / chưa bắt đầu; thanh tiến độ theo kênh (bấm để lọc).
+- RFFM / admin: bảng theo MR phụ trách, theo priority; xuất Excel.
+- Danh sách BV nhóm theo Must win / Priority 1 / Priority 2 / MR tự thêm. Mỗi kênh: chọn trạng thái, ngày dự kiến (quá hạn tô đỏ), ghi chú tự lưu, bấm tên BV xem lịch sử thay đổi.
+- MR phụ trách tự nhận diện theo Territory hiện tại (merge code), chỉ bệnh viện. MR cập nhật BV mình phụ trách, tự thêm BV khác trong Territory nếu thấy potential.
+- Chạy `migration_v21.sql` rồi `migration_v22.sql`.
+
 ## 4.36 – Tăng trưởng trong merge code gọn lại
 - Dòng SKU: Gr so với chính SKU đó ở kênh (mã KH) đó kỳ trước, bỏ dòng phụ "mã:".
 - Dòng tổng từng kênh (mã KH): thêm Gr vs LYSP, Gr vs quý trước của kênh đó.

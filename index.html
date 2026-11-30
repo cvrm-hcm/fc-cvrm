@@ -812,6 +812,53 @@ html:has(.modal-bg),body:has(.modal-bg){overflow:hidden}
 .grown{font-size:var(--fs1);white-space:nowrap}.grown .gr{font-weight:500}
 #fc-body :is(tr.mg, tr.acc) > td.stick, #fc-body :is(.acc-h, .mcode-h){cursor:pointer}
 #fc-body :is(tr.mg, tr.acc) > td.stick:hover, #fc-body :is(.acc-h, .mcode-h):hover > span:first-child{color:var(--navy2);text-decoration:underline;text-underline-offset:3px}
+/* 4.37: Listing New launch */
+.lsk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+button.kpi{font:inherit;text-align:left;cursor:pointer;color:inherit}button.kpi:hover{border-color:var(--hdr2)}
+.lsk .v{font-size:var(--fs6);font-weight:700;line-height:1.15;margin:2px 0}.lsk .v .u{font-size:var(--fs3);font-weight:500;color:var(--ink2)}
+.lsk .pbar{height:6px;margin:4px 0}.lsk .d{font-size:var(--fs2);color:var(--ink2)}
+.lsk .kpi.bad{border-color:#f3c3bf;background:var(--bad-bg)}.lsk .kpi.bad .v{color:var(--bad-ink)}
+.lspipe{display:grid;gap:10px}.lspr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.lsprl{display:flex;flex-direction:column;line-height:1.3}
+.lsbar{display:flex;height:30px;border-radius:var(--r2);overflow:hidden;background:var(--line2);gap:2px}
+.lsbar button{border:0;padding:0 6px;font:inherit;font-size:var(--fs2);font-weight:700;cursor:pointer;min-width:26px;white-space:nowrap;overflow:hidden}
+.lsbar button.on{box-shadow:inset 0 0 0 2px var(--hdr-ink)}
+.b-n0{background:#dfe4ec;color:#4a5566}.b-st{background:#c9dbf5;color:#1b3f78}.b-wt{background:#7fa3dc;color:#fff}.b-pr{background:#f2c45a;color:#5a3b00}.b-ok{background:#34a853;color:#fff}.b-no{background:#e8837b;color:#fff}
+.lsleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs1);color:var(--ink2);margin-top:2px}.lsleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table.lst td{vertical-align:top;padding-top:8px;padding-bottom:8px}table.lst td.stick{min-width:230px;max-width:300px;white-space:normal}
+table.lst td.lsc{min-width:190px}table.lst tr.lsg td{background:var(--surface);font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
+table.lst tr.late td.stick{box-shadow:inset 3px 0 0 var(--bad)}
+.lsn{font-weight:600;color:var(--hdr-ink)}.lsn:hover{text-decoration:underline}
+.lsb{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.lsp{font-size:var(--fs1);padding:2px 6px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.lsptag,.lsadd{font-size:var(--fs1);border-radius:999px;padding:1px 8px;background:var(--gr-bg);color:var(--gr-ink);border:1px solid var(--gr-bd)}
+.lsadd{background:#f3eefc;color:#5b3e96;border-color:#ddd0f3}
+.lsdel{border:0;background:none;color:var(--ink3);padding:2px;cursor:pointer;display:inline-flex}.lsdel:hover{color:var(--bad)}
+select.lss{appearance:none;-webkit-appearance:none;border-radius:999px;padding:4px 26px 4px 11px;font:inherit;font-size:var(--fs2);font-weight:600;border:1px solid;max-width:100%;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 9px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+select.lss.n0{background-color:#f1f3f6;color:#5b6573;border-color:#dfe3ea}select.lss.st{background-color:#eaf1fc;color:#24508f;border-color:#c9daf3}
+select.lss.wt{background-color:#dfe8f9;color:#1f4fa0;border-color:#b3c8ee}select.lss.pr{background-color:var(--mid-bg);color:var(--mid-ink);border-color:#f0d184}
+select.lss.ok{background-color:var(--ok-bg);color:var(--ok-ink);border-color:#b7dfc2}select.lss.no{background-color:var(--bad-bg);color:var(--bad-ink);border-color:#f3c3bf}
+select.lss:disabled{cursor:default;opacity:.9}
+.lsdots{display:flex;gap:3px;margin:6px 2px 5px;max-width:170px}.lsdots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.lsdots i.on{background:var(--navy2)}
+.lsdots.ok i{background:var(--ok)}.lsdots.no i{background:#f0b4ae}
+.lse{display:flex;align-items:center;gap:6px;font-size:var(--fs1);color:var(--ink2)}.lse input{font:inherit;font-size:var(--fs1);padding:2px 4px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--ink)}
+.lse.late input{border-color:#f0aaa4;background:var(--bad-bg);color:var(--bad-ink)}.lse b{color:var(--bad-ink);font-weight:600}
+.lsnote{width:100%;min-width:200px;font:inherit;font-size:var(--fs2);border:1px solid var(--line);border-radius:var(--r1);padding:5px 7px;resize:vertical;background:#fff}
+.lsnote:focus,.lse input:focus{outline:2px solid var(--hdr2);border-color:var(--navy2)}
+.lsal{max-height:52vh;overflow:auto;border-top:1px solid var(--line2)}.lsai{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line2)}
+.lsgh{font-weight:700;margin:14px 2px 6px;color:var(--hdr-ink)}
+.lscard{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px;background:#fff}.lscard.late{border-left:3px solid var(--bad)}
+.lsmch{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 8px;align-items:start;margin-top:10px}.lsml{font-size:var(--fs2);font-weight:600;color:var(--ink2);padding-top:5px}
+.lscard .lsnote{margin-top:10px}.lsupd{margin-top:4px}
+@media(max-width:760px){.lsk{grid-template-columns:repeat(2,minmax(0,1fr))}.lspr{grid-template-columns:1fr;gap:4px}.lsk .v{font-size:var(--fs5)}}
+
+.fchip.on .sub{color:inherit;opacity:.85}
+.lsdel{opacity:.45}tr:hover .lsdel,.lscard:hover .lsdel,.lsdel:focus{opacity:1}
+.lssum>summary{cursor:pointer;font-weight:600;color:var(--hdr-ink);margin:2px 2px 10px;font-size:var(--fs3)}.lssum[open]>summary{margin-bottom:10px}
+
+.lse{justify-content:flex-start;flex-wrap:wrap;text-align:left}.lse span{white-space:nowrap}.lscw{min-width:0}
+@media(max-width:760px){.lse input{font-size:14px;padding:3px 6px}.lsmch{grid-template-columns:78px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1292,7 +1339,8 @@ class DemoStore {
   async signOut(){ this.user = null; lsSet(LS_KEY + '_user', null); }
   async loadAll(){
     const d = this.db; const pk = pkey(d.settings.year, d.settings.quarter);
-    return {settings: {...d.settings}, members: d.members, prices: d.prices, mapping: d.mapping, sales: d.sales, seen: d.seen, archive: d.archive || [],
+    if (!d.listing) d.listing = demoListing(d);
+    return {listing: d.listing.map(x => ({...x})), settings: {...d.settings}, members: d.members, prices: d.prices, mapping: d.mapping, sales: d.sales, seen: d.seen, archive: d.archive || [],
       targets: d.targets[pk] || [], tgtFY: d.targets[d.settings.year + 'FY'] || [], fc: d.fc[pk] || {}, subs: d.subs[pk] || {}, teams: d.teams || TEAM_DEF.slice(0, 1).map(t => ({...t, data_as_of: d.settings.data_as_of})), customers: d.customers || [], merges: d.merges || [], tenders: d.tenders || [], tupc: d.tupc || [],
       wlog: (d.wlog || []).map(e => ({...e})), snaps: (d.snaps || []).filter(s => s.period === pk).map(s => ({...s})), notes: ((d.notes || {})[pk] || []).map(n => ({...n})), dups: (d.dups || []).map(x => ({...x})), poa: Object.values((d.poa || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})),
       inc_cfg: d.incCfg || INC_DEMO, incIn: Object.values((d.incIn || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})), spTgt: ((d.spTgt || {})[pk] || []).map(x => ({...x})), qTgt: (d.qTgt || []).map(x => ({...x})),
@@ -1318,6 +1366,12 @@ class DemoStore {
   // Nạp theo team: chỉ thay dữ liệu của team đó
   // 4.33: rà soát raw — đơn trùng / nghi trùng (giữ trạng thái kiểm tra theo sig)
   async saveDups(team, list){ const old = new Map((this.db.dups || []).map(x => [x.sig, x])); this.db.dups = (this.db.dups || []).filter(x => x.team !== team).concat(list.map(x => ({...x, status: 'open', note: '', ...(old.has(x.sig) ? {status: old.get(x.sig).status, note: old.get(x.sig).note, by_email: old.get(x.sig).by_email, checked_at: old.get(x.sig).checked_at} : {}), found_at: nowIso()}))); this.persist(); }
+  async saveListing(product, mc, patch){ const x = (this.db.listing || []).find(z => z.product === product && z.mc === mc); if (!x) return; const lg = this.db.listingLog ||= [];
+    Object.keys(patch).forEach(f => { if (f !== 'note' && (x[f] ?? null) !== (patch[f] ?? null)) lg.push({product, mc, field: f, old_v: x[f] ?? null, new_v: patch[f] ?? null, at: nowIso(), by_email: this.user}); x[f] = patch[f]; });
+    x.updated_at = nowIso(); x.updated_by = this.user; this.persist(); }
+  async addListing(row){ (this.db.listing ||= []).push({...row, added_by: this.user, updated_at: nowIso(), updated_by: this.user}); this.persist(); }
+  async delListing(product, mc){ this.db.listing = (this.db.listing || []).filter(z => !(z.product === product && z.mc === mc)); this.persist(); }
+  async listingLog(product, mc){ return (this.db.listingLog || []).filter(l => l.product === product && l.mc === mc).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50); }
   async checkDup(sig, status, note){ const x = (this.db.dups || []).find(d => d.sig === sig); if (x){ x.status = status; x.note = note; x.by_email = this.user; x.checked_at = nowIso(); this.persist(); } }
   async replaceSales(team, rows, seen){ const T = x => (x.team || 'CVRM') !== team; this.db.sales = this.db.sales.filter(T).concat(rows.map(r => ({...r, team}))); this.db.seen = (this.db.seen || []).filter(T).concat(seen.map(r => ({...r, team}))); this.persist(); }
   async replaceTargets(period, rows, team){ const cur = this.db.targets[period] || []; this.db.targets[period] = cur.filter(t => team && (t.team || 'CVRM') !== team).concat(rows.map(r => ({...r, team: r.team || team || 'CVRM'}))); this.persist(); }
@@ -1400,17 +1454,18 @@ class CloudStore {
     await this.checkSchema();
     const st = await this.all('settings'); const settings = st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'};
     const pk = pkey(settings.year, settings.quarter);
-    const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups] = await Promise.all([
+    const dbvP = this.dbVersion();
+    const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups, listing] = await Promise.all([
       this.all('team_members'), this.all('prices'), this.all('mapping', '*', q => q.order('id')), this.all('sales_agg'), this.all('accounts_seen'), this.all('fc_archive'),
-      this.all('targets', '*', q => q.eq('period', pk)), this.all('fc_entries', '*', q => q.eq('period', pk)), this.all('submissions', '*', q => q.eq('period', pk)), this.dbVersion(), this.all('teams'),
+      this.all('targets', '*', q => q.eq('period', pk)), this.all('fc_entries', '*', q => q.eq('period', pk)), this.all('submissions', '*', q => q.eq('period', pk)), dbvP, this.all('teams'),
       this.all('customers').catch(() => []), this.all('cust_merge').catch(() => []), this.all('targets', '*', q => q.eq('period', settings.year + 'FY')).catch(() => []),
       this.all('tenders', '*', q => q.order('id')).catch(() => []), this.all('tender_upcoming', '*', q => q.order('id')).catch(() => []),   // tenders / tender_upcoming từ DB bản 10   // customers có từ DB bản 7, cust_merge từ bản 8; Target FY theo brand: kỳ YYYYFY
       this.all('submit_log', '*', q => q.gte('at', new Date(Date.now() - 16 * 7 * 864e5).toISOString())).catch(() => []), this.all('fc_snap', '*', q => q.eq('period', pk)).catch(() => []),   // nộp FC tuần + CFO: DB bản 13
       this.sb.rpc('wk_people').then(({data, error}) => error ? null : data).catch(() => null), this.all('fc_notes', '*', q => q.eq('period', pk)).catch(() => []),   // người nộp FC tuần, ghi chú cả team: DB bản 14
       this.all('promos', '*', q => q.order('id')).catch(() => []), this.all('poa_inputs', '*', q => q.eq('period', pk)).catch(() => []),
-      this.all('incentive_cfg').catch(() => []), this.all('incentive_inputs', '*', q => q.eq('period', pk)).catch(() => []), this.all('targets', '*', q => q.eq('period', pk + '-SP')).catch(() => []), this.all('targets', '*', q => q.like('period', '%-RB')).catch(() => []), this.all('sales_dups', '*', q => q.order('extra_value', {ascending: false})).catch(() => [])]);   // ước tính thưởng: DB bản 18   // chương trình trade: DB bản 15 · FC POA: DB bản 17
+      this.all('incentive_cfg').catch(() => []), this.all('incentive_inputs', '*', q => q.eq('period', pk)).catch(() => []), this.all('targets', '*', q => q.eq('period', pk + '-SP')).catch(() => []), this.all('targets', '*', q => q.like('period', '%-RB')).catch(() => []), this.all('sales_dups', '*', q => q.order('extra_value', {ascending: false})).catch(() => []), dbvP.then(v => v >= 22 ? this.all('listing') : []).catch(() => [])]);   // ước tính thưởng: DB bản 18   // chương trình trade: DB bản 15 · FC POA: DB bản 17
     const fc = {}; fcRows.forEach(r => fc[r.mapping_id] = r); const subs = {}; subRows.forEach(r => subs[r.rep_name] = r);
-    return {settings, members, prices, mapping, sales, seen, archive, targets, tgtFY, fc, subs, dbv, teams, customers, merges, tenders, tupc, wlog, snaps, wkp: Array.isArray(wkp) && wkp.length ? wkp : null, notes, dups: dbv >= 19 ? dups : [], promos: dbv >= 15 ? promos : [], poa: dbv >= 17 ? poa : [], inc_cfg: dbv >= 18 && incC[0] ? incC[0].data : null, incIn: dbv >= 18 ? incIn : [], spTgt: spTgt.map(x => ({rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team})), qTgt: qTgt.map(x => ({period: x.period, rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team}))};   // promos.channels từ DB bản 16
+    return {listing, settings, members, prices, mapping, sales, seen, archive, targets, tgtFY, fc, subs, dbv, teams, customers, merges, tenders, tupc, wlog, snaps, wkp: Array.isArray(wkp) && wkp.length ? wkp : null, notes, dups: dbv >= 19 ? dups : [], promos: dbv >= 15 ? promos : [], poa: dbv >= 17 ? poa : [], inc_cfg: dbv >= 18 && incC[0] ? incC[0].data : null, incIn: dbv >= 18 ? incIn : [], spTgt: spTgt.map(x => ({rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team})), qTgt: qTgt.map(x => ({period: x.period, rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team}))};   // promos.channels từ DB bản 16
   }
   // Bản 4 (migration_v4.sql): MR chỉ đọc được số của mình. Bản 5 (migration_v5.sql): tự trừ sales mới vào FC. 0 = database chưa nâng cấp.
   async dbVersion(){ const {data, error} = await this.sb.rpc('app_db_version'); return error ? 0 : num(data); }
@@ -1429,6 +1484,10 @@ class CloudStore {
     for (let i = 0; i < list.length; i += 300){ const {error} = await this.sb.from('sales_dups').upsert(list.slice(i, i + 300).map(x => ({...x, found_at: nowIso()})), {onConflict: 'sig'}); if (error) throw error; }
     const keep = new Set(list.map(x => x.sig)), cur = await this.all('sales_dups', 'sig', q => q.eq('team', team)), del = cur.map(x => x.sig).filter(x => !keep.has(x));   // raw đã sửa → bỏ cảnh báo cũ
     for (let i = 0; i < del.length; i += 200){ const {error} = await this.sb.from('sales_dups').delete().in('sig', del.slice(i, i + 200)); if (error) throw error; } }
+  async saveListing(product, mc, patch){ const {error} = await this.sb.from('listing').update(patch).eq('product', product).eq('mc', mc); if (error) throw error; }
+  async addListing(row){ const {product, mc, core, priority, added_by} = row; const {error} = await this.sb.from('listing').insert({product, mc, core, priority, added_by}); if (error) throw error; }
+  async delListing(product, mc){ const {error} = await this.sb.from('listing').delete().eq('product', product).eq('mc', mc); if (error) throw error; }
+  async listingLog(product, mc){ const {data, error} = await this.sb.from('listing_log').select('*').eq('product', product).eq('mc', mc).order('at', {ascending: false}).limit(50); if (error) throw error; return data || []; }
   async checkDup(sig, status, note){ const {error} = await this.sb.from('sales_dups').update({status, note}).eq('sig', sig); if (error) throw error; }
   async replaceSales(team, rows, seen){
     for (const t of ['sales_agg', 'accounts_seen']){ const {error} = await this.sb.from(t).delete().eq('team', team); if (error) throw error; }
@@ -1477,7 +1536,7 @@ class CloudStore {
   async findAccount(q){ const {data, error} = await this.sb.rpc('find_account', {q}); if (error) throw error; return (data || []).map(x => ({...x, reps: x.reps || []})); }
   async changeSig(){ const one = (t, c) => this.sb.from(t).select(c).order(c, {ascending: false, nullsFirst: false}).limit(1).then(r => r.error ? '' : ((r.data || [])[0] || {})[c] || '');
     const cnt = t => this.sb.from(t).select('*', {count: 'exact', head: true}).then(r => r.error ? '' : String(r.count));
-    const v = await Promise.all([one('fc_entries', 'updated_at'), one('submissions', 'submitted_at'), one('submissions', 'reviewed_at'), one('fc_notes', 'at'), one('poa_inputs', 'at'), one('incentive_inputs', 'at'), one('tender_upcoming', 'updated_at'), one('fc_snap', 'at'), one('submit_log', 'at'), one('sales_dups', 'checked_at'), cnt('mapping'), cnt('fc_entries')]); return v.join('|'); }
+    const v = await Promise.all([one('fc_entries', 'updated_at'), one('submissions', 'submitted_at'), one('submissions', 'reviewed_at'), one('fc_notes', 'at'), one('poa_inputs', 'at'), one('incentive_inputs', 'at'), one('tender_upcoming', 'updated_at'), one('fc_snap', 'at'), one('submit_log', 'at'), one('sales_dups', 'checked_at'), one('listing', 'updated_at'), cnt('mapping'), cnt('fc_entries')]); return v.join('|'); }
   async savePoa(period, rep, data){ const {error} = await this.sb.from('poa_inputs').upsert({period, rep_name: rep, data, at: nowIso()}); if (error) throw error; }
   async recentOrders(code){ const {data, error} = await this.sb.rpc('recent_orders', {code}); if (error) throw error; return data || []; }
   async saveIncInputs(period, rep, data){ const {error} = await this.sb.from('incentive_inputs').upsert({period, rep_name: rep, data, at: nowIso()}); if (error) throw error; }
@@ -1509,7 +1568,7 @@ class CloudStore {
    4. TÍNH TOÁN
    ========================================================= */
 let STORE, D, ME;
-const VIEW0 = {tab: 'fc', fcRep: null, fcBrand: '', fcSearch: '', fcFlt: 'active', dRep: '', dBrand: '', dCh: '', admTab: 'import', accSort: 'gap', accQ: '', accN: 30, accSeg: '', sgMode: 'type', sgKey: null, sgSort: 'fcv', sgN: 20, tqSt: {f: 'all', q: '', sort: 'risk', n: 40}, accP: null, mapFlt: '', mapQ: '', dTab: 'ov', rkLv: 'hm', rkSig: '', rkTopic: '', rkQ: '', bvSort: 'tgt', bvQ: '', bvN: 30, bvF: 'all', bvSeg: '', rkN: 25, team: '', nlQ: '', nlSeg: 'all', nlBrand: '', nlDBrand: '', nlbQ: '', nlbSeg: 'all', nlbN: 30, nlFocus: ''};
+const VIEW0 = {lstProd: '', lstF: 'all', lstQ: '', lstRep: '', tab: 'fc', fcRep: null, fcBrand: '', fcSearch: '', fcFlt: 'active', dRep: '', dBrand: '', dCh: '', admTab: 'import', accSort: 'gap', accQ: '', accN: 30, accSeg: '', sgMode: 'type', sgKey: null, sgSort: 'fcv', sgN: 20, tqSt: {f: 'all', q: '', sort: 'risk', n: 40}, accP: null, mapFlt: '', mapQ: '', dTab: 'ov', rkLv: 'hm', rkSig: '', rkTopic: '', rkQ: '', bvSort: 'tgt', bvQ: '', bvN: 30, bvF: 'all', bvSeg: '', rkN: 25, team: '', nlQ: '', nlSeg: 'all', nlBrand: '', nlDBrand: '', nlbQ: '', nlbSeg: 'all', nlbN: 30, nlFocus: ''};
 const VIEW = {...VIEW0};
 let P = [], PK = '', MS = [], MST = [], ROWS = [], SQ = new Map(), PRICE = new Map(), RULE = {pct: .5, min: 2e7}, TGT_OPEN = [], TIME_GONE = 0, ASOF_DM = '', NEXT_DM = '', PACE = 0, SEAS = null, ASOF = new Date();
 
@@ -1949,7 +2008,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.36';
+const APP_VER = '4.37';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4464,7 +4523,8 @@ function wkSchedule(){
 // 4.25.3: theo dõi trước (Overview, FC tuần, By MR, Risk), phân tích sau (account, top account, Tender, New launch)
 const DTABS = [['ov', 'Overview'], ['mr', '<span class="lg">By MR</span><span class="sm">MR</span>'], ['risk', '<span class="lg">Risk & issue</span><span class="sm">Risk</span>'], ['bv', 'Account'], ['tq', '<span class="lg">Tender</span><span class="sm">Tender</span>']];
 const dTabs = () => { const t = nlSkus().length ? DTABS.concat([['nl', '<span class="lg">New launch</span><span class="sm">Launch</span>']]) : [...DTABS];
-  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']); return t; };   // FC tuần ngay sau Overview
+  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']);
+  if (lstProds().length) t.push(['ls', 'Listing']); return t; };   // 4.37: tracking listing New launch   // FC tuần ngay sau Overview
 function viewDashTeam(){
   const v = $('#view'), reps = repList(), brands = [...new Set(ROWS.map(r => r.brand))].sort(), chs = [...new Set(ROWS.map(r => r.channel || '(chưa gán)'))].sort(chSort);
   if (VIEW.dRep && !reps.includes(VIEW.dRep)) VIEW.dRep = '';   // đổi team: MR đang chọn không thuộc team mới
@@ -4476,13 +4536,13 @@ function viewDashTeam(){
     x.expo = ac.filter(o => o.level === 'hi' || o.level === 'md').reduce((t, o) => t + o.expo, 0); x.short = ac.reduce((t, o) => t + o.short, 0); x.pace = ac.reduce((t, o) => t + o.pace, 0);
     x.vsPace = x.filled && x.pace >= 1e6 ? x.fcv / x.pace - 1 : null; x.nNote = ac.filter(o => o.notes.length).length; });
   const tabs = dTabs(), accs = accAnalysis(sel), T = tabs.some(([k]) => k === VIEW.dTab) ? VIEW.dTab : 'ov', nHi = accs.filter(o => o.level === 'hi').length;
-  const nWk = canWk() ? wkBadNow(vTeams()) : 0;
+  const nWk = canWk() ? wkBadNow(vTeams()) : 0, nLs = tabs.some(([k]) => k === 'ls') ? lstLateN() : 0;
   v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2><span class="grow"></span>
       <label class="fl wide">MR <select id="d-rep"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
-      ${T === 'nl' || T === 'wk' ? '' : `<label class="fl">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      ${T === 'nl' || T === 'wk' || T === 'ls' ? '' : `<label class="fl">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
       <label class="fl">Channel <select id="d-c"><option value="">Tất cả channel</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label>`}
       <button class="btn" id="d-exp">${ico('download')} <span class="dt">Xuất </span>Excel</button></div>
-    <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}</button>`).join('')}</div>
+    <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}${k === 'ls' && nLs ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLs}</span>` : ''}</button>`).join('')}</div>
     <div id="dt"></div>`;
   $('#d-rep').onchange = e => { VIEW.dRep = e.target.value; viewDashTeam(); };
   $('#d-b') && ($('#d-b').onchange = e => { VIEW.dBrand = e.target.value; viewDashTeam(); });
@@ -4490,7 +4550,7 @@ function viewDashTeam(){
   $('#d-exp').onclick = e => exportExcel(e.currentTarget);
   $$('[data-dt]').forEach(b => b.onclick = () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); });
   const c = {a, sel, base, byRep, accs, el: $('#dt')};
-  ({ov: dashOV, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL})[T](c);
+  ({ov: dashOV, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
   v.onclick = onDashClick;
 }
 function onDashClick(e){
@@ -4960,6 +5020,179 @@ function bvDetail(code, opt){
   bg.addEventListener('click', e => { if (e.target === bg || e.target.dataset.a === 'close') bg.remove(); });
 }
 
+function demoListing(d){   // demo: vài BV mẫu cho mỗi sản phẩm new launch
+  const out = [], mg = new Map((d.merges || []).map(m => [String(m.cust_code), String(m.merge_code)])), sts = ['Đã listing', 'Đang đợi họp HĐT', 'Đã xin đề xuất Khoa/Phòng', null, 'Đang chờ kết quả thầu', 'Đang cài giá', null, 'Không listing được'];
+  [...new Set((d.prices || []).filter(p => p.launch).map(p => p.brand + '|' + (p.team || 'CVRM')))].forEach(k => { const [brand, team] = k.split('|');
+    const mcs = [...new Set(d.mapping.filter(m => (m.team || 'CVRM') === team && /tender|self-pay/i.test(m.channel || '') && !/^(pk|ph[oò]ng kh[aá]m)/i.test(m.cust_name || '')).map(m => mg.get(String(m.cust_code)) || String(m.cust_code)))].slice(0, 8);
+    mcs.forEach((mc, i) => out.push({product: brand, mc, core: i < 6, priority: i < 6 ? LST_PRIO[i % 3] : null, st_ntbv: sts[i % sts.length], st_kd: brand === 'QLAIRA' ? null : sts[(i + 3) % sts.length], exp_ntbv: i % 3 === 1 ? '2026-10-31' : i % 3 === 2 ? '2027-01-31' : null, exp_kd: null, note: null, alias: null, added_by: 'admin@demo.vn', updated_at: '2026-11-20T03:00:00Z', updated_by: 'admin@demo.vn'})); });
+  return out;
+}
+/* ===== Bản 4.37: Tracking listing New launch (Firialta, Qlaira) =====
+   BV core do admin / RFFM chọn theo plan; MR tự thêm BV khác trong Territory nếu thấy potential.
+   MR phụ trách tự nhận diện theo Territory hiện tại (merge code), chỉ BV (không tính phòng khám).
+   Mỗi BV: trạng thái + ngày dự kiến theo kênh (Nhà thuốc BV, Khoa Dược), ghi chú, lịch sử thay đổi. */
+const LST_ST = [['Đã xin đề xuất Khoa/Phòng', 'Đề xuất', 1], ['Đang làm hồ sơ', 'Làm hồ sơ', 2], ['Đang đợi đợt mở thầu', 'Đợi mở thầu', 3], ['Đang chờ kết quả thầu', 'Chờ KQ thầu', 3],
+  ['Đang đợi họp HĐT', 'Đợi họp HĐT', 4], ['Đang cài giá', 'Cài giá', 5], ['Đã listing', 'Đã listing', 6], ['Không listing được', 'Không listing', -1]];
+const LST_STEP = new Map(LST_ST.map(x => [x[0], x[2]])), LST_SHORT = new Map(LST_ST.map(x => [x[0], x[1]]));
+const LST_PRIO = ['Must win', 'Priority 1', 'Priority 2'];
+const LST_BK = [['n0', 'Chưa bắt đầu'], ['st', 'Đề xuất / hồ sơ'], ['wt', 'Chờ thầu / HĐT'], ['pr', 'Cài giá'], ['ok', 'Đã listing'], ['no', 'Không listing']];
+const lstChs = p => p === 'QLAIRA' ? [['ntbv', 'Nhà thuốc BV']] : [['ntbv', 'Nhà thuốc BV'], ['kd', 'Khoa Dược']];   // Qlaira: self-pay, chỉ theo dõi NTBV
+const lstOn = () => MODE === 'demo' || (!!D && D.dbv >= 22);
+const lstProds = () => lstOn() ? [...new Set(nlSkus().map(p => p.brand))].sort((a, b) => (a === 'FIRIALTA' ? -1 : b === 'FIRIALTA' ? 1 : a.localeCompare(b))) : [];
+const lstStep = st => st ? (LST_STEP.get(st) ?? 1) : 0;
+const lstBk = st => { const s = lstStep(st); return s === 0 ? 'n0' : s === 6 ? 'ok' : s === -1 ? 'no' : s === 5 ? 'pr' : s >= 3 ? 'wt' : 'st'; };
+const lstToday = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const lstWho = e => { if (!e) return ''; const m = (D.members || []).find(x => lc(x.email) === lc(e)); return m ? m.rep_name : String(e).split('@')[0]; };
+const lstPname = p => titleW(p);
+// Territory hiện tại → thông tin account theo merge code (team của sản phẩm)
+function lstAccMap(prod){
+  const team = (D.prices.find(p => p.launch && p.brand === prod) || {}).team || TEAMS[0], m = new Map(), skip = new RegExp(String(D.settings.exclude_keywords || 'Vacant').split(',').map(s => s.trim()).filter(Boolean).join('|') || '^$', 'i');
+  for (const r of ALLROWS.concat(CO_ROWS)){
+    if ((r.team || TEAMS[0]) !== team) continue;
+    let a = m.get(r.mc); if (!a) m.set(r.mc, a = {mc: r.mc, name: r.mn || r.cust_name, reps: new Set(), types: new Set(), chs: new Set(), codes: new Set(), tgt: 0, nlBox: 0});
+    if (!skip.test(r.rep_name)) a.reps.add(r.rep_name); a.codes.add(r.cust_code); if (r.atype) a.types.add(r.atype); if (r.channel) a.chs.add(r.channel);
+    if (r.nl){ if (r.brand === prod) a.nlBox += num(r.box); } else a.tgt += num(r.tgt);
+  }
+  m.forEach(a => { a.type = a.types.has('gov') ? 'gov' : a.types.has('priv') ? 'priv' : a.types.has('clinic') ? 'clinic' : a.chs.has('Tender') ? 'gov' : a.chs.has('Self-pay') ? 'priv' : '';
+    a.hosp = a.type === 'gov' || a.type === 'priv' || (!a.type && [...a.codes].some(c => /hospital|bệnh viện|benh vien/i.test(`${(CUST.get(c) || {}).channel || ''} ${a.name}`))); });
+  return m;
+}
+function lstItems(prod, AM){
+  const rev = isReviewer(), today = lstToday(), chs = lstChs(prod);
+  return (D.listing || []).filter(x => x.product === prod && (rev || AM.has(x.mc))).map(x => {
+    const a = AM.get(x.mc), steps = chs.map(([k]) => lstStep(x['st_' + k]));
+    const late = chs.filter(([k]) => x['exp_' + k] && String(x['exp_' + k]).slice(0, 10) < today && ![6, -1].includes(lstStep(x['st_' + k]))).map(([k]) => k);
+    return {x, a, name: x.alias || (a ? bvName(a.name) : x.mc), reps: a ? [...a.reps].sort() : [], type: a ? a.type : '', steps, late,
+      listed: steps.some(s => s === 6), started: steps.some(s => s !== 0), dead: steps.every(s => s === -1)};
+  });
+}
+const LST_T = {}; let LST_IND = '';
+function lstInd(t, err){ LST_IND = t; const e = $('#lst-ind'); if (e){ e.textContent = t; e.className = 'save-ind' + (err ? ' err' : ''); } }
+function lstSave(x, f, v, wait){
+  if ((x[f] ?? null) === (v ?? null)) return; x[f] = v; x.updated_at = nowIso(); x.updated_by = (ME_REAL || ME).email;
+  const k = x.product + '|' + x.mc + '|' + f; clearTimeout(LST_T[k]); lstInd('Đang lưu…');
+  LST_T[k] = setTimeout(async () => { delete LST_T[k]; try { await STORE.saveListing(x.product, x.mc, {[f]: v}); lstInd('Đã lưu ' + hm(new Date())); } catch(e){ lstInd('Lỗi lưu: ' + e.message, true); } }, wait || 0);
+}
+function lstLateN(){ if (!lstOn() || !D.listing) return 0; let n = 0; for (const p of lstProds()){ const AM = lstAccMap(p); n += lstItems(p, AM).filter(o => o.late.length).length; } return n; }
+const lstSel = (x, k, ed) => `<select class="lss ${lstBk(x['st_' + k])}" data-lf="st_${k}" ${ed ? '' : 'disabled'} aria-label="Trạng thái"><option value="">Chưa bắt đầu</option>${LST_ST.map(([v]) => `<option ${x['st_' + k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}${x['st_' + k] && !LST_STEP.has(x['st_' + k]) ? `<option selected>${esc(x['st_' + k])}</option>` : ''}</select>`;
+const lstDots = st => { const s = lstStep(st), c = s === 6 ? ' ok' : s === -1 ? ' no' : ''; return `<div class="lsdots${c}" data-tip="${esc(st || 'Chưa bắt đầu')}">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${s >= i || s === -1 ? 'on' : ''}"></i>`).join('')}</div>`; };
+function lstCh(o, k, ed){
+  const x = o.x, d = x['exp_' + k] ? String(x['exp_' + k]).slice(0, 10) : '', late = o.late.includes(k), s = lstStep(x['st_' + k]);
+  return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}<label class="lse${late ? ' late' : ''}"><span>${s === 6 ? 'Ngày listing' : 'Dự kiến'}</span><input type="date" data-lf="exp_${k}" value="${d}" ${ed ? '' : 'disabled'}>${late ? '<b>quá hạn</b>' : ''}</label></div>`;
+}
+function lstMount(el){
+  if (!el) return; const prods = lstProds();
+  if (!lstOn()){ el.innerHTML = '<div class="card"><h3>Listing New launch</h3><div class="sub">Database cần bản 22: admin chạy migration_v21.sql + migration_v22.sql.</div></div>'; return; }
+  if (!prods.length){ el.innerHTML = '<div class="card sub">Chưa có SKU new launch.</div>'; return; }
+  const P0 = prods.includes(VIEW.lstProd) ? VIEW.lstProd : prods[0]; VIEW.lstProd = P0;
+  const AM = lstAccMap(P0), rev = isReviewer(), chs = lstChs(P0), items0 = lstItems(P0, AM);
+  const reps = [...new Set(items0.flatMap(o => o.reps))].sort(); if (VIEW.lstRep && !reps.includes(VIEW.lstRep)) VIEW.lstRep = '';
+  const base = items0.filter(o => !VIEW.lstRep || o.reps.includes(VIEW.lstRep)), F = VIEW.lstF || 'all', q = lc(VIEW.lstQ || '');
+  const fOk = o => F === 'all' ? true : F === 'todo' ? !o.listed && !o.dead : F === 'late' ? o.late.length > 0 : F === 'ok' ? o.listed : F === 'new' ? !o.started
+    : F.startsWith('ch:') ? (([, k, b]) => lstBk(o.x['st_' + k]) === b)(F.split(':')) : true;
+  const list = base.filter(o => fOk(o) && (!q || lc(`${o.name} ${o.x.mc} ${o.reps.join(' ')} ${o.x.note || ''}`).includes(q)));
+  const N = base.length, nOk = base.filter(o => o.listed).length, nLate = base.filter(o => o.late.length).length, nNew = base.filter(o => !o.started).length, nWip = base.filter(o => o.started && !o.listed && !o.dead).length;
+  const pctOk = N ? nOk / N : 0;
+  const kpi = `<div class="lsk">
+    <div class="kpi lsk-ok"><div class="l">Đã listing (≥ 1 kênh)</div><div class="v">${nOk}<span class="u">/${N} BV</span></div><div class="pbar"><i class="good" style="width:${(pctOk * 100).toFixed(0)}%"></i></div><div class="d">${pct(pctOk)} BV đã có thuốc</div></div>
+    <div class="kpi"><div class="l">Đang xử lý</div><div class="v">${nWip}<span class="u"> BV</span></div><div class="d">${chs.map(([k, l]) => `${l}: ${base.filter(o => [1, 2, 3, 4, 5].includes(lstStep(o.x['st_' + k]))).length}`).join(' · ')}</div></div>
+    <button class="kpi lsk-late ${nLate ? 'bad' : ''}" data-lsf="late"><div class="l">Quá ngày dự kiến</div><div class="v">${nLate}<span class="u"> BV</span></div><div class="d">${nLate ? 'chưa listing dù đã qua ngày dự kiến' : 'không có BV trễ'}</div></button>
+    <button class="kpi" data-lsf="new"><div class="l">Chưa bắt đầu</div><div class="v">${nNew}<span class="u"> BV</span></div><div class="d">chưa cập nhật trạng thái</div></button></div>`;
+  const pipe = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Tiến độ theo kênh</h3><span class="grow"></span><span class="sub">Bấm vào từng khúc để lọc danh sách</span></div><div class="lspipe">
+    ${chs.map(([k, l]) => { const cnt = LST_BK.map(([b]) => [b, base.filter(o => lstBk(o.x['st_' + k]) === b).length]);
+      return `<div class="lspr"><div class="lsprl"><b>${l}</b><span class="sub">${cnt.find(c => c[0] === 'ok')[1]}/${N} đã listing</span></div><div class="lsbar">${cnt.filter(c => c[1]).map(([b, n]) => `<button class="b-${b}${F === `ch:${k}:${b}` ? ' on' : ''}" style="flex:${n}" data-lsf="ch:${k}:${b}" data-tip="${esc(l)} · ${esc(LST_BK.find(z => z[0] === b)[1])}: ${n} BV">${n}</button>`).join('') || '<span class="sub" style="padding:4px 8px">Chưa có BV</span>'}</div></div>`; }).join('')}
+    <div class="lsleg">${LST_BK.map(([b, l]) => `<span><i class="b-${b}"></i>${l}</span>`).join('')}</div></div></div>`;
+  // RFFM / admin: theo MR + theo priority
+  const byRep = rev ? reps.map(r => { const s = items0.filter(o => o.reps.includes(r)); return {r, n: s.length, ok: s.filter(o => o.listed).length, wip: s.filter(o => o.started && !o.listed && !o.dead).length, late: s.filter(o => o.late.length).length, add: s.filter(o => !o.x.core).length}; }) : [];
+  const noRep = items0.filter(o => !o.reps.length).length;
+  const prios = [...LST_PRIO.filter(p => base.some(o => o.x.priority === p))];
+  const sumHtml = rev ? `<details class="lssum"${MOBILE() ? '' : ' open'}><summary>Theo MR · theo priority</summary><div class="grid2">
+    <div class="card"><h3>Theo MR phụ trách</h3><div class="tw"><table class="t mini lsmr"><thead><tr><th class="l">MR</th><th>BV</th><th>Đã listing</th><th>Đang xử lý</th><th>Quá hạn</th></tr></thead><tbody>
+      ${byRep.map(x => `<tr class="clk${VIEW.lstRep === x.r ? ' hl' : ''}" data-lsrep="${esc(x.r)}"><td class="l">${esc(x.r)}${x.add ? ` <span class="sub">+${x.add} tự thêm</span>` : ''}</td><td>${x.n}</td><td>${x.ok ? `<span class="up">${x.ok}</span>` : '–'}</td><td>${x.wip || '–'}</td><td>${x.late ? `<span class="down">${x.late}</span>` : '–'}</td></tr>`).join('')}
+      ${noRep ? `<tr><td class="l muted">Chưa có MR trong Territory</td><td>${noRep}</td><td colspan="3"></td></tr>` : ''}</tbody></table></div>${VIEW.lstRep ? '<div class="sub" style="margin-top:6px"><a href="#" data-lsrep="">Bỏ lọc MR</a></div>' : ''}</div>
+    <div class="card"><h3>${prios.length ? 'Theo priority' : 'Theo type BV'}</h3><div class="tw"><table class="t mini"><thead><tr><th class="l">${prios.length ? 'Priority' : 'Type BV'}</th><th>BV</th>${prios.length ? '<th>BV công</th><th>BV tư</th>' : ''}${chs.map(([, l]) => `<th>${l}</th>`).join('')}<th>% BV đã listing</th></tr></thead><tbody>
+      ${(prios.length ? [...prios.map(p => [p, base.filter(o => o.x.priority === p)]), ...(base.some(o => !o.x.priority) ? [[base.some(o => !o.x.core) ? 'Khác / MR tự thêm' : 'Chưa xếp', base.filter(o => !o.x.priority)]] : [])]
+        : [['BV công', base.filter(o => o.type === 'gov')], ['BV tư', base.filter(o => o.type === 'priv')], ...(base.some(o => o.type !== 'gov' && o.type !== 'priv') ? [['Chưa rõ', base.filter(o => o.type !== 'gov' && o.type !== 'priv')]] : [])]).filter(([, s]) => s.length)
+        .map(([l, s]) => `<tr><td class="l">${esc(l)}</td><td>${s.length}</td>${prios.length ? `<td>${s.filter(o => o.type === 'gov').length}</td><td>${s.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${s.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(s.filter(o => o.listed).length / s.length)}</td></tr>`).join('')}
+      <tr class="tot"><td class="l">Tổng</td><td>${N}</td>${prios.length ? `<td>${base.filter(o => o.type === 'gov').length}</td><td>${base.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${base.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(pctOk)}</td></tr></tbody></table></div></div></div></details>` : '';
+  // Danh sách: nhóm theo priority / core / MR tự thêm, thứ tự theo tên (giữ yên khi đang sửa)
+  const grp = o => o.x.core ? (o.x.priority || 'BV core') : 'MR tự thêm', order = [...LST_PRIO, 'BV core', 'MR tự thêm'];
+  const groups = order.map(g => [g, list.filter(o => grp(o) === g).sort((a, b) => a.name.localeCompare(b.name, 'vi'))]).filter(([, s]) => s.length);
+  const canEd = o => rev || o.reps.includes(ME.rep_name), canDel = o => rev || (!o.x.core && lc(o.x.added_by || '') === lc(ME.email));
+  const upd = o => o.x.updated_at && o.x.updated_by ? `${ddmm(o.x.updated_at)} · ${esc(lstWho(o.x.updated_by))}` : '<span class="muted">–</span>';
+  const bvCell = o => `<a href="#" class="lsn" data-lsh="1">${esc(o.name)}</a>
+    <div class="sub">${[o.type ? typeLabel(o.type) : '', o.reps.length ? o.reps.join(', ') : '<span class="warn">chưa có MR</span>', o.a && o.a.nlBox ? `FC ${nf0.format(Math.round(o.a.nlBox))} box` : ''].filter(Boolean).join(' · ')}</div>
+    <div class="lsb">${rev && o.x.core ? `<select class="lsp" data-lf="priority" aria-label="Priority"><option value="">Chưa xếp</option>${LST_PRIO.map(p => `<option ${o.x.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select>` : o.x.priority ? `<span class="lsptag">${esc(o.x.priority)}</span>` : ''}${!o.x.core ? `<span class="lsadd" data-tip="${esc(lstWho(o.x.added_by))} thêm">MR tự thêm</span>` : ''}${canDel(o) ? `<button class="lsdel" data-lsdel="1" aria-label="Bỏ BV khỏi danh sách" data-tip="Bỏ khỏi danh sách">${ico('x')}</button>` : ''}</div>`;
+  const noteIn = o => `<textarea class="lsnote" data-lf="note" rows="2" placeholder="Bước tiếp theo, ai đang follow…" ${canEd(o) ? '' : 'disabled'}>${esc(o.x.note || '')}</textarea>`;
+  const mob = MOBILE();
+  const listHtml = !list.length ? `<div class="sub" style="padding:14px 4px">${N ? 'Không có BV nào theo bộ lọc này.' : rev ? 'Chưa có BV nào. Bấm “Thêm BV” để chọn BV core.' : 'Chưa có BV nào trong Territory của bạn. Bấm “Thêm BV” nếu thấy BV có potential.'}</div>`
+    : mob ? groups.map(([g, s]) => `<div class="lsgh">${esc(g)} <span class="sub">${s.length}</span></div>${s.map(o => `<div class="lscard${o.late.length ? ' late' : ''}" data-lsmc="${esc(o.x.mc)}">${bvCell(o)}
+        ${chs.map(([k, l]) => `<div class="lsmch"><div class="lsml">${l}</div>${lstCh(o, k, canEd(o))}</div>`).join('')}${noteIn(o)}<div class="sub lsupd">Cập nhật ${upd(o)}</div></div>`).join('')}`).join('')
+    : `<div class="tw"><table class="t lst nosort"><thead><tr><th class="l stick">Bệnh viện</th>${chs.map(([, l]) => `<th class="l">${l}</th>`).join('')}<th class="l">Ghi chú</th><th class="l">Cập nhật</th></tr></thead><tbody>
+      ${groups.map(([g, s]) => `<tr class="lsg"><td class="l stick" colspan="${chs.length + 3}">${esc(g)} <span class="sub">${s.length} BV · ${s.filter(o => o.listed).length} đã listing</span></td></tr>${s.map(o => `<tr data-lsmc="${esc(o.x.mc)}"${o.late.length ? ' class="late"' : ''}><td class="l stick">${bvCell(o)}</td>${chs.map(([k]) => `<td class="l lsc">${lstCh(o, k, canEd(o))}</td>`).join('')}<td class="l">${noteIn(o)}</td><td class="l sub">${upd(o)}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
+  const fchips = [['all', 'Tất cả', N], ['todo', 'Chưa listing', base.filter(o => !o.listed && !o.dead).length], ['late', 'Quá hạn', nLate], ['ok', 'Đã listing', nOk]];
+  el.innerHTML = `${prods.length > 1 ? `<div class="nlpills" role="group" aria-label="Sản phẩm">${prods.map(p => `<button class="chipbtn ${p === P0 ? 'on' : ''}" data-lsp="${esc(p)}">${esc(lstPname(p))}</button>`).join('')}</div>` : ''}
+    ${kpi}${pipe}${sumHtml}
+    <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Danh sách BV · ${esc(lstPname(P0))}${VIEW.lstRep ? ' · ' + esc(VIEW.lstRep) : ''}</h3><span id="lst-ind" class="save-ind">${esc(LST_IND)}</span><span class="grow"></span>
+      <input type="search" id="ls-q" placeholder="Tìm BV / MR / ghi chú" value="${esc(VIEW.lstQ || '')}">
+      ${rev ? `<button class="btn" id="ls-exp">${ico('download')} <span class="dt">Xuất </span>Excel</button>` : ''}<button class="btn pri" id="ls-add">${ico('plus')} Thêm BV</button></div>
+      <div class="flt" style="margin:0 0 8px">${fchips.map(([k, l, n]) => `<button class="fchip ${F === k ? 'on' : ''}" data-lsf="${k}">${l} <span class="sub">${n}</span></button>`).join('')}${F.startsWith('ch:') || F === 'new' ? `<button class="fchip on" data-lsf="all">${esc(F === 'new' ? 'Chưa bắt đầu' : `${(chs.find(c => c[0] === F.split(':')[1]) || ['', ''])[1]}: ${(LST_BK.find(b => b[0] === F.split(':')[2]) || ['', ''])[1]}`)} ${ico('x')}</button>` : ''}</div>
+      ${listHtml}
+      <div class="sub" style="margin-top:8px">${rev ? 'BV core theo plan; MR thêm được BV khác trong Territory nếu thấy potential.' : 'MR cập nhật trạng thái BV mình phụ trách; thêm BV khác trong Territory nếu thấy potential.'} MR phụ trách lấy theo Territory hiện tại. Ngày dự kiến đã qua mà chưa listing → báo quá hạn.</div></div>`;
+  lstBind(el, P0, AM, items0);
+}
+function lstBind(el, P0, AM, items){
+  const find = t => { const w = t.closest('[data-lsmc]'); return w ? items.find(o => o.x.mc === w.dataset.lsmc) : null; };
+  el.onclick = async e => {
+    const p = e.target.closest('[data-lsp]'); if (p){ VIEW.lstProd = p.dataset.lsp; VIEW.lstF = 'all'; return lstMount(el); }
+    const f = e.target.closest('[data-lsf]'); if (f){ VIEW.lstF = VIEW.lstF === f.dataset.lsf && f.dataset.lsf !== 'all' ? 'all' : f.dataset.lsf; return lstMount(el); }
+    const r = e.target.closest('[data-lsrep]'); if (r){ e.preventDefault(); VIEW.lstRep = VIEW.lstRep === r.dataset.lsrep ? '' : r.dataset.lsrep; return lstMount(el); }
+    const h = e.target.closest('[data-lsh]'); if (h){ e.preventDefault(); const o = find(h); if (o) lstHist(o, P0); return; }
+    const d = e.target.closest('[data-lsdel]'); if (d){ const o = find(d); if (!o || !await confirmBox(`Bỏ <b>${esc(o.name)}</b> khỏi danh sách listing ${esc(lstPname(P0))}?`)) return;
+      try { await STORE.delListing(P0, o.x.mc); D.listing = D.listing.filter(x => x !== o.x); toast('Đã bỏ ' + o.name); lstMount(el); } catch(err){ toast('Lỗi: ' + err.message); } return; }
+  };
+  el.onchange = e => { const t = e.target, fld = t.dataset.lf; if (!fld) return; const o = find(t); if (!o) return;
+    const v = t.value === '' ? null : t.value; if (fld === 'note') return lstSave(o.x, 'note', v);
+    lstSave(o.x, fld, v); lstMount(el); };
+  el.oninput = e => { const t = e.target; if (t.dataset.lf === 'note'){ const o = find(t); if (o) lstSave(o.x, 'note', t.value || null, 900); } };
+  const qi = $('#ls-q', el); if (qi) qi.oninput = () => { VIEW.lstQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = qi.selectionStart; lstMount(el); const n = $('#ls-q', el); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }, 250); };
+  $('#ls-add', el) && ($('#ls-add', el).onclick = () => lstAddDlg(el, P0, AM));
+  $('#ls-exp', el) && ($('#ls-exp', el).onclick = () => lstExport(P0, AM));
+}
+function lstAddDlg(el, P0, AM){
+  const rev = isReviewer(), have = new Set((D.listing || []).filter(x => x.product === P0).map(x => x.mc));
+  const cand = [...AM.values()].filter(a => a.hosp && !have.has(a.mc) && (rev || a.reps.has(ME.rep_name))).sort((a, b) => b.tgt - a.tgt || a.name.localeCompare(b.name));
+  const bg = modal(`<h3 style="margin:0 0 4px">Thêm BV theo dõi listing ${esc(lstPname(P0))}</h3><div class="sub">${rev ? 'BV trong Territory team' : 'BV trong Territory của bạn'} · chỉ bệnh viện, không gồm phòng khám · xếp theo target quý</div>
+    <input type="search" id="lsa-q" placeholder="Tìm tên BV / mã KH" style="width:100%;margin:10px 0 8px">
+    ${rev ? `<div class="bar" style="gap:12px;margin-bottom:8px"><label class="chk"><input type="checkbox" id="lsa-core" checked> BV core</label><label class="fl">Priority <select id="lsa-pr"><option value="">Chưa xếp</option>${LST_PRIO.map(p => `<option>${p}</option>`).join('')}</select></label></div>` : ''}
+    <div class="lsal" id="lsa-l"></div><div class="acts"><button class="btn" data-a="x">Đóng</button></div>`);
+  const draw = () => { const q = lc($('#lsa-q', bg).value || ''), s = cand.filter(a => !q || lc(`${a.name} ${[...a.codes].join(' ')} ${[...a.reps].join(' ')}`).includes(q)).slice(0, 60);
+    $('#lsa-l', bg).innerHTML = s.map(a => `<div class="lsai"><div><b>${esc(bvName(a.name))}</b><div class="sub">${[a.type ? typeLabel(a.type) : '', [...a.reps].join(', '), a.tgt ? 'target ' + trU(a.tgt) : ''].filter(Boolean).join(' · ')}</div></div><button class="btn" data-mc="${esc(a.mc)}">${ico('plus')} Thêm</button></div>`).join('')
+      || `<div class="sub" style="padding:10px 0">${cand.length ? 'Không tìm thấy BV.' : 'Mọi BV trong Territory đã có trong danh sách.'}</div>`; };
+  draw(); $('#lsa-q', bg).oninput = draw; setTimeout(() => $('#lsa-q', bg).focus(), 50);
+  bg.onclick = async e => { if (e.target === bg || e.target.closest('[data-a="x"]')) return bg.remove(); const b = e.target.closest('[data-mc]'); if (!b) return; b.disabled = true;
+    const a = AM.get(b.dataset.mc), core = rev ? $('#lsa-core', bg).checked : false;
+    const row = {product: P0, mc: a.mc, core, priority: core && rev ? ($('#lsa-pr', bg).value || null) : null, st_ntbv: null, st_kd: null, exp_ntbv: null, exp_kd: null, note: null, alias: null, added_by: (ME_REAL || ME).email, updated_at: nowIso(), updated_by: (ME_REAL || ME).email};
+    try { await STORE.addListing(row); D.listing = (D.listing || []).concat(row); have.add(a.mc); cand.splice(cand.indexOf(a), 1); toast('Đã thêm ' + bvName(a.name)); draw(); lstMount(el); } catch(err){ b.disabled = false; toast('Lỗi: ' + err.message); } };
+}
+async function lstHist(o, P0){
+  const L = {priority: 'Priority', st_ntbv: 'NTBV', st_kd: 'Khoa Dược', exp_ntbv: 'Dự kiến NTBV', exp_kd: 'Dự kiến Khoa Dược'}, fv = (f, v) => !v ? '<span class="muted">trống</span>' : /^exp/.test(f) ? ddmm(v) + '/' + String(v).slice(2, 4) : esc(v);
+  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0">${esc(o.name)}</h3><div class="sub">${esc(lstPname(P0))} · ${o.type ? typeLabel(o.type) + ' · ' : ''}MR: ${esc(o.reps.join(', ') || 'chưa có')}</div></div><div class="acts" style="margin:0">${o.a ? '<button class="btn" data-a="bv">Chi tiết account</button>' : ''}<button class="btn" data-a="x">Đóng</button></div></div>
+    <div id="lsh-b" class="sub" style="padding:10px 0">Đang tải lịch sử…</div>`);
+  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-a="x"]')) bg.remove(); if (e.target.closest('[data-a="bv"]')){ bg.remove(); bvDetail(o.x.mc, {}); } };
+  try { const log = await STORE.listingLog(P0, o.x.mc), b = $('#lsh-b', bg); if (!b) return;
+    b.className = ''; b.innerHTML = log.length ? `<table class="t mini"><thead><tr><th class="l">Ngày</th><th class="l">Ai</th><th class="l">Mục</th><th class="l">Thay đổi</th></tr></thead><tbody>${log.map(l => `<tr><td class="l">${ddmm(l.at)} ${hm(new Date(l.at))}</td><td class="l">${esc(lstWho(l.by_email))}</td><td class="l">${L[l.field] || esc(l.field)}</td><td class="l">${fv(l.field, l.old_v)} → <b>${fv(l.field, l.new_v)}</b></td></tr>`).join('')}</tbody></table>`
+      : '<div class="sub">Chưa có thay đổi nào.</div>'; } catch(err){ const b = $('#lsh-b', bg); if (b) b.textContent = 'Lỗi tải lịch sử: ' + err.message; }
+}
+async function lstExport(P0, AM){
+  try { const X = await getXLSX(), chs = lstChs(P0), it = lstItems(P0, AM).sort((a, b) => (a.x.core === b.x.core ? 0 : a.x.core ? -1 : 1) || (LST_PRIO.indexOf(a.x.priority) + 1 || 9) - (LST_PRIO.indexOf(b.x.priority) + 1 || 9) || a.name.localeCompare(b.name, 'vi'));
+    const dt = v => v ? `${String(v).slice(8, 10)}/${String(v).slice(5, 7)}/${String(v).slice(0, 4)}` : '';
+    const head = ['STT', 'Bệnh viện', 'Nguồn', 'Priority', 'Type account', 'MR phụ trách', ...chs.flatMap(([, l]) => [l, l + ' (dự kiến)']), 'Quá hạn', 'Ghi chú', 'Cập nhật', 'Người cập nhật'];
+    const rows = it.map((o, i) => [i + 1, o.name, o.x.core ? 'Core' : 'MR tự thêm', o.x.priority || '', o.type ? typeLabel(o.type) : '', o.reps.join(', '), ...chs.flatMap(([k]) => [o.x['st_' + k] || 'Chưa bắt đầu', dt(o.x['exp_' + k])]), o.late.length ? 'Quá hạn' : '', o.x.note || '', dt(o.x.updated_at), lstWho(o.x.updated_by)]);
+    const ws = X.utils.aoa_to_sheet([[`TRACKING LISTING ${P0} – cập nhật ${dt(lstToday())}`], [], head, ...rows]); ws['!cols'] = head.map((h, i) => ({wch: [5, 38, 11, 11, 12, 26][i] || (h === 'Ghi chú' ? 50 : 18)}));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Listing'); saveWb(wb, `Listing_${titleW(P0)}_${lstToday()}.xlsx`); } catch(e){ toast('Lỗi xuất: ' + e.message); }
+}
+
 function viewDash(){
   if (canSeeAll()) return viewDashTeam(); // RFFM / Admin: dashboard nhiều góc nhìn
   VIEW.dRep = ''; // MR: chỉ dashboard của mình
@@ -4981,6 +5214,8 @@ function viewDash(){
   const hasTq = tqUnits(sel, {onlyRows: true, brand: VIEW.dBrand}).length > 0;
   const MT = [['ov', 'Overview'], ['brand', '<span class="lg">By brand</span><span class="sm">Brand</span>'], ['ch', '<span class="lg">By channel</span><span class="sm">Channel</span>'], ['acc', '<span class="lg">By account</span><span class="sm">Account</span>'], ['tq', 'Tender']];
   if (canWk()) MT.splice(1, 0, ['wk', 'FC tuần']);   // bản 4.19: CFO theo dõi nộp FC tuần của team
+  if (lstProds().length) MT.push(['ls', 'Listing']);   // 4.37: MR cập nhật listing New launch BV mình phụ trách
+  const nLsM = MT.some(x => x[0] === 'ls') ? lstLateN() : 0;
   const nWkM = canWk() ? wkBadgeN(true) : 0;
   const T = MT.some(x => x[0] === VIEW.mTab) ? VIEW.mTab : 'ov';
   const body = T === 'ov' ? `${kpiBlocks(a, {ytd: ytdAgg(sel), tgtNote: `${accs.length} account · ${a.n} dòng account × SKU`, third: mine})}
@@ -5000,14 +5235,16 @@ function viewDash(){
       <span class="grow"></span><input type="search" id="a-q" placeholder="Tìm account" value="${esc(VIEW.accQ)}">
       <select id="a-s">${segSorts('type').map(k => `<option value="${k}" ${k === VIEW.accSort ? 'selected' : ''}>${SEG_SORT[k][0]}</option>`).join('')}</select></div><div id="acc-tbl"></div></div>`
     : T === 'wk' ? '<div id="d-wk"></div>'
+    : T === 'ls' ? '<div id="d-ls"></div>'
     : `<div id="d-tq">${hasTq ? '' : '<div class="card"><h3>Tender quota</h3><div class="sub">Không có account nào của bạn có gói thầu trong file Tender Data.</div></div>'}</div>`;
   v.innerHTML = `
     <div class="bar filters"><h2 style="margin:0">Dashboard của tôi · ${P[4].label}</h2><span class="grow"></span>
-      <label class="fl${T === 'wk' ? ' hidden' : ''}">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fl${T === 'wk' ? ' hidden' : ''}">Channel <select id="d-c"><option value="">Tất cả channel</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
-    <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}</button>`).join('')}</div>
+      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Channel <select id="d-c"><option value="">Tất cả channel</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
+    <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}${k === 'ls' && nLsM ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLsM}</span>` : ''}</button>`).join('')}</div>
     <div id="dt">${body}</div>`;
   $$('[data-mt]').forEach(b => b.onclick = () => { VIEW.mTab = b.dataset.mt; viewDash(); });
+  if (T === 'ls') lstMount($('#d-ls'));
   if (T === 'wk') wkMount($('#d-wk'), {teams: myTeams()});
   if (T === 'tq' && hasTq) tqMount($('#d-tq'), sel, {state: VIEW.tqSt, rep: false, brand: VIEW.dBrand, onlyRows: true, mine: true});
   $('#d-gofc') && ($('#d-gofc').onclick = e => { e.preventDefault(); VIEW.tab = 'fc'; render(); });
