@@ -848,7 +848,6 @@ select.lss:disabled{cursor:default;opacity:.9}
 .lsnote:focus,.lse input:focus{outline:2px solid var(--hdr2);border-color:var(--navy2)}
 .lsal{max-height:52vh;overflow:auto;border-top:1px solid var(--line2)}.lsai{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line2)}
 .lsgh{font-weight:700;margin:14px 2px 6px;color:var(--hdr-ink)}
-@keyframes lsflash{0%,35%{background:#fff3c4}100%{background:transparent}}.lsflash,.lsflash td{animation:lsflash 2s ease-out}
 .lscard{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px;background:#fff}.lscard.late{border-left:3px solid var(--bad)}
 .lsmch{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 8px;align-items:start;margin-top:10px}.lsml{font-size:var(--fs2);font-weight:600;color:var(--ink2);padding-top:5px}
 .lscard .lsnote{margin-top:10px}.lsupd{margin-top:4px}
@@ -875,6 +874,17 @@ select.lss:disabled{cursor:default;opacity:.9}
 .lsdp::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .lse.late input.lsdi{border-color:#f0aaa4;background:var(--bad-bg);color:var(--bad-ink)}
 @media(max-width:760px){.lse input.lsdi{width:112px;font-size:15px}}
+
+/* 4.39: First order */
+.lsk{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lsk .lsk-fo{border-color:#b7dfc2;background:#f5fbf6}
+.lsfo{display:flex;flex-direction:column;gap:6px}.lsfo .lse{gap:6px}
+.lsfo.raw{background:#f1f3f6;border:1px solid #e2e6ec;border-radius:var(--r1);padding:6px 8px;color:#5b6573;cursor:default;max-width:190px}
+.lsfo-v{font-size:var(--fs2);color:var(--ink)}.lsfo-s{display:flex;align-items:center;gap:6px;margin-top:3px}
+.lsfo-ok,.lsfo-low{font-size:var(--fs1);font-weight:600;border-radius:999px;padding:1px 7px}.lsfo-ok{background:var(--ok-bg);color:var(--ok-ink)}.lsfo-low{background:var(--mid-bg);color:var(--mid-ink)}
+.lse input.lsbox{width:56px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1100px){.lsk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.lsk{grid-template-columns:repeat(2,minmax(0,1fr))}.lsk .lsk-fo{grid-column:1/-1}.lse input.lsbox{width:70px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1509,7 +1519,7 @@ class CloudStore {
   async checkDup(sig, status, note){ const {error} = await this.sb.from('sales_dups').update({status, note}).eq('sig', sig); if (error) throw error; }
   async replaceSales(team, rows, seen){
     for (const t of ['sales_agg', 'accounts_seen']){ const {error} = await this.sb.from(t).delete().eq('team', team); if (error) throw error; }
-    const v15 = D && D.dbv >= 15, v17 = D && D.dbv >= 17; await this.chunked('sales_agg', rows.map(({qty_promo, value_promo, last_date, ...r}) => ({...r, team, ...(v15 ? {qty_promo: qty_promo || 0, value_promo: value_promo || 0} : {}), ...(v17 ? {last_date: last_date || null} : {})}))); await this.chunked('accounts_seen', seen.map(r => ({...r, team}))); }
+    const v15 = D && D.dbv >= 15, v17 = D && D.dbv >= 17; await this.chunked('sales_agg', rows.map(({qty_promo, value_promo, last_date, first_date, first_qty, ...r}) => ({...r, team, ...(v15 ? {qty_promo: qty_promo || 0, value_promo: value_promo || 0} : {}), ...(v17 ? {last_date: last_date || null} : {}), ...(D && D.dbv >= 23 ? {first_date: first_date || null, first_qty: first_qty ?? null} : {})}))); await this.chunked('accounts_seen', seen.map(r => ({...r, team}))); }
   // Chương trình trade (DB bản 15): thay toàn bộ danh sách
   async savePromos(list){ const keep = list.filter(x => x.id).map(x => x.id), cur = (D.promos || []).map(x => x.id).filter(id => !keep.includes(id));
     if (cur.length){ const {error} = await this.sb.from('promos').delete().in('id', cur); if (error) throw error; }
@@ -2026,7 +2036,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.38.4';
+const APP_VER = '4.39';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5067,11 +5077,6 @@ const lstChs = p => p === 'QLAIRA' ? [['ntbv', 'Nhà thuốc BV']] : [['ntbv', '
 const lstOn = () => MODE === 'demo' || (!!D && D.dbv >= 22);
 const lstProds = () => lstOn() && ME ? [...new Set(nlSkus(vTeams()).map(p => p.brand))].sort((a, b) => (a === 'FIRIALTA' ? -1 : b === 'FIRIALTA' ? 1 : a.localeCompare(b))) : [];   // 4.38.1: chỉ sản phẩm của TA (CVRM / WHC) đang chọn ở header
 const lstStep = st => st ? (LST_STEP.get(st) ?? 1) : 0;
-// 4.38.4: thứ tự trạng thái để sort (Đã listing trên cùng → thấp dần; Chờ KQ thầu đứng trên Đợi mở thầu; Không listing được cuối)
-const LST_RANK = new Map([['Đã listing', 8], ['Đang cài giá', 7], ['Đang đợi họp HĐT', 6], ['Đang chờ kết quả thầu', 5], ['Đang đợi đợt mở thầu', 4], ['Đang làm hồ sơ', 3], ['Đã xin đề xuất Khoa/Phòng', 2], ['Không listing được', 0]]);
-const lstRank = st => st ? (LST_RANK.get(st) ?? 2) : 1;
-const lstCmp = chs => (a, b) => { const ka = chs.map(([k]) => lstRank(a.x['st_' + k])).sort((x, y) => y - x), kb = chs.map(([k]) => lstRank(b.x['st_' + k])).sort((x, y) => y - x);
-  for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i]; return a.name.localeCompare(b.name, 'vi'); };
 const lstBk = st => { const s = lstStep(st); return s === 0 ? 'n0' : s === 6 ? 'ok' : s === -1 ? 'no' : s === 5 ? 'pr' : s >= 3 ? 'wt' : 'st'; };
 const lstToday = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 const lstWho = e => { if (!e) return ''; const m = (D.members || []).find(x => lc(x.email) === lc(e)); return m ? m.rep_name : String(e).split('@')[0]; };
@@ -5093,11 +5098,12 @@ function lstAccMap(prod){
   return m;
 }
 function lstItems(prod, AM){
-  const rev = isReviewer(), today = lstToday(), chs = lstChs(prod);
+  const rev = isReviewer(), today = lstToday(), chs = lstChs(prod), FO = lstFoIndex(prod);
   return (D.listing || []).filter(x => x.product === prod && (rev || AM.has(x.mc))).map(x => {
     const a = AM.get(x.mc), steps = chs.map(([k]) => lstStep(x['st_' + k]));
-    const late = chs.filter(([k]) => x['exp_' + k] && String(x['exp_' + k]).slice(0, 10) < today && ![6, -1].includes(lstStep(x['st_' + k]))).map(([k]) => k);
-    return {x, a, name: x.alias || (a ? bvName(a.name) : x.mc), reps: a ? [...a.reps].sort() : [], type: a ? a.type : '', steps, late,
+    const late = chs.filter(([k]) => x['exp_' + k] && String(x['exp_' + k]).slice(0, 10) < today && ![6, -1].includes(lstStep(x['st_' + k]))).map(([k]) => k), fo = FO.get(x.mc) || null;
+    if (!fo && x.fo_date && String(x.fo_date).slice(0, 10) < today) late.push('fo');
+    return {x, a, fo, foOk: !!fo && fo.box >= LST_FO_MIN, name: x.alias || (a ? bvName(a.name) : x.mc), reps: a ? [...a.reps].sort() : [], type: a ? a.type : '', steps, late,
       listed: steps.some(s => s === 6), started: steps.some(s => s !== 0), dead: steps.every(s => s === -1)};
   });
 }
@@ -5111,9 +5117,30 @@ function lstSave(x, f, v, wait){
 function lstLateN(){ if (!lstOn() || !D.listing) return 0; let n = 0; for (const p of lstProds()){ const AM = lstAccMap(p); n += lstItems(p, AM).filter(o => o.late.length).length; } return n; }
 const lstSel = (x, k, ed) => `<select class="lss ${lstBk(x['st_' + k])}" data-lf="st_${k}" ${ed ? '' : 'disabled'} aria-label="Trạng thái"><option value="">Chưa bắt đầu</option>${LST_ST.map(([v]) => `<option ${x['st_' + k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}${x['st_' + k] && !LST_STEP.has(x['st_' + k]) ? `<option selected>${esc(x['st_' + k])}</option>` : ''}</select>`;
 const lstDots = st => { const s = lstStep(st), c = s === 6 ? ' ok' : s === -1 ? ' no' : ''; return `<div class="lsdots${c}" data-tip="${esc(st || 'Chưa bắt đầu')}">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${s >= i || s === -1 ? 'on' : ''}"></i>`).join('')}</div>`; };
+const lstDateIn = (f, v, ed, label, late) => { const d = v ? String(v).slice(0, 10) : '';
+  return `<div class="lse${late ? ' late' : ''}"><span>${label}</span><span class="lsdt"><input type="text" class="lsdi" data-ld="${f}" value="${lstDmy(d)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" ${ed ? '' : 'disabled'} aria-label="Ngày dd/mm/yyyy">${ed ? `<span class="lscal">${ico('cal')}<input type="date" class="lsdp" data-lf="${f}" value="${d}" aria-label="Chọn ngày trên lịch" data-tip="Chọn ngày trên lịch"></span>` : ''}</span>${late ? '<b>quá hạn</b>' : ''}</div>`; };
 function lstCh(o, k, ed){
-  const x = o.x, d = x['exp_' + k] ? String(x['exp_' + k]).slice(0, 10) : '', late = o.late.includes(k), s = lstStep(x['st_' + k]);
-  return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}<div class="lse${late ? ' late' : ''}"><span>${s === 6 ? 'Ngày listing' : 'Dự kiến'}</span><span class="lsdt"><input type="text" class="lsdi" data-ld="exp_${k}" value="${lstDmy(d)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" ${ed ? '' : 'disabled'} aria-label="Ngày dd/mm/yyyy">${ed ? `<span class="lscal">${ico('cal')}<input type="date" class="lsdp" data-lf="exp_${k}" value="${d}" aria-label="Chọn ngày trên lịch" data-tip="Chọn ngày trên lịch"></span>` : ''}</span>${late ? '<b>quá hạn</b>' : ''}</div></div>`;
+  const x = o.x, s = lstStep(x['st_' + k]);
+  return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}${lstDateIn('exp_' + k, x['exp_' + k], ed, s === 6 ? 'Ngày listing' : 'Dự kiến', o.late.includes(k))}</div>`;
+}
+// 4.39: First order (KPI ≥ 5 box). Có đơn trong raw → lấy đơn đầu, khoá. Chưa có → MR điền dự kiến (ngày + box).
+const LST_FO_MIN = 5;
+function lstFoIndex(prod){   // merge code → đơn đầu tiên của sản phẩm (từ sales raw)
+  const skus = new Set(D.prices.filter(p => p.launch && p.brand === prod).map(p => p.sku)), by = new Map();
+  for (const r of D.sales || []){ if (!skus.has(r.sku) || num(r.qty) <= 0) continue; const mc = (MERGE.get(r.cust_code) || {}).merge_code || r.cust_code; if (!by.has(mc)) by.set(mc, []); by.get(mc).push(r); }
+  const out = new Map();
+  by.forEach((rs, mc) => { const t = Math.min(...rs.map(r => +r.year * 12 + +r.month)), m = rs.filter(r => +r.year * 12 + +r.month === t), ex = m.filter(r => r.first_date);
+    if (ex.length){ const fd = ex.map(r => String(r.first_date).slice(0, 10)).sort()[0]; out.set(mc, {date: fd, box: ex.filter(r => String(r.first_date).slice(0, 10) === fd).reduce((a, r) => a + num(r.first_qty), 0), exact: true}); }
+    else out.set(mc, {date: null, y: m[0].year, m: m[0].month, box: m.reduce((a, r) => a + num(r.qty), 0), exact: false}); });
+  return out;
+}
+const lstFoBadge = box => box >= LST_FO_MIN ? `<span class="lsfo-ok">≥ ${LST_FO_MIN} box</span>` : `<span class="lsfo-low">&lt; ${LST_FO_MIN} box</span>`;
+function lstFoCell(o, ed){
+  const f = o.fo;
+  if (f) return `<div class="lsfo raw" data-tip="${esc(f.exact ? 'Đơn đầu tiên trong raw data, không sửa được' : 'Raw cũ chỉ có số theo tháng: admin nạp lại raw để có ngày và số box của đơn đầu')}"><div class="lsfo-v">${f.exact ? lstDmy(f.date) : 'T' + f.m + '/' + f.y} · <b>${nf0.format(f.box)}</b> box${f.exact ? '' : ' <span class="sub">(cả tháng)</span>'}</div><div class="lsfo-s">${lstFoBadge(f.box)}<span class="sub">từ raw</span></div></div>`;
+  if (!(MODE === 'demo' || D.dbv >= 23)) return '<span class="muted">chưa có đơn</span>';
+  const x = o.x, b = x.fo_box !== null && x.fo_box !== undefined && x.fo_box !== '' ? num(x.fo_box) : null;
+  return `<div class="lsfo">${lstDateIn('fo_date', x.fo_date, ed, 'Dự kiến', o.late.includes('fo'))}<div class="lse"><span>Số box</span><input type="text" class="lsbox" data-lfn="fo_box" value="${b === null ? '' : b}" placeholder="box" inputmode="numeric" maxlength="5" ${ed ? '' : 'disabled'} aria-label="Số box first order dự kiến">${b !== null ? lstFoBadge(b) : ''}</div></div>`;
 }
 function viewLS(){   // 4.37.1: thẻ Listing riêng
   const v = $('#view'); v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Listing New launch</h2><span class="grow"></span><span class="sub">${isReviewer() ? 'BV core theo plan + BV MR tự thêm' : 'BV bạn phụ trách theo Territory'}</span></div><div id="ls-root"></div>`;
@@ -5127,36 +5154,37 @@ function lstMount(el){
   const AM = lstAccMap(P0), rev = isReviewer(), chs = lstChs(P0), items0 = lstItems(P0, AM);
   const reps = [...new Set(items0.flatMap(o => o.reps))].sort(); if (VIEW.lstRep && !reps.includes(VIEW.lstRep)) VIEW.lstRep = '';
   const base = items0.filter(o => !VIEW.lstRep || o.reps.includes(VIEW.lstRep)), F = VIEW.lstF || 'all', q = lc(VIEW.lstQ || '');
-  const fOk = o => F === 'all' ? true : F === 'todo' ? !o.listed && !o.dead : F === 'late' ? o.late.length > 0 : F === 'ok' ? o.listed : F === 'new' ? !o.started
+  const fOk = o => F === 'all' ? true : F === 'todo' ? !o.listed && !o.dead : F === 'late' ? o.late.length > 0 : F === 'ok' ? o.listed : F === 'new' ? !o.started : F === 'nofo' ? !o.foOk
     : F.startsWith('ch:') ? (([, k, b]) => lstBk(o.x['st_' + k]) === b)(F.split(':')) : true;
   const list = base.filter(o => fOk(o) && (!q || lc(`${o.name} ${o.x.mc} ${o.reps.join(' ')} ${o.x.note || ''}`).includes(q)));
   const N = base.length, nOk = base.filter(o => o.listed).length, nLate = base.filter(o => o.late.length).length, nNew = base.filter(o => !o.started).length, nWip = base.filter(o => o.started && !o.listed && !o.dead).length;
-  const pctOk = N ? nOk / N : 0;
+  const pctOk = N ? nOk / N : 0, nFo = base.filter(o => o.foOk).length, nFoAny = base.filter(o => o.fo).length, nFoLow = nFoAny - nFo;
   const kpi = `<div class="lsk">
     <div class="kpi lsk-ok"><div class="l">Đã listing (≥ 1 kênh)</div><div class="v">${nOk}<span class="u">/${N} BV</span></div><div class="pbar"><i class="good" style="width:${(pctOk * 100).toFixed(0)}%"></i></div><div class="d">${pct(pctOk)} BV đã có thuốc</div></div>
     <div class="kpi"><div class="l">Đang xử lý</div><div class="v">${nWip}<span class="u"> BV</span></div><div class="d">${chs.map(([k, l]) => `${l}: ${base.filter(o => [1, 2, 3, 4, 5].includes(lstStep(o.x['st_' + k]))).length}`).join(' · ')}</div></div>
     <button class="kpi lsk-late ${nLate ? 'bad' : ''}" data-lsf="late"><div class="l">Quá ngày dự kiến</div><div class="v">${nLate}<span class="u"> BV</span></div><div class="d">${nLate ? 'chưa listing dù đã qua ngày dự kiến' : 'không có BV trễ'}</div></button>
-    <button class="kpi" data-lsf="new"><div class="l">Chưa bắt đầu</div><div class="v">${nNew}<span class="u"> BV</span></div><div class="d">chưa cập nhật trạng thái</div></button></div>`;
+    <button class="kpi" data-lsf="new"><div class="l">Chưa bắt đầu</div><div class="v">${nNew}<span class="u"> BV</span></div><div class="d">chưa cập nhật trạng thái</div></button>
+    <button class="kpi lsk-fo" data-lsf="nofo"><div class="l">First order ≥ ${LST_FO_MIN} box <span class="sub">KPI</span></div><div class="v">${nFo}<span class="u">/${N} BV</span></div><div class="pbar"><i class="good" style="width:${N ? (nFo / N * 100).toFixed(0) : 0}%"></i></div><div class="d">${nFoAny} BV đã có đơn${nFoLow ? ` · <span class="warn">${nFoLow} đơn đầu &lt; ${LST_FO_MIN} box</span>` : ''}</div></button></div>`;
   const pipe = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Tiến độ theo kênh</h3><span class="grow"></span><span class="sub">Bấm vào từng khúc để lọc danh sách</span></div><div class="lspipe">
     ${chs.map(([k, l]) => { const cnt = LST_BK.map(([b]) => [b, base.filter(o => lstBk(o.x['st_' + k]) === b).length]);
       return `<div class="lspr"><div class="lsprl"><b>${l}</b><span class="sub">${cnt.find(c => c[0] === 'ok')[1]}/${N} đã listing</span></div><div class="lsbar">${cnt.filter(c => c[1]).map(([b, n]) => `<button class="b-${b}${F === `ch:${k}:${b}` ? ' on' : ''}" style="flex:${n}" data-lsf="ch:${k}:${b}" data-tip="${esc(l)} · ${esc(LST_BK.find(z => z[0] === b)[1])}: ${n} BV">${n}</button>`).join('') || '<span class="sub" style="padding:4px 8px">Chưa có BV</span>'}</div></div>`; }).join('')}
     <div class="lsleg">${LST_BK.map(([b, l]) => `<span><i class="b-${b}"></i>${l}</span>`).join('')}</div></div></div>`;
   // RFFM / admin: theo MR + theo priority
-  const byRep = rev ? reps.map(r => { const s = items0.filter(o => o.reps.includes(r)); return {r, n: s.length, ok: s.filter(o => o.listed).length, wip: s.filter(o => o.started && !o.listed && !o.dead).length, late: s.filter(o => o.late.length).length, add: s.filter(o => !o.x.core).length}; }) : [];
+  const byRep = rev ? reps.map(r => { const s = items0.filter(o => o.reps.includes(r)); return {r, n: s.length, ok: s.filter(o => o.listed).length, fo: s.filter(o => o.foOk).length, wip: s.filter(o => o.started && !o.listed && !o.dead).length, late: s.filter(o => o.late.length).length, add: s.filter(o => !o.x.core).length}; }) : [];
   const noRep = items0.filter(o => !o.reps.length).length;
   const prios = [...LST_PRIO.filter(p => base.some(o => o.x.priority === p))];
   const sumHtml = rev ? `<details class="lssum"${MOBILE() ? '' : ' open'}><summary>Theo MR · theo priority</summary><div class="grid2">
-    <div class="card"><h3>Theo MR phụ trách</h3><div class="tw"><table class="t mini lsmr"><thead><tr><th class="l">MR</th><th>BV</th><th>Đã listing</th><th>Đang xử lý</th><th>Quá hạn</th></tr></thead><tbody>
-      ${byRep.map(x => `<tr class="clk${VIEW.lstRep === x.r ? ' hl' : ''}" data-lsrep="${esc(x.r)}"><td class="l">${esc(x.r)}${x.add ? ` <span class="sub">+${x.add} tự thêm</span>` : ''}</td><td>${x.n}</td><td>${x.ok ? `<span class="up">${x.ok}</span>` : '–'}</td><td>${x.wip || '–'}</td><td>${x.late ? `<span class="down">${x.late}</span>` : '–'}</td></tr>`).join('')}
-      ${noRep ? `<tr><td class="l muted">Chưa có MR trong Territory</td><td>${noRep}</td><td colspan="3"></td></tr>` : ''}</tbody></table></div>${VIEW.lstRep ? '<div class="sub" style="margin-top:6px"><a href="#" data-lsrep="">Bỏ lọc MR</a></div>' : ''}</div>
-    <div class="card"><h3>${prios.length ? 'Theo priority' : 'Theo type BV'}</h3><div class="tw"><table class="t mini"><thead><tr><th class="l">${prios.length ? 'Priority' : 'Type BV'}</th><th>BV</th>${prios.length ? '<th>BV công</th><th>BV tư</th>' : ''}${chs.map(([, l]) => `<th>${l}</th>`).join('')}<th>% BV đã listing</th></tr></thead><tbody>
+    <div class="card"><h3>Theo MR phụ trách</h3><div class="tw"><table class="t mini lsmr"><thead><tr><th class="l">MR</th><th>BV</th><th>Đã listing</th><th>Đang xử lý</th><th>Quá hạn</th><th data-tip="Đơn đầu ≥ ${LST_FO_MIN} box">First order ≥${LST_FO_MIN}</th></tr></thead><tbody>
+      ${byRep.map(x => `<tr class="clk${VIEW.lstRep === x.r ? ' hl' : ''}" data-lsrep="${esc(x.r)}"><td class="l">${esc(x.r)}${x.add ? ` <span class="sub">+${x.add} tự thêm</span>` : ''}</td><td>${x.n}</td><td>${x.ok ? `<span class="up">${x.ok}</span>` : '–'}</td><td>${x.wip || '–'}</td><td>${x.late ? `<span class="down">${x.late}</span>` : '–'}</td><td>${x.fo ? `<span class="up">${x.fo}</span>` : '–'}</td></tr>`).join('')}
+      ${noRep ? `<tr><td class="l muted">Chưa có MR trong Territory</td><td>${noRep}</td><td colspan="4"></td></tr>` : ''}</tbody></table></div>${VIEW.lstRep ? '<div class="sub" style="margin-top:6px"><a href="#" data-lsrep="">Bỏ lọc MR</a></div>' : ''}</div>
+    <div class="card"><h3>${prios.length ? 'Theo priority' : 'Theo type BV'}</h3><div class="tw"><table class="t mini"><thead><tr><th class="l">${prios.length ? 'Priority' : 'Type BV'}</th><th>BV</th>${prios.length ? '<th>BV công</th><th>BV tư</th>' : ''}${chs.map(([, l]) => `<th>${l}</th>`).join('')}<th>% BV đã listing</th><th>First order ≥${LST_FO_MIN}</th></tr></thead><tbody>
       ${(prios.length ? [...prios.map(p => [p, base.filter(o => o.x.priority === p)]), ...(base.some(o => !o.x.priority) ? [[base.some(o => !o.x.core) ? 'Khác / MR tự thêm' : 'Chưa xếp', base.filter(o => !o.x.priority)]] : [])]
         : [['BV công', base.filter(o => o.type === 'gov')], ['BV tư', base.filter(o => o.type === 'priv')], ...(base.some(o => o.type !== 'gov' && o.type !== 'priv') ? [['Chưa rõ', base.filter(o => o.type !== 'gov' && o.type !== 'priv')]] : [])]).filter(([, s]) => s.length)
-        .map(([l, s]) => `<tr><td class="l">${esc(l)}</td><td>${s.length}</td>${prios.length ? `<td>${s.filter(o => o.type === 'gov').length}</td><td>${s.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${s.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(s.filter(o => o.listed).length / s.length)}</td></tr>`).join('')}
-      <tr class="tot"><td class="l">Tổng</td><td>${N}</td>${prios.length ? `<td>${base.filter(o => o.type === 'gov').length}</td><td>${base.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${base.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(pctOk)}</td></tr></tbody></table></div></div></div></details>` : '';
-  // Danh sách: nhóm theo priority / core / MR tự thêm; trong nhóm sort theo trạng thái listing (Đã listing trên cùng), cùng trạng thái theo tên
+        .map(([l, s]) => `<tr><td class="l">${esc(l)}</td><td>${s.length}</td>${prios.length ? `<td>${s.filter(o => o.type === 'gov').length}</td><td>${s.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${s.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(s.filter(o => o.listed).length / s.length)}</td><td>${s.filter(o => o.foOk).length}</td></tr>`).join('')}
+      <tr class="tot"><td class="l">Tổng</td><td>${N}</td>${prios.length ? `<td>${base.filter(o => o.type === 'gov').length}</td><td>${base.filter(o => o.type === 'priv').length}</td>` : ''}${chs.map(([k]) => `<td>${base.filter(o => lstStep(o.x['st_' + k]) === 6).length}</td>`).join('')}<td>${pct(pctOk)}</td><td>${nFo}</td></tr></tbody></table></div></div></div></details>` : '';
+  // Danh sách: nhóm theo priority / core / MR tự thêm, thứ tự theo tên (giữ yên khi đang sửa)
   const grp = o => o.x.core ? (o.x.priority || 'BV core') : 'MR tự thêm', order = [...LST_PRIO, 'BV core', 'MR tự thêm'];
-  const groups = order.map(g => [g, list.filter(o => grp(o) === g).sort(lstCmp(chs))]).filter(([, s]) => s.length);
+  const groups = order.map(g => [g, list.filter(o => grp(o) === g).sort((a, b) => a.name.localeCompare(b.name, 'vi'))]).filter(([, s]) => s.length);
   const canEd = o => rev || o.reps.includes(ME.rep_name), canDel = o => rev || (!o.x.core && lc(o.x.added_by || '') === lc(ME.email));
   const upd = o => o.x.updated_at && o.x.updated_by ? `${ddmm(o.x.updated_at)} · ${esc(lstWho(o.x.updated_by))}` : '<span class="muted">–</span>';
   const bvCell = o => `<a href="#" class="lsn" data-lsh="1">${esc(o.name)}</a>
@@ -5166,16 +5194,16 @@ function lstMount(el){
   const mob = MOBILE();
   const listHtml = !list.length ? `<div class="sub" style="padding:14px 4px">${N ? 'Không có BV nào theo bộ lọc này.' : rev ? 'Chưa có BV nào. Bấm “Thêm BV” để chọn BV core.' : 'Chưa có BV nào trong Territory của bạn. Bấm “Thêm BV” nếu thấy BV có potential.'}</div>`
     : mob ? groups.map(([g, s]) => `<div class="lsgh">${esc(g)} <span class="sub">${s.length}</span></div>${s.map(o => `<div class="lscard${o.late.length ? ' late' : ''}" data-lsmc="${esc(o.x.mc)}">${bvCell(o)}
-        ${chs.map(([k, l]) => `<div class="lsmch"><div class="lsml">${l}</div>${lstCh(o, k, canEd(o))}</div>`).join('')}${noteIn(o)}<div class="sub lsupd">Cập nhật ${upd(o)}</div></div>`).join('')}`).join('')
-    : `<div class="tw"><table class="t lst nosort"><thead><tr><th class="l stick">Bệnh viện</th>${chs.map(([, l]) => `<th class="l">${l}</th>`).join('')}<th class="l">Ghi chú</th><th class="l">Cập nhật</th></tr></thead><tbody>
-      ${groups.map(([g, s]) => `<tr class="lsg"><td class="l stick" colspan="${chs.length + 3}">${esc(g)} <span class="sub">${s.length} BV · ${s.filter(o => o.listed).length} đã listing</span></td></tr>${s.map(o => `<tr data-lsmc="${esc(o.x.mc)}"${o.late.length ? ' class="late"' : ''}><td class="l stick">${bvCell(o)}</td>${chs.map(([k]) => `<td class="l lsc">${lstCh(o, k, canEd(o))}</td>`).join('')}<td class="l">${noteIn(o)}</td><td class="l sub">${upd(o)}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
+        ${chs.map(([k, l]) => `<div class="lsmch"><div class="lsml">${l}</div>${lstCh(o, k, canEd(o))}</div>`).join('')}<div class="lsmch"><div class="lsml">First order</div>${lstFoCell(o, canEd(o))}</div>${noteIn(o)}<div class="sub lsupd">Cập nhật ${upd(o)}</div></div>`).join('')}`).join('')
+    : `<div class="tw"><table class="t lst nosort"><thead><tr><th class="l stick">Bệnh viện</th>${chs.map(([, l]) => `<th class="l">${l}</th>`).join('')}<th class="l" data-tip="KPI: đơn đầu tiên ≥ ${LST_FO_MIN} box">First order</th><th class="l">Ghi chú</th><th class="l">Cập nhật</th></tr></thead><tbody>
+      ${groups.map(([g, s]) => `<tr class="lsg"><td class="l stick" colspan="${chs.length + 4}">${esc(g)} <span class="sub">${s.length} BV · ${s.filter(o => o.listed).length} đã listing</span></td></tr>${s.map(o => `<tr data-lsmc="${esc(o.x.mc)}"${o.late.length ? ' class="late"' : ''}><td class="l stick">${bvCell(o)}</td>${chs.map(([k]) => `<td class="l lsc">${lstCh(o, k, canEd(o))}</td>`).join('')}<td class="l lsc">${lstFoCell(o, canEd(o))}</td><td class="l">${noteIn(o)}</td><td class="l sub">${upd(o)}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
   const fchips = [['all', 'Tất cả', N], ['todo', 'Chưa listing', base.filter(o => !o.listed && !o.dead).length], ['late', 'Quá hạn', nLate], ['ok', 'Đã listing', nOk]];
   el.innerHTML = `${prods.length > 1 ? `<div class="nlpills" role="group" aria-label="Sản phẩm">${prods.map(p => `<button class="chipbtn ${p === P0 ? 'on' : ''}" data-lsp="${esc(p)}">${esc(lstPname(p))}</button>`).join('')}</div>` : ''}
     ${kpi}${pipe}${sumHtml}
     <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Danh sách BV · ${esc(lstPname(P0))}${VIEW.lstRep ? ' · ' + esc(VIEW.lstRep) : ''}</h3><span id="lst-ind" class="save-ind">${esc(LST_IND)}</span><span class="grow"></span>
       <input type="search" id="ls-q" placeholder="Tìm BV / MR / ghi chú" value="${esc(VIEW.lstQ || '')}">
       ${rev ? `<button class="btn" id="ls-exp">${ico('download')} <span class="dt">Xuất </span>Excel</button>` : ''}<button class="btn pri" id="ls-add">${ico('plus')} Thêm BV</button></div>
-      <div class="flt" style="margin:0 0 8px">${fchips.map(([k, l, n]) => `<button class="fchip ${F === k ? 'on' : ''}" data-lsf="${k}">${l} <span class="sub">${n}</span></button>`).join('')}${F.startsWith('ch:') || F === 'new' ? `<button class="fchip on" data-lsf="all">${esc(F === 'new' ? 'Chưa bắt đầu' : `${(chs.find(c => c[0] === F.split(':')[1]) || ['', ''])[1]}: ${(LST_BK.find(b => b[0] === F.split(':')[2]) || ['', ''])[1]}`)} ${ico('x')}</button>` : ''}</div>
+      <div class="flt" style="margin:0 0 8px">${fchips.map(([k, l, n]) => `<button class="fchip ${F === k ? 'on' : ''}" data-lsf="${k}">${l} <span class="sub">${n}</span></button>`).join('')}${F.startsWith('ch:') || F === 'new' || F === 'nofo' ? `<button class="fchip on" data-lsf="all">${esc(F === 'new' ? 'Chưa bắt đầu' : F === 'nofo' ? `Chưa đạt first order ≥ ${LST_FO_MIN} box` : `${(chs.find(c => c[0] === F.split(':')[1]) || ['', ''])[1]}: ${(LST_BK.find(b => b[0] === F.split(':')[2]) || ['', ''])[1]}`)} ${ico('x')}</button>` : ''}</div>
       ${listHtml}
       <div class="sub" style="margin-top:8px">${rev ? 'BV core theo plan; MR thêm được BV khác trong Territory nếu thấy potential.' : 'MR cập nhật trạng thái BV mình phụ trách; thêm BV khác trong Territory nếu thấy potential.'} MR phụ trách lấy theo Territory hiện tại. Ngày dự kiến đã qua mà chưa listing → báo quá hạn.</div></div>`;
   lstBind(el, P0, AM, items0);
@@ -5194,12 +5222,12 @@ function lstBind(el, P0, AM, items){
   el.onchange = e => { const t = e.target;
     if (t.dataset.ld){ const o = find(t); if (!o) return; const v = t.value.trim(), iso = v ? lstIso(v) : null;
       if (v && !iso){ t.classList.add('bad'); toast('Ngày dạng dd/mm/yyyy, ví dụ 15/12/2026'); return; } t.classList.remove('bad'); lstSave(o.x, t.dataset.ld, iso); return lstMount(el); }
+    if (t.dataset.lfn){ const o = find(t); if (!o) return; const v = t.value.replace(/\D/g, ''); lstSave(o.x, t.dataset.lfn, v === '' ? null : +v); return lstMount(el); }
     const fld = t.dataset.lf; if (!fld) return; const o = find(t); if (!o) return;
     const v = t.value === '' ? null : t.value; if (fld === 'note') return lstSave(o.x, 'note', v);
-    lstSave(o.x, fld, v); lstMount(el);
-    if (/^st_/.test(fld)){ const w = [...el.querySelectorAll('[data-lsmc]')].find(n => n.dataset.lsmc === o.x.mc && n.offsetParent);   // 4.38.4: BV đổi chỗ theo trạng thái → cuộn tới và nháy sáng
-      if (w){ w.scrollIntoView({block: 'center', behavior: 'smooth'}); w.classList.add('lsflash'); setTimeout(() => w.classList.remove('lsflash'), 2100); } } };
+    lstSave(o.x, fld, v); lstMount(el); };
   el.oninput = e => { const t = e.target;
+    if (t.dataset.lfn){ const v = t.value.replace(/\D/g, ''); if (v !== t.value) t.value = v; return; }
     if (t.dataset.ld && e.inputType !== 'deleteContentBackward'){ const dg = t.value.replace(/\D/g, '').slice(0, 8), v = dg.length > 4 ? `${dg.slice(0, 2)}/${dg.slice(2, 4)}/${dg.slice(4)}` : dg.length > 2 ? `${dg.slice(0, 2)}/${dg.slice(2)}` : dg; if (v !== t.value) t.value = v; return; }
     if (t.dataset.lf === 'note'){ const o = find(t); if (o) lstSave(o.x, 'note', t.value || null, 900); } };
   const qi = $('#ls-q', el); if (qi) qi.oninput = () => { VIEW.lstQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { const pos = qi.selectionStart; lstMount(el); const n = $('#ls-q', el); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }, 250); };
@@ -5223,7 +5251,7 @@ function lstAddDlg(el, P0, AM){
     try { await STORE.addListing(row); D.listing = (D.listing || []).concat(row); have.add(a.mc); cand.splice(cand.indexOf(a), 1); toast('Đã thêm ' + bvName(a.name)); draw(); lstMount(el); } catch(err){ b.disabled = false; toast('Lỗi: ' + err.message); } };
 }
 async function lstHist(o, P0){
-  const L = {priority: 'Priority', st_ntbv: 'NTBV', st_kd: 'Khoa Dược', exp_ntbv: 'Dự kiến NTBV', exp_kd: 'Dự kiến Khoa Dược'}, fv = (f, v) => !v ? '<span class="muted">trống</span>' : /^exp/.test(f) ? lstDmy(String(v).slice(0, 10)) : esc(v);
+  const L = {priority: 'Priority', st_ntbv: 'NTBV', st_kd: 'Khoa Dược', exp_ntbv: 'Dự kiến NTBV', exp_kd: 'Dự kiến Khoa Dược', fo_date: 'First order dự kiến', fo_box: 'First order (box)'}, fv = (f, v) => !v ? '<span class="muted">trống</span>' : /^(exp|fo_date)/.test(f) ? lstDmy(String(v).slice(0, 10)) : esc(v);
   const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0">${esc(o.name)}</h3><div class="sub">${esc(lstPname(P0))} · ${o.type ? typeLabel(o.type) + ' · ' : ''}MR: ${esc(o.reps.join(', ') || 'chưa có')}</div></div><div class="acts" style="margin:0">${o.a ? '<button class="btn" data-a="bv">Chi tiết account</button>' : ''}<button class="btn" data-a="x">Đóng</button></div></div>
     <div id="lsh-b" class="sub" style="padding:10px 0">Đang tải lịch sử…</div>`);
   bg.onclick = e => { if (e.target === bg || e.target.closest('[data-a="x"]')) bg.remove(); if (e.target.closest('[data-a="bv"]')){ bg.remove(); bvDetail(o.x.mc, {}); } };
@@ -5232,10 +5260,10 @@ async function lstHist(o, P0){
       : '<div class="sub">Chưa có thay đổi nào.</div>'; } catch(err){ const b = $('#lsh-b', bg); if (b) b.textContent = 'Lỗi tải lịch sử: ' + err.message; }
 }
 async function lstExport(P0, AM){
-  try { const X = await getXLSX(), chs = lstChs(P0), it = lstItems(P0, AM).sort((a, b) => (a.x.core === b.x.core ? 0 : a.x.core ? -1 : 1) || (LST_PRIO.indexOf(a.x.priority) + 1 || 9) - (LST_PRIO.indexOf(b.x.priority) + 1 || 9) || lstCmp(chs)(a, b));
+  try { const X = await getXLSX(), chs = lstChs(P0), it = lstItems(P0, AM).sort((a, b) => (a.x.core === b.x.core ? 0 : a.x.core ? -1 : 1) || (LST_PRIO.indexOf(a.x.priority) + 1 || 9) - (LST_PRIO.indexOf(b.x.priority) + 1 || 9) || a.name.localeCompare(b.name, 'vi'));
     const dt = v => v ? `${String(v).slice(8, 10)}/${String(v).slice(5, 7)}/${String(v).slice(0, 4)}` : '';
-    const head = ['STT', 'Bệnh viện', 'Nguồn', 'Priority', 'Type account', 'MR phụ trách', ...chs.flatMap(([, l]) => [l, l + ' (dự kiến)']), 'Quá hạn', 'Ghi chú', 'Cập nhật', 'Người cập nhật'];
-    const rows = it.map((o, i) => [i + 1, o.name, o.x.core ? 'Core' : 'MR tự thêm', o.x.priority || '', o.type ? typeLabel(o.type) : '', o.reps.join(', '), ...chs.flatMap(([k]) => [o.x['st_' + k] || 'Chưa bắt đầu', dt(o.x['exp_' + k])]), o.late.length ? 'Quá hạn' : '', o.x.note || '', dt(o.x.updated_at), lstWho(o.x.updated_by)]);
+    const head = ['STT', 'Bệnh viện', 'Nguồn', 'Priority', 'Type account', 'MR phụ trách', ...chs.flatMap(([, l]) => [l, l + ' (dự kiến)']), 'First order (ngày)', 'First order (box)', 'Nguồn first order', `First order ≥ ${LST_FO_MIN} box`, 'Quá hạn', 'Ghi chú', 'Cập nhật', 'Người cập nhật'];
+    const rows = it.map((o, i) => [i + 1, o.name, o.x.core ? 'Core' : 'MR tự thêm', o.x.priority || '', o.type ? typeLabel(o.type) : '', o.reps.join(', '), ...chs.flatMap(([k]) => [o.x['st_' + k] || 'Chưa bắt đầu', dt(o.x['exp_' + k])]), o.fo ? (o.fo.exact ? dt(o.fo.date) : `T${o.fo.m}/${o.fo.y}`) : dt(o.x.fo_date), o.fo ? o.fo.box : (o.x.fo_box ?? ''), o.fo ? (o.fo.exact ? 'Raw' : 'Raw (cả tháng)') : (o.x.fo_date || o.x.fo_box ? 'Dự kiến' : ''), o.foOk ? 'Đạt' : '', o.late.length ? 'Quá hạn' : '', o.x.note || '', dt(o.x.updated_at), lstWho(o.x.updated_by)]);
     const ws = X.utils.aoa_to_sheet([[`TRACKING LISTING ${P0} – cập nhật ${dt(lstToday())}`], [], head, ...rows]); ws['!cols'] = head.map((h, i) => ({wch: [5, 38, 11, 11, 12, 26][i] || (h === 'Ghi chú' ? 50 : 18)}));
     const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Listing'); saveWb(wb, `Listing_${titleW(P0)}_${lstToday()}.xlsx`); } catch(e){ toast('Lỗi xuất: ' + e.message); }
 }
@@ -5382,7 +5410,9 @@ async function importSales(file, log, team = TEAMS[0]){
     if (dt && (!maxD || dt > maxD)) maxD = dt;
     { const cc = norm(r[c.code]); if (cc){ const o = cust.get(cc) || {cust_code: cc}; o.cust_name = norm(r[c.name]) || o.cust_name; if (c.ch >= 0 && r[c.ch]) o.channel = norm(r[c.ch]); if (c.g2 >= 0 && r[c.g2]) o.cust_group = norm(r[c.g2]); if (c.g3 >= 0 && r[c.g3]) o.sector = norm(r[c.g3]); if (AD.cols.length) o.address = AD.of(r) || o.address || ''; cust.set(cc, o); } }   // danh mục khách hàng (mọi SKU)
     const sku = norm(r[c.sku]); if (!skus.has(sku)) continue;
-    const code = norm(r[c.code]); const v = num(r[c.val]); const qn = c.qty >= 0 ? num(r[c.qty]) : 0; const k = `${code}|${sku}|${y}|${mo}`; const o = ag.get(k) || [0, 0, 0, 0, null]; o[0] += v; o[1] += qn; if (dt && (!o[4] || dt > o[4])) o[4] = dt; ag.set(k, o);
+    const code = norm(r[c.code]); const v = num(r[c.val]); const qn = c.qty >= 0 ? num(r[c.qty]) : 0; const k = `${code}|${sku}|${y}|${mo}`; const o = ag.get(k) || [0, 0, 0, 0, null, null, 0]; o[0] += v; o[1] += qn; if (dt && (!o[4] || dt > o[4])) o[4] = dt;
+    if (dt && qn > 0){ if (!o[5] || dt < o[5]){ o[5] = dt; o[6] = qn; } else if (+dt === +o[5]) o[6] += qn; }   // 4.39: đơn đầu tháng (ngày + box) → first order
+    ag.set(k, o);
     const pm = qn > 0 ? promoOfLine(sku, dt, y, mo, v / qn, lineCh(code, cust.get(code))) : null; if (pm){ o[2] += v; o[3] += qn; const pk = pm.name + ' · ' + sku; trLog.set(pk, (trLog.get(pk) || 0) + qn); }   // bán giá trade (bản 4.22)
     const isTeam = c.team < 0 || lc(r[c.team]) === tfl; const qk = y * 4 + Math.floor((mo - 1) / 3) + 1;
     if (isTeam) qt.set(qk, (qt.get(qk) || 0) + v);
@@ -5390,7 +5420,7 @@ async function importSales(file, log, team = TEAMS[0]){
     if (isTeam && dt && qk >= dupQk && rep && isAssigned(rep, kws)) dupL.push({rep, code, name: norm(r[c.name]), sku, ord: c.ord >= 0 ? norm(r[c.ord]) : '', batch: c.batch >= 0 ? norm(r[c.batch]) : '', gov: c.gov >= 0 ? norm(r[c.gov]) : '', qty: qn, v, dt});
     if (isTeam && isAssigned(rep, kws)){ const sk = `${code}|${sku}`; const s = seen.get(sk) || {cust_code: code, sku, cust_name: norm(r[c.name]), rep_name: rep, value: 0, _t: 0}; s.value += v; const t = y * 12 + mo; if (t >= s._t){ s._t = t; s.rep_name = rep; s.cust_name = norm(r[c.name]) || s.cust_name; } seen.set(sk, s); }
   }
-  const rows = [...ag].map(([k, [value, qty, value_promo, qty_promo, ld]]) => { const [cust_code, sku, year, month] = k.split('|'); return {cust_code, sku, year: +year, month: +month, value, qty, value_promo, qty_promo, last_date: ld ? isoDate(ld) : null}; });
+  const rows = [...ag].map(([k, [value, qty, value_promo, qty_promo, ld, fd, fq]]) => { const [cust_code, sku, year, month] = k.split('|'); return {cust_code, sku, year: +year, month: +month, value, qty, value_promo, qty_promo, last_date: ld ? isoDate(ld) : null, first_date: fd ? isoDate(fd) : null, first_qty: fd ? fq : null}; });
   const seenRows = [...seen.values()].map(({_t, ...o}) => o);
   await STORE.replaceSales(team, rows, seenRows);
   let dupTxt = '';

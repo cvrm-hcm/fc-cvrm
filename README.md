@@ -2,6 +2,12 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.39 – First order (KPI ≥ 5 box) trong Listing · DB bản 23
+- Cột First order ở Listing (Firialta, Qlaira). BV đã có đơn trong raw → lấy đơn đầu tiên (ngày + box), tô xám, không sửa. Chưa có đơn → MR điền ngày + box dự kiến; qua ngày dự kiến mà chưa có đơn → quá hạn.
+- Ô KPI "First order ≥ 5 box": số BV đạt / tổng BV, số BV đã có đơn, số đơn đầu < 5 box; bấm để lọc BV chưa đạt. Bảng theo MR / priority và file Excel có thêm cột first order.
+- Nạp raw lưu thêm ngày + số box đơn đầu mỗi tháng (sales_agg.first_date, first_qty). Tháng nạp trước bản này hiện số cả tháng cho tới khi nạp lại raw.
+- Chạy `migration_v23.sql`.
+
 ## 4.38.4 – Listing sort theo trạng thái
 - Trong từng nhóm (Must win / Priority 1 / Priority 2 / BV core / MR tự thêm): BV Đã listing lên đầu, rồi Đang cài giá → Đợi họp HĐT → Chờ KQ thầu → Đợi mở thầu → Làm hồ sơ → Đã xin đề xuất → Chưa bắt đầu; Không listing được ở cuối. Cùng trạng thái xếp theo tên.
 - Firialta (2 kênh): xếp theo kênh tiến xa hơn, hoà thì xét kênh còn lại.
