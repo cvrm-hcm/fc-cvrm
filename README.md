@@ -2,6 +2,16 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.44 – Đồng bộ số FC, cảnh báo lệch ratio, lịch sử FC chốt 17:00
+- Sửa lỗi admin sửa số nhưng máy MR không thấy: MR cũng tự nhận số mới (hỏi server mỗi 30 s, và ngay khi mở lại app), không tải lại vì thay đổi của chính mình.
+- Lưu từng ô: chỉ ghi đúng tháng / lý do / ghi chú vừa sửa → không đè số admin hoặc MR cùng địa bàn vừa sửa trên máy khác.
+- Địa bàn chung: nhập số lệch ratio với partner quá ±2 box → hỏi có đổi số partner theo ratio không (partner chưa nhập tháng đó thì chưa hỏi; tháng đã chốt bỏ qua).
+- Lịch sử FC chốt lúc 17:00 ngày hạn FC tuần (DB bản 24: bảng fc_wk_hist + job pg_cron 17:00 giờ VN). Tuần trước khi có bảng: admin mở app → dựng lại từ lịch sử sửa FC.
+  - Chart "FC quý qua các tuần": mỗi điểm = số chốt 17:00 ngày hạn, điểm cuối = số hiện tại.
+  - FC tuần: thêm cột "FC chốt 17:00" và "Δ tuần trước".
+  - Mọi số khác trong app luôn là số hiện tại.
+- Hoạt động gần đây: nút "Xem thêm" (7 → 30 → 90 ngày).
+
 ## Bản 4.43 – Giao diện điện thoại theo mẫu (DESIGN.md mục 6b)
 - Header 1 hàng: tên app + kính lúp (bấm mới hiện ô tìm) + chuông + avatar; kỳ · team · ngày sales thành dòng phụ. Làm mới nằm trong menu avatar.
 - FC Input: KPI lưới 2×2; chip lọc cuộn ngang (Cần làm · Chưa nhập · Cần lý do · Lệch TB 2Q · Dòng có số · Tất cả). Lọc "Cần làm" có cả trên máy tính (ô lọc dòng).
