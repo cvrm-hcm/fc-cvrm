@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.38.3 – Dashboard By MR chỉ còn số FC
+- By MR và By MR × brand: chỉ số FC mới nhất của MR. Bỏ cột Trạng thái, Duyệt, Nộp tuần, chip trễ / giờ nộp, "x/y đã submit", nút Copy nhắc submit.
+- Trạng thái nộp xem ở tab FC tuần (có link ngay đầu bảng). Duyệt / Trả lại FC vẫn ở FC Input của từng MR.
+
 ## 4.38.2 – Sửa nút lịch ở Listing
 - Bấm icon lịch mở lịch chọn ngày (máy tính + iPhone): ô chọn ngày phủ thẳng lên icon thay vì mở gián tiếp.
 
