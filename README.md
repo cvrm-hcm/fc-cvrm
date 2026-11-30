@@ -2,6 +2,12 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.47 – Ô trống = 0, SKU có target / sales phải nhập đủ
+- Ô trống tính là 0 ở mọi chỗ, kể cả so ratio địa bàn chung: partner chưa nhập = 0 → vẫn tính lệch, bắt chọn theo partner hoặc đổi số cả team.
+- SKU có target hoặc sales 2 quý gần nhất: mọi tháng chưa chốt phải có số (không có đơn thì nhập 0). Ô còn trống nền cam, dấu "?"; còn ô trống thì không Submit được.
+- Ô không bắt buộc hiện chữ 0 mờ.
+- Thứ tự chặn Submit: ô trống → lệch ratio → lý do lệch TB 2Q.
+
 ## Bản 4.46 – Địa bàn chung không được lệch ratio
 - Nhập số lệch ratio với partner quá ±2 box → bắt chọn 1 trong 2 (không có giữ lệch, bấm ra ngoài không đóng):
   1. Hủy · theo số partner: số của mình về đúng ratio theo số partner đang có.

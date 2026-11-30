@@ -1339,6 +1339,11 @@ main input:is([type=text],[type=number],[type=search],[type=date],[type=email],:
 .rtbg .modal{max-width:520px}
 .rtbg h3 .i{color:#b46a1f;vertical-align:-2px}
 .rtacts{flex-wrap:wrap}.rtacts .btn{flex:1 1 220px}
+/* 4.47: ô bắt buộc còn trống (SKU có target / sales 2 quý): nền cam nhạt, viền cam — gõ số (kể cả 0) là hết */
+input.box[data-req]:placeholder-shown:not(:disabled){background:#fff4e5;border-color:#f0b46a;box-shadow:inset 0 0 0 1px #f0b46a}
+input.box[data-req]:placeholder-shown::placeholder{color:#c27a1e;font-weight:700;opacity:1}
+input.box[data-req]:placeholder-shown:focus{background:#fff;border-color:var(--acc);box-shadow:0 0 0 3px #dbe5f5}
+input.box:not([data-req])::placeholder{color:#a3acbd}
 </style>
 </head>
 <body>
@@ -2191,7 +2196,9 @@ function derive(r){
   r.flag = r.nl ? '' : fcFlag(r.filled, r.fcv, r.baseV);   // New launch: chưa có lịch sử, không bắt lý do lệch TB 2Q
   r.qflag = quotaFlag(r); if (r.qflag) r.flag = r.flag ? r.flag + ' · ' + r.qflag : r.qflag;   // bản 4.14: FC vượt quota thầu còn lại → bắt lý do
   r.needReason = !!r.flag && !rsOK(r) && !peerRs(r).length;   // bản 4.18: địa bàn chung, 1 MR có lý do là đủ
-  r.unfilledHist = !r.nl && !r.filled && (r.baseV >= RULE.min || r.tgt >= RULE.min);
+  // 4.47: dòng có target / sales 2 quý: MỌI tháng chưa chốt phải có số (không có đơn thì nhập 0) — ô trống là chưa nhập, không cho submit
+  r.openEmpty = mst.map((st, i) => st !== 'closed' && !has(raw[i])); r.reqFill = !r.nl && (r.baseV >= RULE.min || r.tgt >= RULE.min);
+  r.unfilledHist = r.reqFill && r.openEmpty.some(Boolean);
   return r;
 }
 // Dòng hiện mặc định ở FC Input (bản 4.21.3): có sales 4 quý gần nhất / QTD, có target (merge code: target tính ở dòng dẫn — mã có sales,
@@ -2261,7 +2268,7 @@ function unitCalc(u){
   const ok = u.some(rsOK) || u.some(r => peerRs(r).length);
   for (const r of u){ r.mu = m; r.mlead = r === lead; const own = rsOK(r) || peerRs(r).length > 0;
     r.flag = [r.mlead ? m.flag : '', r.qflag].filter(Boolean).join(' · '); r.needReason = (r.mlead && !!m.flag && !ok) || (!!r.qflag && !own);   // cờ quota theo từng mã, không theo merge
-    r.unfilledHist = r.mlead && !m.filled && (m.baseV >= RULE.min || m.tgt >= RULE.min); }
+    r.reqFill = r.mlead && (m.baseV >= RULE.min || m.tgt >= RULE.min); r.unfilledHist = r.reqFill && [0, 1, 2].some(i => u.every(x => x.openEmpty[i])); }   // merge: mỗi tháng chưa chốt ít nhất 1 mã có số
   return m;
 }
 // Số hiển thị ở dòng SKU: dòng trong merge code thì %Ach / Gr / target tính theo tổng các mã, chỉ hiện ở dòng dẫn (mLead)
@@ -2551,7 +2558,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.46';
+const APP_VER = '4.47';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2758,7 +2765,7 @@ function fcKpiHtml(rep){
   const meter = (x, cls, mk, mkTip) => { const has = x !== null && x !== undefined && isFinite(x), c = cls || achClass(x);
     return `<span class="km"><span class="pbar">${has ? `<i class="${c}" style="width:${Math.max(0, Math.min(100, x * 100))}%"></i>` : ''}${mk !== undefined ? `<s style="left:calc(${Math.min(100, mk * 100)}% - 1px)" data-tip="${esc(mkTip || '')}"></s>` : ''}</span><b class="mv ${has ? c : ''}">${has ? pct1(x) : '–'}</b></span>`; };
   const todo = [nNeed ? `<a href="#" class="kt bad" data-k="need" data-tip="FC lệch nhiều so với TB 2Q: chọn lý do trước khi submit (Khác thì ghi Note)">${ico('alert')} ${nNeed} dòng cần lý do</a>` : '',
-    nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="Có sales 2 quý gần nhất / target nhưng chưa nhập FC: nhập số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng chưa nhập FC</a>` : '',
+    nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="SKU có target / sales 2 quý gần nhất: mọi tháng chưa chốt phải có số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng còn ô trống</a>` : '',
     nRt ? `<a href="#" class="kt bad" data-k="ratio" data-tip="Địa bàn chung: số của bạn và partner không khớp ratio (quá ±${RATIO_TOL} box). Bấm để xử lý từng dòng">${ico('alert')} ${nRt} dòng lệch ratio địa bàn chung</a>` : ''].filter(Boolean);
   return `<div class="kstrip">
     <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
@@ -2976,7 +2983,7 @@ function viewFC(){
   const inpN = (r, i, c) => { const st = c.mst[i], m = r.f['m' + (i + 1)], t = r.f['t' + (i + 1)], hasM = m !== null && m !== undefined && m !== '';
     const nMtd = Math.max(0, r.mtdBox[i] - r.tMtd[i]);
     if (st === 'closed') return `<span class="lockv" data-tip="${esc(`${mn[i]} Act.: ${nf0.format(nMtd)} box giá thường + ${nf0.format(r.tMtd[i])} box trade = ${nf0.format(r.mtdBox[i])} box`)}">${nMtd ? nf0.format(nMtd) : '–'}</span>`;
-    const box = (val, tip) => `<input class="box" inputmode="numeric" data-id="${r.id}" data-f="m${i + 1}" data-split value="${esc(val ?? '')}" ${editable ? '' : 'disabled'} data-tip="${esc(tip)}">`;
+    const box = (val, tip) => `<input class="box" inputmode="numeric" data-id="${r.id}" data-f="m${i + 1}" data-split value="${esc(val ?? '')}" ${r.reqFill ? 'placeholder="?" data-req' : 'placeholder="0"'} ${editable ? '' : 'disabled'} data-tip="${esc(tip)}">`;
     if (st === 'current') return `<span class="cur"><span class="pre" data-tip="${esc(`Đơn giá thường đã lên đến ${c.asofDM}: ${nf0.format(nMtd)} box`)}">${nMtd ? nf0.format(nMtd) + '+' : ''}</span>${box(hasM ? Math.max(0, num(r.rem[i]) - num(r.trRem[i])) : '', `${mn[i]}: box KHÔNG trong chương trình (giá thường) từ ${c.nextDM}. Box trade nhập ở ô dưới, app tự cộng.`)}</span>`;
     return box(hasM ? Math.max(0, num(m) - Math.min(num(t), num(m))) : '', `${mn[i]}: box KHÔNG trong chương trình (giá thường) cả tháng. Box trade nhập ở ô dưới, app tự cộng.`);
   };
@@ -2990,7 +2997,7 @@ function viewFC(){
   const inp0 = (r, i) => { const c = ck(r);
     if (!r.nl && (r.trOn || [])[i]) return inpN(r, i, c);
     if (c.mst[i] === 'closed') return `<span class="lockv" data-tip="${esc(`${mn[i]} đã có Act.: FC khoá = ${nf0.format(r.mtdBox[i])} box`)}">${r.mtdBox[i] ? nf0.format(r.mtdBox[i]) : '–'}</span>`;
-    const box = (val, ph, tip, extra = '') => `<input class="box" inputmode="numeric" data-id="${r.id}" data-f="m${i + 1}" ${extra} value="${esc(val ?? '')}" ${editable ? '' : 'disabled'} data-tip="${esc(tip)}">`;
+    const box = (val, ph, tip, extra = '') => `<input class="box" inputmode="numeric" data-id="${r.id}" data-f="m${i + 1}" ${extra} value="${esc(val ?? '')}" ${r.reqFill ? 'placeholder="?" data-req' : 'placeholder="0"'} ${editable ? '' : 'disabled'} data-tip="${esc(tip)}">`;
     if (c.mst[i] === 'current'){ const sug = Math.max(0, r.sugM[i] - r.mtdBox[i]);
       return `<span class="cur"><span class="pre" data-tip="${esc(`Đơn đã lên đến ${c.asofDM}: ${nf0.format(r.mtdBox[i])} box, đã cộng sẵn vào FC`)}">${r.mtdBox[i] ? nf0.format(r.mtdBox[i]) + '+' : ''}</span>${box(r.rem[i], sug, `${mn[i]}: chỉ nhập FC từ ${c.nextDM} đến hết tháng · TB 2Q còn ${sug} box`, `data-mtd="${r.mtdBox[i]}"`)}</span>`; }
     return box(r.f['m' + (i + 1)], r.sugM[i], `${mn[i]}: FC cả tháng · TB 2Q ${r.sugM[i] || 0} box`);
@@ -3199,7 +3206,7 @@ function onFCInput(e){
 /* 4.46: Địa bàn chung không được lệch ratio. Số của từng MR ở account × SKU × tháng (chưa chốt) phải ≈ (số cả account) × ratio, cho phép ±2 box
    (ratio lẻ: 100 chia 3 = 33 / 33 / 34). Nhập lệch → bắt chọn 1 trong 2: (1) Hủy: đưa số của mình về đúng ratio theo số partner đang có,
    (2) Đổi số cả team theo số của mình. Không có lựa chọn giữ lệch; còn dòng lệch thì không Submit được. Partner chưa nhập tháng đó: chưa tính lệch. */
-const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null;
+const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null;   // 4.47: ô trống tính là 0
 function ratioPeers(r){
   if (!RP_CACHE || RP_CACHE.a !== ALLROWS || RP_CACHE.c !== CO_ROWS){ const m = new Map(); for (const x of ALLROWS.concat(CO_ROWS || [])){ if (x.nl || x.status === 'proposed' || !(num(x.ratio) > 0)) continue; const k = x.cust_code + '|' + x.sku; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } RP_CACHE = {a: ALLROWS, c: CO_ROWS, m}; }
   return (RP_CACHE.m.get(r.cust_code + '|' + r.sku) || []).filter(x => x.id !== r.id && x.rep_name !== r.rep_name);
@@ -3207,7 +3214,7 @@ function ratioPeers(r){
 const fcHas = (x, f) => x.f[f] !== null && x.f[f] !== undefined && x.f[f] !== '';
 function ratioState(r, i){
   if (!r || r.nl || !(num(r.ratio) > 0) || num(r.ratio) >= 1) return null; if ((r.mst || MST)[i] === 'closed') return null;
-  const f = 'm' + (i + 1); if (!fcHas(r, f)) return null; const ps = ratioPeers(r).filter(p => fcHas(p, f)); if (!ps.length) return null;
+  const f = 'm' + (i + 1), ps = ratioPeers(r); if (!ps.length) return null;   // 4.47: ô trống = 0 (partner chưa nhập cũng tính là 0)
   const T = r.boxM[i] / num(r.ratio), offs = ps.map(p => ({p, exp: Math.max(0, Math.round(T * num(p.ratio))), cur: Math.round(p.boxM[i])})).filter(x => Math.abs(x.cur - x.exp) > RATIO_TOL);
   if (!offs.length) return null; const Tp = ps.reduce((t, p) => t + p.boxM[i] / num(p.ratio), 0) / ps.length;
   return {f, i, T, Tp, offs, back: Math.max(0, Math.round(Tp * num(r.ratio)))};
@@ -3283,11 +3290,11 @@ addEventListener('beforeunload', e => { if (Object.keys(saveTimers).length || Ob
 
 async function submitFlow(rep){
   await flushSaves(); const rows = ROWS.filter(r => r.rep_name === rep);
-  if (ratioOffList(rows).length){ toast(`Còn ${ratioOffList(rows).length} dòng địa bàn chung lệch ratio: chọn cách xử lý từng dòng trước khi submit`, 4000); await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46
-  const need = rows.filter(r => r.needReason);
-  if (need.length){ VIEW.fcFlt = 'need'; viewFC(); return toast(`Còn ${need.length} dòng cần chọn lý do trước khi submit`, 4000); }
   const empty = rows.filter(r => r.unfilledHist);
-  if (empty.length){ VIEW.fcFlt = 'empty'; viewFC(); return toast(`Còn ${empty.length} dòng có sales / target chưa nhập FC. Nhập số (không có đơn thì nhập 0) trước khi submit`, 4500); }
+  if (empty.length){ VIEW.fcFlt = 'empty'; viewFC(); return toast(`Còn ${empty.length} dòng có ô trống (ô viền cam). SKU có target / sales phải nhập đủ các tháng, không có đơn thì nhập 0, rồi mới submit`, 5000); }
+  if (ratioOffList(rows).length){ toast(`Còn ${ratioOffList(rows).length} dòng địa bàn chung lệch ratio: chọn cách xử lý từng dòng trước khi submit`, 4000); await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46: sau ô trống, trước lý do
+  const need = rows.filter(r => r.needReason);   // 4.47: thứ tự chặn: ô trống → lệch ratio → lý do (số đủ và đúng ratio rồi mới tính lệch TB 2Q)
+  if (need.length){ VIEW.fcFlt = 'need'; viewFC(); return toast(`Còn ${need.length} dòng cần chọn lý do trước khi submit`, 4000); }
   const ag = agg(rows);
   if (!await confirmBox(`Submit FC ${P[4].label} cho <b>${esc(rep)}</b>?<br><span class="sub">FC ${P[4].label} ${big(ag.fcv)} · %Ach ${pct1(ag.ach)}</span>`)) return;
   try { await STORE.submit(PK, rep); D.subs[rep] = {status: 'submitted', submitted_at: nowIso(), submitted_by: ME.email};

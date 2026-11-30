@@ -20,11 +20,13 @@ async def main():
         if info:
             # bắt tham số lưu: chỉ gửi ô vừa sửa
             await pg.evaluate("window.__F = []; const o = STORE.saveFC.bind(STORE); STORE.saveFC = (p, id, rec, f) => { window.__F.push([id, f]); return o(p, id, rec, f); }; null;")
-            # partner chưa nhập: không hỏi (partner nhập sau sẽ được hỏi)
+            # partner chưa nhập = 0
             sel = f'#fc-body input.box[data-id="{info["id"]}"][data-f="m3"]'
             await pg.evaluate(f"(() => {{ const p = CO_ROWS.find(x => x.id === {info['pid']}); p.f = {{...p.f, m3: null}}; derive(p); }})()")
             await pg.fill(sel, '90'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(500)
-            ck(await pg.locator('.rtbg').count() == 0, 'partner chưa nhập tháng đó → không hỏi')
+            ck(await pg.locator('.rtbg').count() == 1, 'partner chưa nhập tháng đó = 0 → vẫn tính lệch, bắt chọn')
+            if await pg.locator('.rtbg').count(): await pg.click('.rtbg [data-a="0"]'); await pg.wait_for_timeout(400)
+            ck(await pg.evaluate(f"ROWS.find(x => x.id === {info['id']}).f.m3") == 0, 'Hủy theo partner (đang 0) → số của mình về 0')
             await pg.evaluate(f"(() => {{ const p = CO_ROWS.find(x => x.id === {info['pid']}); p.f = {{...p.f, m3: 30}}; derive(p); }})()")
             await pg.fill(sel, '100'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(1200)
             modal = await pg.locator('.rtbg').count()
@@ -50,12 +52,14 @@ async def main():
             back = round(exp / info['prt'] * info['rt'])
             ck(st['p'] == exp and st['mine'] == back and st['inp'] == str(back), f'Hủy → số của mình về đúng ratio theo partner ({back}), partner giữ nguyên {st}')
             # còn lệch → không submit được: tạo lệch trực tiếp rồi bấm Submit
+            await pg.evaluate("ROWS.filter(r => r.rep_name === ME.rep_name).forEach(r => { [0, 1, 2].forEach(i => { if (r.openEmpty && r.openEmpty[i]) r.f = {...r.f, ['m' + (i + 1)]: 0}; }); derive(r); })")   # điền 0 các ô trống để tới bước kiểm tra ratio
             await pg.evaluate(f"(() => {{ const p = CO_ROWS.find(x => x.id === {info['pid']}); p.f = {{...p.f, m3: 5}}; derive(p); }})()")
             n = await pg.evaluate("ratioOffList(ROWS.filter(r => r.rep_name === ME.rep_name)).length")
             await pg.evaluate("submitFlow(ME.rep_name); null"); await pg.wait_for_timeout(800)
             ck(n >= 1 and await pg.locator('.rtbg').count() == 1, f'còn {n} dòng lệch ratio → Submit mở hộp xử lý, chưa submit')
-            await pg.click('.rtbg [data-a="1"]'); await pg.wait_for_timeout(800)
-            if await pg.locator('.rtbg').count(): await pg.click('.rtbg [data-a="1"]'); await pg.wait_for_timeout(600)
+            for _ in range(40):
+                if not await pg.locator('.rtbg').count(): break
+                await pg.click('.rtbg [data-a]:last-child'); await pg.wait_for_timeout(250)
             ck(await pg.evaluate("ratioOffList(ROWS.filter(r => r.rep_name === ME.rep_name)).length") == 0, 'xử lý xong: hết dòng lệch, tiếp tục submit')
             if await pg.locator('.modal-bg').count(): await pg.click('.modal-bg [data-a="0"]')
         # admin: Xem thêm hoạt động + FC chốt
