@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.37.1 – Listing thành thẻ riêng
+- Thẻ **Listing** nằm ngay sau FC Input (máy tính và thanh tab dưới đáy điện thoại), có số BV quá hạn trên thẻ. Bỏ tab Listing trong Dashboard.
+- Admin / RFFM thấy cả Firialta và Qlaira, không phụ thuộc team đang chọn ở header.
+
 ## 4.37 – Tracking listing New launch (Firialta, Qlaira) · DB bản 21 + 22
 - Dashboard → tab **Listing** (admin, RFFM, MR). Chọn sản phẩm; Qlaira chỉ theo dõi Nhà thuốc BV, Firialta theo dõi NTBV + Khoa Dược.
 - Đầu trang: BV đã listing / đang xử lý / quá ngày dự kiến / chưa bắt đầu; thanh tiến độ theo kênh (bấm để lọc).

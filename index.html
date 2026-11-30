@@ -2008,7 +2008,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.37';
+const APP_VER = '4.37.1';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2101,12 +2101,12 @@ function passwordDialog(force){
       try { await STORE.setPassword(p1); bg.remove(); toast('Đã đổi mật khẩu'); res(true); } catch(err){ m.textContent = 'Lỗi: ' + err.message; } });
   });
 }
-const TAB_IC = {fc: 'edit', dash: 'chart', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
+const TAB_IC = {fc: 'edit', ls: 'list', dash: 'chart', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
 function render(){
-  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (poaOn()) tabs.push(['poa', 'FC POA']); if (incOn()) tabs.push(['inc', 'Thưởng']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin
+  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']);   // 4.37.1: Listing là thẻ riêng cạnh FC Input if (poaOn()) tabs.push(['poa', 'FC POA']); if (incOn()) tabs.push(['inc', 'Thưởng']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin
   if (!tabs.find(t => t[0] === VIEW.tab)) VIEW.tab = 'fc';
   const dl = wkOn() ? wkDlText() : s.deadline ? ` · deadline ${ddmm(s.deadline)}` : '';   // bản 4.20: header theo hạn nộp FC tuần
-  const wkN = wkBadgeN(), tabLbl = (k, l) => k === 'dash' && wkN ? `${l}<span class="n" data-tip="CFO: MR trễ / chưa nộp FC tuần vừa rồi">${wkN}</span>` : l;
+  const wkN = wkBadgeN(), lsN = tabs.some(t => t[0] === 'ls') ? lstLateN() : 0, tabLbl = (k, l) => k === 'dash' && wkN ? `${l}<span class="n" data-tip="CFO: MR trễ / chưa nộp FC tuần vừa rồi">${wkN}</span>` : k === 'ls' && lsN ? `${l}<span class="n" data-tip="BV quá ngày listing dự kiến">${lsN}</span>` : l;
   $('#app').innerHTML = `<header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
     <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${dl}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
     <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k ? 'on' : ''}" data-tab="${k}">${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
@@ -2118,7 +2118,7 @@ function render(){
   $('#chpw') && ($('#chpw').onclick = () => passwordDialog(false));
   $('#refresh').onclick = () => refreshData(false); $('#lookup') && ($('#lookup').onclick = () => lookupDialog());
   $('#team-sel') && ($('#team-sel').onchange = e => setTeam(e.target.value));
-  ({fc: viewFC, poa: viewPOA, inc: viewINC, dash: viewDash, admin: viewAdmin})[VIEW.tab]();
+  ({fc: viewFC, ls: viewLS, poa: viewPOA, inc: viewINC, dash: viewDash, admin: viewAdmin})[VIEW.tab]();
 }
 
 /* =========================================================
@@ -4523,8 +4523,7 @@ function wkSchedule(){
 // 4.25.3: theo dõi trước (Overview, FC tuần, By MR, Risk), phân tích sau (account, top account, Tender, New launch)
 const DTABS = [['ov', 'Overview'], ['mr', '<span class="lg">By MR</span><span class="sm">MR</span>'], ['risk', '<span class="lg">Risk & issue</span><span class="sm">Risk</span>'], ['bv', 'Account'], ['tq', '<span class="lg">Tender</span><span class="sm">Tender</span>']];
 const dTabs = () => { const t = nlSkus().length ? DTABS.concat([['nl', '<span class="lg">New launch</span><span class="sm">Launch</span>']]) : [...DTABS];
-  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']);
-  if (lstProds().length) t.push(['ls', 'Listing']); return t; };   // 4.37: tracking listing New launch   // FC tuần ngay sau Overview
+  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']); return t; };   // FC tuần ngay sau Overview
 function viewDashTeam(){
   const v = $('#view'), reps = repList(), brands = [...new Set(ROWS.map(r => r.brand))].sort(), chs = [...new Set(ROWS.map(r => r.channel || '(chưa gán)'))].sort(chSort);
   if (VIEW.dRep && !reps.includes(VIEW.dRep)) VIEW.dRep = '';   // đổi team: MR đang chọn không thuộc team mới
@@ -5038,7 +5037,7 @@ const LST_PRIO = ['Must win', 'Priority 1', 'Priority 2'];
 const LST_BK = [['n0', 'Chưa bắt đầu'], ['st', 'Đề xuất / hồ sơ'], ['wt', 'Chờ thầu / HĐT'], ['pr', 'Cài giá'], ['ok', 'Đã listing'], ['no', 'Không listing']];
 const lstChs = p => p === 'QLAIRA' ? [['ntbv', 'Nhà thuốc BV']] : [['ntbv', 'Nhà thuốc BV'], ['kd', 'Khoa Dược']];   // Qlaira: self-pay, chỉ theo dõi NTBV
 const lstOn = () => MODE === 'demo' || (!!D && D.dbv >= 22);
-const lstProds = () => lstOn() ? [...new Set(nlSkus().map(p => p.brand))].sort((a, b) => (a === 'FIRIALTA' ? -1 : b === 'FIRIALTA' ? 1 : a.localeCompare(b))) : [];
+const lstProds = () => lstOn() && ME ? [...new Set(nlSkus(isReviewer() ? TEAMS : vTeams()).map(p => p.brand))].sort((a, b) => (a === 'FIRIALTA' ? -1 : b === 'FIRIALTA' ? 1 : a.localeCompare(b))) : [];
 const lstStep = st => st ? (LST_STEP.get(st) ?? 1) : 0;
 const lstBk = st => { const s = lstStep(st); return s === 0 ? 'n0' : s === 6 ? 'ok' : s === -1 ? 'no' : s === 5 ? 'pr' : s >= 3 ? 'wt' : 'st'; };
 const lstToday = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -5079,6 +5078,10 @@ const lstDots = st => { const s = lstStep(st), c = s === 6 ? ' ok' : s === -1 ? 
 function lstCh(o, k, ed){
   const x = o.x, d = x['exp_' + k] ? String(x['exp_' + k]).slice(0, 10) : '', late = o.late.includes(k), s = lstStep(x['st_' + k]);
   return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}<label class="lse${late ? ' late' : ''}"><span>${s === 6 ? 'Ngày listing' : 'Dự kiến'}</span><input type="date" data-lf="exp_${k}" value="${d}" ${ed ? '' : 'disabled'}>${late ? '<b>quá hạn</b>' : ''}</label></div>`;
+}
+function viewLS(){   // 4.37.1: thẻ Listing riêng
+  const v = $('#view'); v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Listing New launch</h2><span class="grow"></span><span class="sub">${isReviewer() ? 'BV core theo plan + BV MR tự thêm' : 'BV bạn phụ trách theo Territory'}</span></div><div id="ls-root"></div>`;
+  lstMount($('#ls-root'));
 }
 function lstMount(el){
   if (!el) return; const prods = lstProds();
@@ -5214,7 +5217,6 @@ function viewDash(){
   const hasTq = tqUnits(sel, {onlyRows: true, brand: VIEW.dBrand}).length > 0;
   const MT = [['ov', 'Overview'], ['brand', '<span class="lg">By brand</span><span class="sm">Brand</span>'], ['ch', '<span class="lg">By channel</span><span class="sm">Channel</span>'], ['acc', '<span class="lg">By account</span><span class="sm">Account</span>'], ['tq', 'Tender']];
   if (canWk()) MT.splice(1, 0, ['wk', 'FC tuần']);   // bản 4.19: CFO theo dõi nộp FC tuần của team
-  if (lstProds().length) MT.push(['ls', 'Listing']);   // 4.37: MR cập nhật listing New launch BV mình phụ trách
   const nLsM = MT.some(x => x[0] === 'ls') ? lstLateN() : 0;
   const nWkM = canWk() ? wkBadgeN(true) : 0;
   const T = MT.some(x => x[0] === VIEW.mTab) ? VIEW.mTab : 'ov';
