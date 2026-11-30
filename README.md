@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.41 – Dashboard tổng quan mới
+- Overview: thẻ "Tổng quan" (FC quý / Act. QTD / FC FY–YTD, biểu đồ tháng so cùng kỳ, Gr vs LYSP, cần thêm bao nhiêu để đạt target, FC đổi 7 ngày qua theo MR), "Cần xử lý" (đơn trùng, BV quá hạn listing, dòng lệch chưa lý do, MR chưa submit, MR sửa sau submit), "FC theo brand", "Hoạt động gần đây" (sửa FC, đổi trạng thái listing, submit).
+- Bảng Forecast theo brand (template báo cáo) giữ nguyên chỉ số, đưa lên ngay dưới Tổng quan.
+
 ## 4.40 – Khung giao diện mới
 - Máy tính: menu dọc bên trái (FC Input, Listing, Dashboard, Tools, Admin) + ô hạn FC tuần; máy tính bảng: menu icon hẹp; điện thoại: giữ tab dưới đáy.
 - Header gọn: chip kỳ FC / TA / ngày sales, ô tìm account (tên có dấu hay không dấu, mã KH, MR) → mở chi tiết account, nút Làm mới, chuông thông báo (đơn trùng, BV quá hạn listing, MR trễ FC tuần, FC bị trả lại), menu người dùng (Giao diện MR, Tra cứu địa bàn, Đổi mật khẩu, Đăng xuất).
