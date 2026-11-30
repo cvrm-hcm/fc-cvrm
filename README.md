@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.38.2 – Sửa nút lịch ở Listing
+- Bấm icon lịch mở lịch chọn ngày (máy tính + iPhone): ô chọn ngày phủ thẳng lên icon thay vì mở gián tiếp.
+
 ## 4.38.1 – Listing theo TA, ngày dd/mm/yyyy
 - Listing theo TA đang chọn ở header: CVRM → Firialta, WHC → Qlaira, cả 2 TA → cả 2.
 - Ngày dự kiến / ngày listing hiển thị và nhập theo dd/mm/yyyy (gõ 15122026 tự thành 15/12/2026), nút lịch để chọn ngày; ngày sai báo lỗi, không lưu.

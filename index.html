@@ -869,8 +869,9 @@ select.lss:disabled{cursor:default;opacity:.9}
 
 .lsdt{position:relative;display:inline-flex;align-items:center}
 .lse input.lsdi{width:96px;font-variant-numeric:tabular-nums;padding-right:24px}.lse input.lsdi.bad{border-color:var(--bad);background:var(--bad-bg)}
-.lscal{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:none;padding:2px;color:var(--ink2);cursor:pointer;display:inline-flex}.lscal:hover{color:var(--navy2)}.lscal svg{width:14px;height:14px}
-.lsdp{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.lscal{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);border-radius:var(--r1)}.lscal:hover{color:var(--navy2);background:var(--line2)}.lscal svg{width:14px;height:14px;pointer-events:none}
+.lse .lscal input.lsdp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;background:none;font-size:16px;-webkit-appearance:none;appearance:none}
+.lsdp::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .lse.late input.lsdi{border-color:#f0aaa4;background:var(--bad-bg);color:var(--bad-ink)}
 @media(max-width:760px){.lse input.lsdi{width:112px;font-size:15px}}
 </style>
@@ -2024,7 +2025,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.38.1';
+const APP_VER = '4.38.2';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5108,7 +5109,7 @@ const lstSel = (x, k, ed) => `<select class="lss ${lstBk(x['st_' + k])}" data-lf
 const lstDots = st => { const s = lstStep(st), c = s === 6 ? ' ok' : s === -1 ? ' no' : ''; return `<div class="lsdots${c}" data-tip="${esc(st || 'Chưa bắt đầu')}">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${s >= i || s === -1 ? 'on' : ''}"></i>`).join('')}</div>`; };
 function lstCh(o, k, ed){
   const x = o.x, d = x['exp_' + k] ? String(x['exp_' + k]).slice(0, 10) : '', late = o.late.includes(k), s = lstStep(x['st_' + k]);
-  return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}<label class="lse${late ? ' late' : ''}"><span>${s === 6 ? 'Ngày listing' : 'Dự kiến'}</span><span class="lsdt"><input type="text" class="lsdi" data-ld="exp_${k}" value="${lstDmy(d)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" ${ed ? '' : 'disabled'} aria-label="Ngày dd/mm/yyyy">${ed ? `<button type="button" class="lscal" data-lcal="1" aria-label="Chọn ngày trên lịch">${ico('cal')}</button><input type="date" class="lsdp" data-lf="exp_${k}" value="${d}" tabindex="-1" aria-hidden="true">` : ''}</span>${late ? '<b>quá hạn</b>' : ''}</label></div>`;
+  return `<div class="lscw">${lstSel(x, k, ed)}${lstDots(x['st_' + k])}<div class="lse${late ? ' late' : ''}"><span>${s === 6 ? 'Ngày listing' : 'Dự kiến'}</span><span class="lsdt"><input type="text" class="lsdi" data-ld="exp_${k}" value="${lstDmy(d)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" ${ed ? '' : 'disabled'} aria-label="Ngày dd/mm/yyyy">${ed ? `<span class="lscal">${ico('cal')}<input type="date" class="lsdp" data-lf="exp_${k}" value="${d}" aria-label="Chọn ngày trên lịch" data-tip="Chọn ngày trên lịch"></span>` : ''}</span>${late ? '<b>quá hạn</b>' : ''}</div></div>`;
 }
 function viewLS(){   // 4.37.1: thẻ Listing riêng
   const v = $('#view'); v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Listing New launch</h2><span class="grow"></span><span class="sub">${isReviewer() ? 'BV core theo plan + BV MR tự thêm' : 'BV bạn phụ trách theo Territory'}</span></div><div id="ls-root"></div>`;
@@ -5182,7 +5183,7 @@ function lstBind(el, P0, AM, items){
     const f = e.target.closest('[data-lsf]'); if (f){ VIEW.lstF = VIEW.lstF === f.dataset.lsf && f.dataset.lsf !== 'all' ? 'all' : f.dataset.lsf; return lstMount(el); }
     const r = e.target.closest('[data-lsrep]'); if (r){ e.preventDefault(); VIEW.lstRep = VIEW.lstRep === r.dataset.lsrep ? '' : r.dataset.lsrep; return lstMount(el); }
     const h = e.target.closest('[data-lsh]'); if (h){ e.preventDefault(); const o = find(h); if (o) lstHist(o, P0); return; }
-    const cal = e.target.closest('[data-lcal]'); if (cal){ e.preventDefault(); const dp = cal.parentElement.querySelector('.lsdp'); try { dp.showPicker(); } catch(_){ dp.focus(); dp.click(); } return; }
+    if (e.target.classList && e.target.classList.contains('lsdp')){ try { e.target.showPicker(); } catch(_){} return; }   // 4.38.2: ô lịch phủ lên icon, bấm là mở lịch (iPhone mở sẵn)
     const d = e.target.closest('[data-lsdel]'); if (d){ const o = find(d); if (!o || !await confirmBox(`Bỏ <b>${esc(o.name)}</b> khỏi danh sách listing ${esc(lstPname(P0))}?`)) return;
       try { await STORE.delListing(P0, o.x.mc); D.listing = D.listing.filter(x => x !== o.x); toast('Đã bỏ ' + o.name); lstMount(el); } catch(err){ toast('Lỗi: ' + err.message); } return; }
   };
