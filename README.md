@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.40 – Khung giao diện mới
+- Máy tính: menu dọc bên trái (FC Input, Listing, Dashboard, Tools, Admin) + ô hạn FC tuần; máy tính bảng: menu icon hẹp; điện thoại: giữ tab dưới đáy.
+- Header gọn: chip kỳ FC / TA / ngày sales, ô tìm account (tên có dấu hay không dấu, mã KH, MR) → mở chi tiết account, nút Làm mới, chuông thông báo (đơn trùng, BV quá hạn listing, MR trễ FC tuần, FC bị trả lại), menu người dùng (Giao diện MR, Tra cứu địa bàn, Đổi mật khẩu, Đăng xuất).
+- Font Be Vietnam Pro, thẻ trắng bo tròn trên nền xám xanh nhạt.
+
 ## 4.39.1 – Listing sắp theo trạng thái
 - Trong từng nhóm priority: BV sắp theo trạng thái (Đã listing → Cài giá → Chờ thầu / HĐT → Đề xuất / hồ sơ → Chưa bắt đầu, Không listing cuối), rồi first order, rồi tên.
 - Ô chọn sắp xếp: theo trạng thái / ngày dự kiến / tên BV. Đổi trạng thái thì dòng nhảy về đúng chỗ và nháy vàng để dễ thấy.

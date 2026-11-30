@@ -888,6 +888,75 @@ select.lss:disabled{cursor:default;opacity:.9}
 
 .lsfl > td, .lscard.lsfl{animation:lsfl 1.6s ease-out}@keyframes lsfl{0%,40%{background:#fff4cf}100%{background:transparent}}
 #ls-sort{font:inherit;font-size:var(--fs2);padding:5px 8px;border:1px solid var(--line);border-radius:var(--r1);background:#fff}
+
+/* ===== 4.40: khung mới — menu trái, header gọn, thẻ trắng bo tròn (theo template, màu pastel của app) ===== */
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;background:#eef2f8}
+.shell{display:flex;min-height:100vh;align-items:flex-start}
+.side{position:sticky;top:0;height:100vh;flex:none;width:224px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:20px 14px;background:#eef2f8;overflow-y:auto}
+.sbrand{font-weight:700;font-size:19px;color:var(--hdr-ink);padding:4px 10px 16px;letter-spacing:-.2px}.sbrand span{color:var(--navy2)}
+.side .tabs{flex-direction:column;gap:4px;margin:0;width:auto}
+.side .tab{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;color:var(--hdr-mut);font-size:15px;font-weight:500;text-align:left;background:transparent;box-shadow:none}
+.side .tab .i{display:inline-block;width:36px;height:36px;padding:10px;box-sizing:border-box;border-radius:50%;background:#fff;color:var(--hdr-ink);flex:none}
+.side .tab:hover{background:rgba(255,255,255,.7)}
+.side .tab.on{background:var(--navy);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(40,74,132,.22)}
+.side .tab.on .i{background:rgba(255,255,255,.16);color:#fff}
+.side .tab .tl{flex:1;display:flex;align-items:center;gap:6px}.side .tab .tl .n{margin-left:auto}
+.sfoot{margin-top:18px;padding:12px 14px;border-radius:16px;background:#fff;font-size:13px;color:var(--hdr-mut);line-height:1.45}.sfoot b{display:block;color:var(--hdr-ink);margin-bottom:2px}
+.smain{flex:1;min-width:0}
+.top{position:sticky;top:0;z-index:30;background:rgba(238,242,248,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:0;color:var(--ink);display:flex;align-items:center;gap:10px;padding:14px 24px 10px;flex-wrap:wrap}
+.top .brand{display:none}
+.top .chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top .period{background:#fff;border:0;color:var(--hdr-ink);border-radius:999px;padding:7px 13px;font-size:var(--fs2);font-weight:500}
+.top .period.lock{background:var(--critical);color:#fff}
+.top .tsel{background:#fff;border:0;border-radius:999px;padding:7px 12px;font-size:var(--fs2);color:var(--hdr-ink);font-weight:600}
+.gsearch{position:relative;flex:1 1 220px;max-width:460px;display:flex;align-items:center;background:#fff;border-radius:999px;padding:0 14px;min-height:38px}
+.gsearch .gsi{display:inline-flex;color:var(--ink3);margin-right:8px}
+.gsearch input{border:0;outline:0;background:transparent;font:inherit;font-size:var(--fs3);width:100%;padding:8px 0;min-height:0}
+.gsearch:focus-within{box-shadow:0 0 0 2px var(--hdr2)}
+.gsres{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:16px;box-shadow:0 12px 36px rgba(27,49,87,.18);padding:6px;z-index:60;max-height:60vh;overflow:auto}
+.gsi-r{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;background:none;text-align:left;padding:8px 12px;border-radius:10px;font:inherit;cursor:pointer;color:var(--ink)}
+.gsi-r:hover,.gsi-r:focus{background:var(--hdr)}.gsi-r.lk{flex-direction:row;align-items:center;gap:8px;color:var(--navy);border-top:1px solid var(--line2);border-radius:0 0 10px 10px}
+.top .who{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ibtn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:40px;padding:0 11px;border:0;border-radius:999px;background:#fff;color:var(--hdr-ink);cursor:pointer;font:inherit;font-size:var(--fs2)}
+.ibtn:hover{background:var(--hdr)}.ibtn .i{width:17px;height:17px}
+.ibtn.rf .t{color:var(--ink3);font-variant-numeric:tabular-nums}.ibtn.rf.spin .ic{animation:rfspin .8s linear infinite}.ibtn.rf .ic{display:inline-flex}
+.ibtn .dot{position:absolute;top:3px;right:2px;min-width:17px;height:17px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;padding:0 4px;box-sizing:border-box}
+.nwrap{position:relative}
+.npop{position:absolute;right:0;top:calc(100% + 8px);width:320px;max-width:calc(100vw - 24px);background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(27,49,87,.2);padding:8px;z-index:70}
+.npop .nh{font-weight:700;padding:8px 10px 6px;color:var(--hdr-ink)}
+.ni{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-radius:12px;padding:10px;margin-top:4px;font:inherit;cursor:pointer;background:#f4f6fa;color:var(--ink)}
+.ni>span{display:flex;flex-direction:column;gap:2px}.ni .i{margin-top:2px;width:17px;height:17px;flex:none}
+.ni.warn{background:#fdf3dc}.ni.warn .i{color:#9a5b00}.ni.bad{background:#fdece6}.ni.bad .i{color:var(--critical)}.ni:hover{filter:brightness(.97)}
+.umenu{position:relative}.umenu>summary{list-style:none;display:flex;align-items:center;gap:9px;background:#fff;border-radius:999px;padding:3px 12px 3px 3px;cursor:pointer;min-height:34px}
+.umenu>summary::-webkit-details-marker{display:none}
+.avt{width:34px;height:34px;border-radius:50%;background:var(--hdr2);color:var(--hdr-ink);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.umenu .me{display:flex;flex-direction:column;line-height:1.2}.umenu .me b{font-size:var(--fs2);font-weight:600}.umenu .me .rl{font-size:var(--fs1);color:var(--ink3)}
+.umenu-b{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(27,49,87,.2);padding:6px;z-index:70;display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:inherit;font-size:var(--fs3);color:var(--ink);cursor:pointer}.mi:hover{background:var(--hdr)}
+main{max-width:1440px;padding:8px 24px 60px}
+.card{border-color:#e6ebf3;border-radius:20px;padding:18px 20px}
+@media (max-width:1180px) and (min-width:761px){
+  .side{width:88px;padding:16px 8px}.sbrand,.sfoot{display:none}.side .tab .tl{flex:none;display:block}
+  .side .tab{flex-direction:column;gap:4px;padding:8px 4px;font-size:12px;text-align:center}.side .tab .n{position:absolute;margin:0;top:2px;right:6px}.side .tab{position:relative}
+}
+@media (max-width:760px){
+  .shell{display:block}.side{display:contents}.sbrand,.sfoot{display:none}.side .tabs{flex-direction:row;gap:2px}.side .tab .tl{flex:none;display:block}.top .br{display:none}
+  .side .tab .i{width:21px;height:21px;padding:0;background:transparent;border-radius:0}
+  .side .tab{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;font-size:var(--fs1);font-weight:600;color:var(--ink3);border-radius:var(--r2)}
+  .side .tab.on{background:var(--hdr);color:var(--navy);box-shadow:none}.side .tab.on .i{background:transparent;color:var(--navy)}
+  .side .tab .n{position:absolute;top:3px;left:calc(50% + 6px);margin:0}
+  .top{padding:max(8px, env(safe-area-inset-top)) 12px 8px;gap:8px}
+  .top .brand{display:block;flex:1;font-weight:700;font-size:var(--fs4);color:var(--hdr-ink)}.top .brand .lg{display:none}.top .brand .sm{display:inline}
+  .top .who{order:2;margin-left:0}.top .chips{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .top .chips::-webkit-scrollbar{display:none}.top .period{flex:none;padding:5px 10px}
+  .gsearch{order:4;flex:1 1 100%;max-width:none}.gsearch input{font-size:16px}
+  .umenu .me,.umenu>summary .i{display:none}.umenu>summary{padding:3px}
+  .ibtn.rf .t{display:none}
+  main{padding:8px 10px calc(132px + env(safe-area-inset-bottom))}
+  .card{border-radius:16px;padding:14px}
+}
+
+@media (max-height:520px) and (min-width:761px){.top{position:relative}.side{position:relative;height:auto;min-height:100vh}}
 </style>
 </head>
 <body>
@@ -1008,6 +1077,7 @@ function gapHtml(g){ if (g === null || g === undefined) return '<span class="mut
 function gapText(g){ if (g === null || g === undefined) return 'chưa có target'; if (Math.abs(g) < 5e4) return 'đạt target'; return g < 0 ? `<span class="gap neg">gap ${big(-g)} vs target</span>` : `<span class="gap pos">vượt target ${big(g)}</span>`; }
 // 4.26: bộ icon nét mảnh (SVG 16px, cùng màu chữ) thay emoji / ký tự ở nút và nhãn; chuỗi copy sang Zalo, tooltip, option vẫn giữ ký tự
 const ICN = {
+  chev: '<path d="M4 6l4 4 4-4"/>',
   cal: '<rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3"/>',
   grid: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/>',
   search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/>',
@@ -2039,7 +2109,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.39.1';
+const APP_VER = '4.40';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2141,6 +2211,40 @@ function passwordDialog(force){
 const TOOLS = [{k: 'poa', l: 'FC POA', ic: 'slides', on: () => poaOn(), view: () => viewPOA()}, {k: 'inc', l: 'Ước tính thưởng', ic: 'award', on: () => incOn(), view: () => viewINC()}];
 const toolsOn = () => TOOLS.filter(t => t.on()), isTool = k => TOOLS.some(t => t.k === k);
 const TAB_IC = {fc: 'edit', ls: 'list', dash: 'chart', tool: 'grid', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
+// 4.40: thông báo gom một chỗ (chuông ở header): đơn trùng, BV quá hạn listing, MR trễ FC tuần, FC bị trả lại
+let NOTIFS = [];
+function notifItems(){
+  const it = [];
+  try { if (dupOn()){ const l = dupScope().filter(x => x.status === 'open'); if (l.length) it.push({ic: 'alert', c: 'warn', t: `${l.length} đơn nghi trùng trong raw`, d: 'Xác nhận để chốt số sales', go: () => dupDialog()}); } } catch(e){}
+  try { const n = lstLateN(); if (n) it.push({ic: 'list', c: 'bad', t: `${n} BV quá ngày listing dự kiến`, d: 'Cập nhật trạng thái hoặc dời ngày', go: () => { VIEW.tab = 'ls'; VIEW.lstF = 'late'; render(); }}); } catch(e){}
+  try { (wkAlert() || []).filter(a => !a.seen && a.late + a.miss).forEach(a => it.push({ic: 'bell', c: 'warn', t: `FC tuần ${teamName(a.team)}: ${a.late} trễ · ${a.miss} chưa nộp`, d: `Hạn ${a.cfg.short} ${vnDm(a.due)}`, go: () => { VIEW.tab = 'dash'; VIEW.dTab = 'wk'; render(); }})); } catch(e){}
+  try { if (ME.role === 'MR' || asMR()){ const st = repStatus(ME.rep_name); if (st === 'returned') it.push({ic: 'back', c: 'bad', t: 'FC bị trả lại', d: 'Xem góp ý của RFFM và submit lại', go: () => { VIEW.tab = 'fc'; render(); }}); } } catch(e){}
+  return it;
+}
+function notifBind(){
+  const b = $('#bell'), p = $('#npop'); if (!b) return;
+  b.onclick = e => { e.stopPropagation(); const open = p.hidden; p.hidden = !open; b.setAttribute('aria-expanded', open);
+    if (open) p.innerHTML = NOTIFS.length ? `<div class="nh">Cần xử lý</div>${NOTIFS.map((n, i) => `<button class="ni ${n.c}" data-ni="${i}">${ico(n.ic)}<span><b>${esc(n.t)}</b><span class="sub">${esc(n.d)}</span></span></button>`).join('')}` : '<div class="nh">Không có việc cần xử lý</div>'; };
+  p.onclick = e => { const x = e.target.closest('[data-ni]'); if (!x) return; p.hidden = true; NOTIFS[+x.dataset.ni].go(); };
+}
+// 4.40: tìm nhanh account (tên / mã KH / MR) → mở chi tiết account
+function gsBind(){
+  const q = $('#gs-q'), box = $('#gs-res'); if (!q) return;
+  const accs = () => { const m = new Map(); for (const r of ROWS.concat(typeof NLROWS !== 'undefined' ? NLROWS : [])){ const k = r.mc || r.cust_code; let a = m.get(k); if (!a) m.set(k, a = {mc: k, name: bvName(r.mn || r.cust_name), raw: new Set(), codes: new Set(), reps: new Set()}); a.codes.add(r.cust_code); a.reps.add(r.rep_name); a.raw.add(r.cust_name || ''); if (r.mn) a.raw.add(r.mn); } return [...m.values()]; };
+  const fold = t => lc(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  let cache = null;
+  const draw = () => { const v = fold(q.value.trim()); if (v.length < 2){ box.hidden = true; return; } cache = cache || accs();
+    const hit = cache.filter(a => fold(`${a.name} ${[...a.raw].join(' ')} ${a.mc} ${[...a.codes].join(' ')} ${isReviewer() ? [...a.reps].join(' ') : ''}`).includes(v)).slice(0, 8);
+    box.innerHTML = (hit.length ? hit.map(a => `<button class="gsi-r" data-mc="${esc(a.mc)}"><b>${esc(a.name)}</b><span class="sub">${esc(a.mc)}${isReviewer() ? ' · ' + esc([...a.reps].join(', ')) : ''}</span></button>`).join('') : '<div class="sub" style="padding:10px 12px">Không thấy account trong địa bàn đang xem.</div>')
+      + (selfOn() ? `<button class="gsi-r lk" data-lk="1">${ico('search')} Tra cứu địa bàn cả team: “${esc(q.value.trim())}”</button>` : '');
+    box.hidden = false; };
+  q.oninput = draw; q.onfocus = draw;
+  q.onkeydown = e => { if (e.key === 'Escape'){ box.hidden = true; q.blur(); } if (e.key === 'Enter'){ const f = box.querySelector('[data-mc]'); if (f) f.click(); } };
+  box.onmousedown = e => e.preventDefault();
+  box.onclick = e => { const b = e.target.closest('[data-mc],[data-lk]'); if (!b) return; box.hidden = true; if (b.dataset.lk) return lookupDialog(q.value.trim()); q.value = ''; bvDetail(b.dataset.mc, {}); };
+  q.onblur = () => setTimeout(() => { box.hidden = true; }, 150);
+}
+document.addEventListener('click', e => { const p = $('#npop'); if (p && !p.hidden && !e.target.closest('.nwrap')) p.hidden = true; const u = $('.umenu'); if (u && u.open && !e.target.closest('.umenu')) u.open = false; });
 function render(){
   document.body.classList.remove('tbh'); setTimeout(kbSync, 0);   // 4.37.3: đổi trang luôn hiện lại thanh tab
   const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); const tls = toolsOn(); if (tls.length) tabs.push(['tool', 'Tools']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
@@ -2149,17 +2253,27 @@ function render(){
   if (isTool(VIEW.tab)) VIEW.lastTool = VIEW.tab;
   const dl = wkOn() ? wkDlText() : s.deadline ? ` · deadline ${ddmm(s.deadline)}` : '';   // bản 4.20: header theo hạn nộp FC tuần
   const wkN = wkBadgeN(), lsN = tabs.some(t => t[0] === 'ls') ? lstLateN() : 0, tabLbl = (k, l) => k === 'dash' && wkN ? `${l}<span class="n" data-tip="CFO: MR trễ / chưa nộp FC tuần vừa rồi">${wkN}</span>` : k === 'ls' && lsN ? `${l}<span class="n" data-tip="BV quá ngày listing dự kiến">${lsN}</span>` : l;
-  $('#app').innerHTML = `<header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
-    <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${dl}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
-    <nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}">${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
-    <div class="who"><span class="me"><b>${esc(ME.rep_name)}</b> <span class="pill">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span><span class="btns">${canAsMR() ? `<button class="btn ghost sm" id="asmr" data-tip="${asMR() ? 'Về giao diện admin (xem cả team, Admin)' : 'Xem và nhập FC của bạn giống MR: chỉ dòng của bạn, Dashboard của tôi, hạn nộp FC tuần'}">${asMR() ? ico('back') + ' <span class="lb">Giao diện </span>Admin' : ico('user') + ' <span class="lb">Giao diện </span>MR'}</button>` : ''}${selfOn() ? `<button class="btn ghost sm" id="lookup" data-tip="Tra cứu địa bàn: mã KH / SĐT / tên PK, BV → đã có ai phụ trách chưa">${ico('search')}<span class="lb"> Tra cứu</span></button>` : ''}<button class="btn ghost sm rf" id="refresh" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="lb"> Làm mới</span><span class="t">${hhmm(LOADED_AT)}</span></button>${MODE === 'cloud' ? '<button class="btn ghost sm" id="chpw" aria-label="Đổi mật khẩu" data-tip="Đổi mật khẩu">' + ico('key') + '<span class="lb"> Đổi mật khẩu</span></button>' : ''}<button class="btn ghost sm" id="logout">Đăng xuất</button></span></div></header>
-    <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main>`;
+  const ini = String(ME.rep_name || '?').replace(/\(.*?\)/g, '').split(/\s+/).filter(Boolean), avt = esc(((ini[0] || '?')[0] + (ini.length > 1 ? ini[ini.length - 1][0] : '')).toUpperCase());
+  const nts = notifItems(); NOTIFS = nts;
+  // 4.40: khung mới — menu trái (máy tính) / tab dưới đáy (điện thoại), header gọn: chip kỳ FC, tìm kiếm, làm mới, thông báo, menu người dùng
+  $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="sbrand">FC Sale <span>Team HCM</span></div>
+    <nav class="tabs" aria-label="Menu chính">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}"${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? ' aria-current="page"' : ''}>${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}</nav>
+    ${wkOn() ? `<div class="sfoot"><b>Hạn FC tuần</b><div>${esc(wkDlText().replace(/^\s*·\s*/, ''))}</div></div>` : ''}</aside>
+    <div class="smain"><header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
+    <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
+    <div class="gsearch"><span class="gsi">${ico('search')}</span><input type="search" id="gs-q" placeholder="Tìm account, mã KH${isReviewer() ? ', MR' : ''}" aria-label="Tìm account" autocomplete="off"><div class="gsres" id="gs-res" hidden></div></div>
+    <div class="who"><button class="ibtn rf" id="refresh" aria-label="Làm mới" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="t">${hhmm(LOADED_AT)}</span></button>
+      <div class="nwrap"><button class="ibtn" id="bell" aria-label="Thông báo${nts.length ? ': ' + nts.length + ' việc' : ''}" aria-expanded="false">${ico('bell')}${nts.length ? `<span class="dot">${nts.length}</span>` : ''}</button><div class="npop" id="npop" hidden></div></div>
+      <details class="umenu"><summary aria-label="Tài khoản"><span class="avt">${avt}</span><span class="me"><b>${esc(ME.rep_name)}</b><span class="rl">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span>${ico('chev')}</summary>
+      <div class="umenu-b">${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
+    <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
   $$('.tab').forEach(b => b.onclick = () => { VIEW.tab = b.dataset.tab; document.body.classList.remove('tbh'); render(); });
   $('#wkban').onclick = onWkBanner; wkSchedule(); dupBind(); $('#asmr') && ($('#asmr').onclick = toggleAsMR);
   $('#logout').onclick = async () => { await flushSaves(); await STORE.signOut(); renderLogin(); };
   $('#chpw') && ($('#chpw').onclick = () => passwordDialog(false));
-  $('#refresh').onclick = () => refreshData(false); $('#lookup') && ($('#lookup').onclick = () => lookupDialog());
+  $('#refresh').onclick = () => refreshData(false); $('#lookup') && ($('#lookup').onclick = () => { $('.umenu').open = false; lookupDialog(); });
+  gsBind(); notifBind();
   $('#team-sel') && ($('#team-sel').onchange = e => setTeam(e.target.value));
   ({fc: viewFC, ls: viewLS, poa: viewPOA, inc: viewINC, dash: viewDash, admin: viewAdmin})[VIEW.tab]();
 }
