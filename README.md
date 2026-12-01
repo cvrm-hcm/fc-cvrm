@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.49.2
+- Thanh tab đáy (điện thoại): vòng tròn tab đang mở đặt lại đúng vị trí khi nút giữa (Thêm BV / Submit) hiện ra, không còn che icon.
+- Nhãn nút giữa không xuống dòng.
+- Chip kỳ và chip team ở header: chữ + mũi tên tự vẽ, iOS không còn hiện mũi tên ⇕ lệch xa.
+
 ## Bản 4.49.1
 - Dashboard quý sau: brand chưa có FC thì Gr vs LYSP / FY để trống, không ghi −100%.
 

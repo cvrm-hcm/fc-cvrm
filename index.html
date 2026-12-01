@@ -1367,8 +1367,12 @@ main.tabin>*:nth-child(2){animation-delay:.03s}main.tabin>*:nth-child(3){animati
 @media (prefers-reduced-motion:reduce){.tind,.side .tab .i,.btn,.fchip{transition:none!important}main.tabin>*{animation:none!important}}
 
 /* ===== 4.49: FC quý sau ===== */
-.pqsel{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
-.pqsel select{border:0;background:transparent;font:inherit;font-weight:600;color:inherit;padding:0 2px;cursor:pointer;appearance:auto}
+.pqsel{display:inline-flex;align-items:center;gap:4px;cursor:pointer;position:relative}
+.pqsel .pqv{font-weight:600}
+.pqsel>.i{width:12px;height:12px;flex:none;opacity:.7}
+/* 4.49.2: select trong suốt phủ lên chữ — iOS không còn vẽ mũi tên ⇕ lệch xa theo option dài nhất */
+.pqsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fabl{white-space:nowrap}
 .pqsel.nq{background:#fdf1e4;border-color:#f6c58f;color:#6b4a22}
 .nqban{display:flex;align-items:center;gap:12px;background:#fdf1e4;color:#4a2e0b;border-radius:16px;padding:12px 16px;margin-bottom:14px}
 .nqban>.i{flex:none;color:#b46a1f}.nqban span{flex:1}.nqban .btn{flex:none}
@@ -2519,7 +2523,8 @@ function useClock(ts){
 }
 function setTeam(t){ VIEW.team = t; lsSet('fcapp_team', t); setView(); render(); }
 function teamSelHtml(){ if (!canPickTeam()) return '';
-  return `<select id="team-sel" class="tsel" aria-label="Team" data-tip="Team đang xem ở FC Input, Dashboard, Admin">${[...myTeams(), 'ALL'].map(t => `<option value="${t}" ${VIEW.team === t ? 'selected' : ''}>${t === 'ALL' ? 'Cả 2 team' : 'Team ' + esc(teamName(t))}</option>`).join('')}</select>`; }
+  const tl = t => t === 'ALL' ? 'Cả 2 team' : 'Team ' + esc(teamName(t));   // 4.49.2: chữ + mũi tên tự vẽ, select trong suốt phủ lên (cỡ chữ bằng chip kỳ, iOS hết lệch)
+  return `<label class="period pqsel tsw" data-tip="Team đang xem ở FC Input, Dashboard, Admin"><span class="pqv">${tl(VIEW.team)}</span>${ico('chev')}<select id="team-sel" class="tsel" aria-label="Team">${[...myTeams(), 'ALL'].map(t => `<option value="${t}" ${VIEW.team === t ? 'selected' : ''}>${tl(t)}</option>`).join('')}</select></label>`; }
 function asofChipHtml(){ const ts = vTeams(), d = ts.map(t => [t, TC[t] && TC[t].raw]).filter(x => x[1]); if (!d.length) return '';
   const same = d.length === ts.length && d.every(x => String(x[1]).slice(0, 10) === String(d[0][1]).slice(0, 10));
   return `<span class="period" data-tip="Ngày hóa đơn mới nhất trong raw sales đã nạp${ts.length > 1 ? ' (từng team)' : ''}">${same ? `Sales <span class="dt">đến </span>${ddmm(d[0][1])}` : 'Sales ' + d.map(([t, v]) => `${esc(teamName(t))} ${ddmm(v)}`).join(' · ')}</span>`; }
@@ -2596,7 +2601,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.49.1';
+const APP_VER = '4.49.2';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2708,7 +2713,7 @@ let NOTIFS = [];
 function pqChipHtml(s){
   const cur = s._cur || s, [ny, nq] = nextYQ(cur.year, cur.quarter), can = (MODE === 'demo' || D.dbv >= 26) && (s.next_open || (ME && isReviewer()));
   if (!can) return `<span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>`;
-  return `<label class="period pqsel${NEXTQ() ? ' nq' : ''}${!NEXTQ() && cur.locked ? ' lock' : ''}" data-tip="Chọn kỳ FC: quý hiện tại hoặc FC quý sau${s.next_open ? '' : ' (chưa mở cho MR)'}"><span class="dt">FC </span><select id="pq-sel" aria-label="Kỳ FC">
+  return `<label class="period pqsel${NEXTQ() ? ' nq' : ''}${!NEXTQ() && cur.locked ? ' lock' : ''}" data-tip="Chọn kỳ FC: quý hiện tại hoặc FC quý sau${s.next_open ? '' : ' (chưa mở cho MR)'}"><span class="dt">FC </span><span class="pqv">${NEXTQ() ? qlabel(ny, nq) + ' · quý sau' : qlabel(cur.year, cur.quarter)}</span>${ico('chev')}<select id="pq-sel" aria-label="Kỳ FC">
     <option value="cur"${NEXTQ() ? '' : ' selected'}>${qlabel(cur.year, cur.quarter)}${cur.locked ? ' · khoá' : ''}</option><option value="next"${NEXTQ() ? ' selected' : ''}>${qlabel(ny, nq)} · quý sau${s.next_open ? '' : ' (chưa mở)'}</option></select></label>`;
 }
 function pqBanner(s){
@@ -2755,7 +2760,7 @@ let TAB_ANIM = false, TIND = null;
 function tabInd(){
   const nav = $('.side .tabs'), ind = nav && $('.tind', nav), on = nav && $('.tab.on .i', nav); if (!ind) return;
   if (!on){ ind.style.opacity = 0; TIND = null; return; }
-  const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect(), to = {x: r.left - nr.left + nav.scrollLeft, y: r.top - nr.top + nav.scrollTop, w: r.width, h: r.height};
+  const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect(), to = {x: r.left - nr.left - nav.clientLeft + nav.scrollLeft, y: r.top - nr.top - nav.clientTop + nav.scrollTop, w: r.width, h: r.height};
   const put = p => { ind.style.width = p.w + 'px'; ind.style.height = p.h + 'px'; ind.style.transform = `translate(${p.x}px,${p.y}px)`; };
   ind.style.transition = 'none'; put(TIND && TIND.w === to.w ? TIND : to); ind.style.opacity = 1; void ind.offsetWidth;
   ind.style.transition = ''; put(to); TIND = to; nav.classList.add('hasind');
@@ -2785,7 +2790,7 @@ function render(){
     <main>${pqBanner(s)}${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
   $$('.tab').forEach(b => b.onclick = () => { if (VIEW.tab !== b.dataset.tab) TAB_ANIM = true; VIEW.tab = b.dataset.tab; render(); window.scrollTo({top: 0}); });
-  tabInd(); if (TAB_ANIM){ TAB_ANIM = false; const m = $('main'); if (m){ m.classList.add('tabin'); setTimeout(() => m.classList.remove('tabin'), 400); } }
+  requestAnimationFrame(tabInd); if (TAB_ANIM){ TAB_ANIM = false; const m = $('main'); if (m){ m.classList.add('tabin'); setTimeout(() => m.classList.remove('tabin'), 400); } }
   $('#pq-sel') && ($('#pq-sel').onchange = e => pqSwitch(e.target.value)); $('#pq-back') && ($('#pq-back').onclick = () => pqSwitch('cur'));
   $('#wkban').onclick = onWkBanner; wkSchedule(); dupBind(); $('#asmr') && ($('#asmr').onclick = toggleAsMR);
   $('#logout').onclick = async () => { await flushSaves(); await STORE.signOut(); renderLogin(); };
@@ -2966,8 +2971,9 @@ const accTodo = rs => ({need: rs.filter(r => r.needReason).length, empty: rs.fil
 const accPill = rs => { const t = accTodo(rs); return t.need ? `<span class="pill bad">${t.need} cần lý do</span>` : t.empty ? `<span class="pill warn">${t.empty} chưa nhập</span>` : t.filled ? '<span class="pill ok">Đã nhập</span>' : '<span class="pill">Chưa có số</span>'; };
 const accShut = (k, rs) => { const o = (VIEW.mcOpen || {})[k]; if (o !== undefined) return !o; const t = accTodo(rs); return VIEW.fcFlt !== 'todo' && !t.need && !t.empty && t.filled && FC_VIEW && FC_VIEW.nAcc > 3; };
 const accTg = (k, rs) => `<button class="acc-tg" data-tg="${esc(k)}" aria-expanded="${!accShut(k, rs)}" aria-label="Mở / thu gọn">${ico('chev')}</button>`;
-function fabSync(label, ic, fn){ const s = $('.fabslot'); if (!s) return; if (!label){ s.hidden = true; document.body.classList.remove('hasfab'); return; }
-  s.hidden = false; document.body.classList.add('hasfab'); s.innerHTML = `<button class="fab" id="fab" aria-label="${esc(label)}"><span class="fabc">${ico(ic)}</span><span class="fabl">${esc(label)}</span></button>`; $('#fab').onclick = fn; }
+function fabSync(label, ic, fn){ const s = $('.fabslot'); if (!s) return; const was = s.hidden;   // 4.49.2: nút giữa hiện/ẩn làm lệch các tab → đặt lại vòng tròn tab đang mở
+  if (!label){ s.hidden = true; document.body.classList.remove('hasfab'); if (!was) tabInd(); return; }
+  s.hidden = false; document.body.classList.add('hasfab'); s.innerHTML = `<button class="fab" id="fab" aria-label="${esc(label)}"><span class="fabc">${ico(ic)}</span><span class="fabl">${esc(label)}</span></button>`; $('#fab').onclick = fn; if (was) tabInd(); }
 function viewFC(){
   const v = $('#view');
   const withRows = [...new Set(ROWS.map(m => m.rep_name))].sort();   // MR của team đang xem
