@@ -2,6 +2,13 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.49 – FC quý sau (DB bản 26)
+- Admin → Cài đặt kỳ: "Mở FC quý sau" + hạn nhập. MR thấy thông báo và ô chọn kỳ ở header (Quý hiện tại / Quý sau).
+- FC quý sau: nhập từng tháng × SKU như hiện tại, submit và duyệt riêng; áp đủ quy tắc (ô trống, lệch ratio, lý do lệch TB 2Q). Các phần chỉ thuộc quý hiện tại (FC tuần, chốt 17:00, thưởng) tắt.
+- Target quý sau: chọn kỳ quý sau ở header rồi nạp file target như thường; chưa có target thì %Ach để trống.
+- Admin đổi Kỳ FC sang quý sau: số MR đã nhập giữ nguyên để sửa tiếp, ô "Mở FC quý sau" tự tắt.
+- DB: settings.next_open / next_deadline, hàm next_period(), fc_period_ok(); quyền ghi fc_entries / submissions của MR cho phép quý hiện tại (chưa khoá) hoặc quý sau (đã mở).
+
 ## Bản 4.48 – Menu trái cố định + chuyển động mượt
 - Xoay ngang / iPad / laptop: menu trái cố định khi cuộn (position fixed, không phụ thuộc sticky của Safari); màn thấp (điện thoại ngang) thu gọn icon cho vừa.
 - Điện thoại dọc giữ như cũ: thanh tab đáy lướt xuống thì ẩn, lướt lên hiện lại.

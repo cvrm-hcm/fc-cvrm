@@ -1365,6 +1365,14 @@ main.tabin>*:nth-child(2){animation-delay:.03s}main.tabin>*:nth-child(3){animati
 .btn,.fchip,.dnav button,.toolnav button,.chipbtn{transition:background .2s,border-color .2s,color .2s,transform .15s}
 .btn:active,.fchip:active,.dnav button:active,.toolnav button:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.tind,.side .tab .i,.btn,.fchip{transition:none!important}main.tabin>*{animation:none!important}}
+
+/* ===== 4.49: FC quý sau ===== */
+.pqsel{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.pqsel select{border:0;background:transparent;font:inherit;font-weight:600;color:inherit;padding:0 2px;cursor:pointer;appearance:auto}
+.pqsel.nq{background:#fdf1e4;border-color:#f6c58f;color:#6b4a22}
+.nqban{display:flex;align-items:center;gap:12px;background:#fdf1e4;color:#4a2e0b;border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.nqban>.i{flex:none;color:#b46a1f}.nqban span{flex:1}.nqban .btn{flex:none}
+@media (max-width:760px){.nqban{flex-wrap:wrap}.nqban .btn{width:100%}.top .pqsel{border:0;background:transparent;padding:0}}
 </style>
 </head>
 <body>
@@ -1403,6 +1411,15 @@ const rto = v => String(Math.round(num(v) * 100) / 100);   // Sales ratio: 0.6 �
 const growth = (a, b) => b ? a / b - 1 : null;
 const pkey = (y, q) => `${y}Q${q}`;
 const qlabel = (y, q) => `Q${q}'${String(y).slice(-2)}`;
+/* 4.49: FC quý sau. Admin mở (settings.next_open) → app tải lại toàn bộ theo kỳ quý sau (FC, target, submit / duyệt đều theo period quý sau),
+   các phần chỉ thuộc quý hiện tại (FC tuần, chốt 17:00, ghi số cho CFO, tự trừ sales, thưởng) tắt. Sang quý mới số đã nhập giữ nguyên. */
+const nextYQ = (y, q) => +q >= 4 ? [+y + 1, 1] : [+y, +q + 1];
+const NEXTQ = () => !!(typeof D !== 'undefined' && D && D.settings && D.settings._next);
+function pqApply(st){   // st = settings đọc từ DB; trả về settings theo kỳ đang xem
+  if (VIEW.pq !== 'next') return st; const canSee = !!st.next_open || (ME && isReviewer()); if (!canSee){ VIEW.pq = 'cur'; return st; }
+  const [y, q] = nextYQ(st.year, st.quarter);
+  return {...st, year: y, quarter: q, locked: !st.next_open, deadline: st.next_deadline || null, _next: true, _cur: {year: +st.year, quarter: +st.quarter, locked: st.locked, deadline: st.deadline}};
+}
 const pkLabel = pk => { const [y, q] = String(pk).split('Q'); return qlabel(y, q); };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const mlabel = (y, m) => `${MONTHS[m - 1]}'${String(y).slice(-2)}`;
@@ -1541,7 +1558,7 @@ function kpiBlocks(a, o){
   return `<div class="kgroup"><div class="kcap a">${IC.ach}Achievement ${P[4].label}</div><div class="kgrid c3">
       ${valCard(`Target ${P[4].label}`, big(a.tgt), o.tgtNote)}
       ${achCard(`FC ${P[4].label}`, big(a.fcv), a.ach, fcD, {tip: `FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`})}
-      ${achCard(`Act. QTD · đến ${asof}`, big(a.act[4]), a.achQ, `<span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}`, {cls: paceClass(a.achQ), marker: PACE, markerTip: paceTip(), tip: SEAS ? '%Ach QTD so với phasing (vạch đen): % sales quý thường đạt tới ngày dữ liệu, không so với 100%' : '%Ach QTD so với phasing theo thời gian (vạch đen), không so với 100%'})}
+      ${achCard(`${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}`, big(a.act[4]), a.achQ, `<span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}`, {cls: paceClass(a.achQ), marker: PACE, markerTip: paceTip(), tip: SEAS ? '%Ach QTD so với phasing (vạch đen): % sales quý thường đạt tới ngày dữ liệu, không so với 100%' : '%Ach QTD so với phasing theo thời gian (vạch đen), không so với 100%'})}
     </div></div>
     <div class="kgroup"><div class="kcap g">${IC.gr}Growth ${P[4].label} (FC)</div><div class="kgrid ${o.ytd ? 'c4 kytd' : 'c3'}">
       ${grCard(`Gr vs LYSP · ${P[0].label}`, a.gLy, `${big(a.act[0])} → ${big(a.fcv)}`)}
@@ -1847,10 +1864,10 @@ class DemoStore {
   async signInDemo(email){ this.user = email; lsSet(LS_KEY + '_user', email); }
   async signOut(){ this.user = null; lsSet(LS_KEY + '_user', null); }
   async loadAll(){
-    const d = this.db; const pk = pkey(d.settings.year, d.settings.quarter);
+    const d = this.db, S = pqApply({...d.settings}); const pk = pkey(S.year, S.quarter);
     if (!d.listing) d.listing = demoListing(d);
-    return {wkHist: (d.wkHist || []).filter(x => x.period === pk).map(x => ({...x})), listing: d.listing.map(x => ({...x})), settings: {...d.settings}, members: d.members, prices: d.prices, mapping: d.mapping, sales: d.sales, seen: d.seen, archive: d.archive || [],
-      targets: d.targets[pk] || [], tgtFY: d.targets[d.settings.year + 'FY'] || [], fc: d.fc[pk] || {}, subs: d.subs[pk] || {}, teams: d.teams || TEAM_DEF.slice(0, 1).map(t => ({...t, data_as_of: d.settings.data_as_of})), customers: d.customers || [], merges: d.merges || [], tenders: d.tenders || [], tupc: d.tupc || [],
+    return {wkHist: (d.wkHist || []).filter(x => x.period === pk).map(x => ({...x})), listing: d.listing.map(x => ({...x})), settings: S, members: d.members, prices: d.prices, mapping: d.mapping, sales: d.sales, seen: d.seen, archive: d.archive || [],
+      targets: d.targets[pk] || [], tgtFY: d.targets[S.year + 'FY'] || [], fc: d.fc[pk] || {}, subs: d.subs[pk] || {}, teams: d.teams || TEAM_DEF.slice(0, 1).map(t => ({...t, data_as_of: d.settings.data_as_of})), customers: d.customers || [], merges: d.merges || [], tenders: d.tenders || [], tupc: d.tupc || [],
       wlog: (d.wlog || []).map(e => ({...e})), snaps: (d.snaps || []).filter(s => s.period === pk).map(s => ({...s})), notes: ((d.notes || {})[pk] || []).map(n => ({...n})), dups: (d.dups || []).map(x => ({...x})), poa: Object.values((d.poa || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})),
       inc_cfg: d.incCfg || INC_DEMO, incIn: Object.values((d.incIn || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})), spTgt: ((d.spTgt || {})[pk] || []).map(x => ({...x})), qTgt: (d.qTgt || []).map(x => ({...x})),
       wkp: (() => { const lead = new Set(d.members.filter(m => m.role !== 'MR').map(m => m.rep_name)), o = d.members.filter(m => m.role === 'MR').map(m => ({team: m.team || 'CVRM', rep_name: m.rep_name}));
@@ -1972,7 +1989,7 @@ class CloudStore {
   }
   async loadAll(){
     await this.checkSchema();
-    const st = await this.all('settings'); const settings = st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'};
+    const st = await this.all('settings'); const settings = pqApply(st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'});
     const pk = pkey(settings.year, settings.quarter);
     const dbvP = this.dbVersion();
     const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups, listing, wkHist] = await Promise.all([
@@ -2579,7 +2596,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.48';
+const APP_VER = '4.49';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2687,8 +2704,21 @@ const toolsOn = () => TOOLS.filter(t => t.on()), isTool = k => TOOLS.some(t => t
 const TAB_IC = {fc: 'edit', ls: 'list', dash: 'chart', tool: 'grid', poa: 'slides', inc: 'award', admin: 'tune'};   // 4.26: icon thanh tab dưới đáy (điện thoại)
 // 4.40: thông báo gom một chỗ (chuông ở header): đơn trùng, BV quá hạn listing, MR trễ FC tuần, FC bị trả lại
 let NOTIFS = [];
+// 4.49: chip kỳ ở header — có FC quý sau thì thành ô chọn Quý hiện tại / Quý sau
+function pqChipHtml(s){
+  const cur = s._cur || s, [ny, nq] = nextYQ(cur.year, cur.quarter), can = (MODE === 'demo' || D.dbv >= 26) && (s.next_open || (ME && isReviewer()));
+  if (!can) return `<span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>`;
+  return `<label class="period pqsel${NEXTQ() ? ' nq' : ''}${!NEXTQ() && cur.locked ? ' lock' : ''}" data-tip="Chọn kỳ FC: quý hiện tại hoặc FC quý sau${s.next_open ? '' : ' (chưa mở cho MR)'}"><span class="dt">FC </span><select id="pq-sel" aria-label="Kỳ FC">
+    <option value="cur"${NEXTQ() ? '' : ' selected'}>${qlabel(cur.year, cur.quarter)}${cur.locked ? ' · khoá' : ''}</option><option value="next"${NEXTQ() ? ' selected' : ''}>${qlabel(ny, nq)} · quý sau${s.next_open ? '' : ' (chưa mở)'}</option></select></label>`;
+}
+function pqBanner(s){
+  if (!NEXTQ()) return ''; const c = s._cur;
+  return `<div class="nqban">${ico('cal')}<span><b>FC quý sau ${qlabel(s.year, s.quarter)}</b> · nhập từng tháng × SKU, submit và duyệt riêng với ${qlabel(c.year, c.quarter)}${s.deadline ? ` · hạn ${ddmm(s.deadline)}` : ''}${s.next_open ? '' : ' · <b>chưa mở cho MR</b> (admin mở ở Admin → Cài đặt kỳ)'}. Sang ${qlabel(s.year, s.quarter)} số đã nhập giữ nguyên để sửa tiếp.</span><button class="btn sm" id="pq-back">Về ${qlabel(c.year, c.quarter)}</button></div>`;
+}
+async function pqSwitch(v){ if (VIEW.pq === v) return; await flushSaves(); VIEW.pq = v; TAB_ANIM = true; if (VIEW.tab === 'admin' && v === 'next') VIEW.tab = 'fc'; await refreshData(false); window.scrollTo({top: 0}); }
 function notifItems(){
   const it = [];
+  try { const s = D.settings; if (!NEXTQ() && s.next_open && (MODE === 'demo' || D.dbv >= 26)){ const [y, q] = nextYQ(s.year, s.quarter); it.push({k: 'nq', btn: 'Nhập FC ' + qlabel(y, q), ic: 'cal', c: 'info', t: `Đã mở FC quý sau ${qlabel(y, q)}`, d: `Nhập trước từng tháng × SKU${s.next_deadline ? ', hạn ' + ddmm(s.next_deadline) : ''}. Sang quý mới số giữ nguyên.`, go: () => { VIEW.tab = 'fc'; pqSwitch('next'); }}); } } catch(e){}
   try { if (dupOn()){ const l = dupScope().filter(x => x.status === 'open'); if (l.length) it.push({k: 'dup', btn: 'Xem đơn', ic: 'alert', c: 'warn', t: `${l.length} đơn nghi trùng trong raw`, d: 'Cùng account, SKU, số lượng trong 1 ngày. MR / RFFM xác nhận trước khi chốt số.', go: () => dupDialog()}); } } catch(e){}
   try { const n = lstLateN(); if (n) it.push({k: 'ls', btn: 'Mở Listing', ic: 'list', c: 'bad', t: `${n} BV quá ngày listing dự kiến`, d: 'Chưa listing dù đã qua ngày dự kiến. Cập nhật trạng thái hoặc dời ngày.', go: () => { VIEW.tab = 'ls'; VIEW.lstF = 'late'; render(); }}); } catch(e){}
   try { (wkAlert() || []).filter(a => !a.seen && a.late + a.miss).forEach(a => it.push({k: 'wk', btn: 'Xem FC tuần', ic: 'bell', c: 'warn', t: `FC tuần ${teamName(a.team)}: ${a.late} trễ · ${a.miss} chưa nộp`, d: `Hạn ${a.cfg.short} ${vnDm(a.due)}`, go: () => { VIEW.tab = 'dash'; VIEW.dTab = 'wk'; render(); }})); } catch(e){}
@@ -2746,16 +2776,17 @@ function render(){
     <nav class="tabs" aria-label="Menu chính">${tabs.map(([k, l]) => `<button class="tab ${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? 'on' : ''}" data-tab="${k}"${VIEW.tab === k || (k === 'tool' && isTool(VIEW.tab)) ? ' aria-current="page"' : ''}>${ico(TAB_IC[k])}<span class="tl">${tabLbl(k, l)}</span></button>`).join('')}<span class="fabslot" hidden></span><span class="tind" aria-hidden="true"></span></nav>
     ${wkOn() ? `<div class="sfoot"><b>Hạn FC tuần</b><div>${esc(wkDlText().replace(/^\s*·\s*(hạn\s*)?/i, ''))}</div></div>` : ''}</aside>
     <div class="smain"><header class="top"><div class="brand"><span class="lg">${esc(CFG.APP_NAME)}</span><span class="sm">${esc(CFG.APP_NAME.split(' ').slice(0, 2).join(' '))}</span></div><span class="br"></span>
-    <div class="chips"><span class="period ${s.locked ? 'lock' : ''}"${wkOn() ? ` data-tip="${esc(wkDlTip())}"` : ''}><span class="dt">FC </span>${qlabel(s.year, s.quarter)}${s.locked ? ' · ĐÃ KHOÁ' : ''}</span>${teamSelHtml()}${asofChipHtml()}</div>
+    <div class="chips">${pqChipHtml(s)}${teamSelHtml()}${NEXTQ() ? '' : asofChipHtml()}</div>
     <div class="gsearch"><span class="gsi">${ico('search')}</span><input type="search" id="gs-q" placeholder="Tìm account, mã KH${isReviewer() ? ', MR' : ''}" aria-label="Tìm account" autocomplete="off"><div class="gsres" id="gs-res" hidden></div></div>
     <div class="who"><button class="ibtn rf" id="refresh" aria-label="Làm mới" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="t">${hhmm(LOADED_AT)}</span></button>
       <button class="ibtn gsb" id="gs-btn" aria-label="Tìm account" aria-expanded="false">${ico('search')}</button><div class="nwrap"><button class="ibtn" id="bell" aria-label="Thông báo${nts.length ? ': ' + nts.length + ' việc' : ''}" aria-expanded="false">${ico('bell')}${nts.length ? `<span class="dot">${nts.length}</span>` : ''}</button><div class="npop" id="npop" hidden></div></div>
       <details class="umenu"><summary aria-label="Tài khoản"><span class="avt">${avt}</span><span class="me"><b>${esc(ME.rep_name)}</b><span class="rl">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span>${ico('chev')}</summary>
       <div class="umenu-b"><button class="mi mob" id="refresh2">${ico('refresh')} Làm mới · ${hhmm(LOADED_AT)}</button>${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
-    <main>${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
+    <main>${pqBanner(s)}${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
   $$('.tab').forEach(b => b.onclick = () => { if (VIEW.tab !== b.dataset.tab) TAB_ANIM = true; VIEW.tab = b.dataset.tab; render(); window.scrollTo({top: 0}); });
   tabInd(); if (TAB_ANIM){ TAB_ANIM = false; const m = $('main'); if (m){ m.classList.add('tabin'); setTimeout(() => m.classList.remove('tabin'), 400); } }
+  $('#pq-sel') && ($('#pq-sel').onchange = e => pqSwitch(e.target.value)); $('#pq-back') && ($('#pq-back').onclick = () => pqSwitch('cur'));
   $('#wkban').onclick = onWkBanner; wkSchedule(); dupBind(); $('#asmr') && ($('#asmr').onclick = toggleAsMR);
   $('#logout').onclick = async () => { await flushSaves(); await STORE.signOut(); renderLogin(); };
   $('#chpw') && ($('#chpw').onclick = () => passwordDialog(false));
@@ -2805,7 +2836,7 @@ function fcKpiHtml(rep){
   return `<div class="kstrip">
     <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
     <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${kvTr(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
-    <div class="kc"><div class="kl">Act. QTD · đến ${asof}</div><div class="kv">${kvTr(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
+    <div class="kc"><div class="kl">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}</div><div class="kv">${kvTr(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
     <div class="kc"><div class="kl">Growth FC</div><div class="kv">${grHtml(a.gLy)}<span class="ks">vs LYSP</span></div><div class="kd">${grHtml(a.gQ)} vs ${P[3].label}</div></div>
     <div class="kc kto"><div class="kl">Việc cần xử lý</div>${todo.length ? todo.map(x => `<div>${x}</div>`).join('') : '<div class="kv"><span class="gr up">' + ico('check') + ' Không có</span></div>'}</div>
     ${more}</div>`;
@@ -4088,7 +4119,7 @@ function rbTgtDialog(){
 // Chỉ admin ghi; quý đã nạp số SFE (có Actual) thì giữ số SFE, không ghi đè.
 let RB_SNAP_KEY = '';
 async function rbAutoSnap(){
-  if (MODE !== 'cloud' && MODE !== 'demo') return; if (!isAdmin() || !incOn() || !D || !ALLROWS) return;
+  if (MODE !== 'cloud' && MODE !== 'demo') return; if (!isAdmin() || !incOn() || !D || !ALLROWS || NEXTQ()) return;
   const pk = pkey(+D.settings.year, +D.settings.quarter), P = pk + '-RB', cur = (D.qTgt || []).filter(t => t.period === P);
   if (cur.some(t => /#ACT$/.test(t.sku))) return;
   const m = new Map(), add = (k, v) => m.set(k, (m.get(k) || 0) + v);
@@ -4327,7 +4358,7 @@ function nlStripHtml(rows, o = {}){
     <div class="kc ksku"><div class="kl">Theo SKU (box)</div>${skus.length ? skus.map(([sku, x]) => `<div class="kq" data-tip="${esc(sku)}\n${MS.map((m, i) => `${mlabel(D.settings.year, m)}: ${nf0.format(Math.round(x.boxM[i]))} box`).join('\n')}"><span>${esc(nlSku(sku))}</span><b>${nf0.format(Math.round(x.box))}</b></div>`).join('') : '<div class="kv">–</div>'}</div>
     <div class="kc"><div class="kl">BV / phòng khám có FC</div><div class="kv">${a.accFC.size}<span class="ks">/ ${a.acc.size}</span></div><div class="kd">${o.dash ? `${a.repsFC.size}/${o.nRep} MR đã có FC` : nEmpty ? `${nEmpty} BV chưa nhập FC` : a.acc.size ? 'Đã nhập đủ' : 'Chưa thêm BV nào'}</div></div>
     <div class="kc kseg"><div class="kl">Theo type BV</div>${bar}<div class="kd">${mix.map(([k, s]) => `<span class="segl"><i class="${k || 'none'}"></i>${segName(k)} ${pct(s.fcv / tot)}</span>`).join('') || 'Chưa có FC'}</div></div>
-    <div class="kc"><div class="kl">Act. QTD · đến ${asof}</div><div class="kv">${a.act[4] ? nlBig(a.act[4]) : '–'}</div><div class="kd">${a.act[4] ? `${nf0.format(Math.round(a.qtdBox))} box · ${pct(a.act[4] / tot)} FC quý` : 'Chưa có đơn'}</div></div>
+    <div class="kc"><div class="kl">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}</div><div class="kv">${a.act[4] ? nlBig(a.act[4]) : '–'}</div><div class="kd">${a.act[4] ? `${nf0.format(Math.round(a.qtdBox))} box · ${pct(a.act[4] / tot)} FC quý` : 'Chưa có đơn'}</div></div>
   </div>`;
 }
 const nlModeSw = ts => `<div class="dnav fcmode" role="tablist" aria-label="Nhóm sản phẩm"><button role="tab" data-fm="im" aria-selected="${VIEW.fcMode !== 'nl'}" class="${VIEW.fcMode === 'nl' ? '' : 'on'}" data-tip="Sản phẩm đang bán, có target">In-market</button><button role="tab" data-fm="nl" aria-selected="${VIEW.fcMode === 'nl'}" class="${VIEW.fcMode === 'nl' ? 'on' : ''}" data-tip="${esc(`Chưa có target: ${nlBrands(ts)}`)}">New launch</button></div>`;
@@ -4912,7 +4943,7 @@ const vnDm = t => { const p = vnP(t); return `${two(p.d)}/${two(p.m)}`; };
 const vnWhen = t => `${vnHm(t)} ${DOW_S[vnP(t).dow]} ${vnDm(t)}`;   // 09:12 T3 17/11
 const durTxt = m => m < 60 ? `${m} phút` : m < 1440 ? `${Math.floor(m / 60)}h${m % 60 ? two(m % 60) : ''}` : `${Math.floor(m / 1440)} ngày${Math.floor(m % 1440 / 60) ? ' ' + Math.floor(m % 1440 / 60) + 'h' : ''}`;
 const isCFO = () => !!(ME && ME.cfo && ME.role === 'MR');
-const wkOn = () => MODE === 'demo' || (!!D && D.dbv >= 13);
+const wkOn = () => !NEXTQ() && (MODE === 'demo' || (!!D && D.dbv >= 13));   // 4.49: FC quý sau không có FC tuần
 const canWk = () => wkOn() && (isReviewer() || isCFO());
 const wkTeams = () => isCFO() ? myTeams() : vTeams();
 function wkCfg(team){
@@ -5324,7 +5355,7 @@ function ovHeroHtml(c){
     <section class="card ovc ovmain"><div class="ovh"><h2>Tổng quan ${P[4].label}</h2><span class="grow"></span>${VIEW.dRep || VIEW.dBrand || VIEW.dCh ? `<span class="sub">đang lọc: ${esc([VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '))}</span>` : ''}</div>
       <div class="ovk">
         <a href="#" class="ovt" data-go="mr"><span class="l">FC quý <span aria-hidden="true">↗</span></span><span class="v">${fv}<small>${fu}</small></span><span class="d"><span>Target <b>${tv} ${tu}</b></span><span class="${achClass(a.ach)}-t">%Ach ${pct1(a.ach)}</span></span></a>
-        <a href="#" class="ovt" data-go="risk" data-lv="hm"><span class="l">Act. QTD · đến ${ASOF_DM} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span><span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>
+        <a href="#" class="ovt" data-go="risk" data-lv="hm"><span class="l">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + ASOF_DM} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span><span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>
         <a href="#" class="ovt" data-go="mr"><span class="l">${esc(L.fc)} <span aria-hidden="true">↗</span></span><span class="v">${y.filled ? yv : '–'}<small>${y.filled ? yu : ''}</small></span><span class="d"><span>vs ${esc(L.ly)}</span>${grHtml(y.g)}</span></a>
       </div>
       <div class="ovch"><div class="ovcl"><div class="ovst">FC và sales theo tháng</div><a href="#" class="ovpill" data-go="mr">Xem By MR ↗</a>
@@ -5367,7 +5398,7 @@ function wkhVal(team, day, reps, brands){ const l = (D.wkHist || []).filter(x =>
 // Admin: dựng lại các mốc đã qua còn thiếu trong bảng (1 lần mỗi phiên)
 let WKH_FIX = '';
 async function wkhBackfill(){
-  if (!wkhOn() || !isAdmin() || !ALLROWS || !STORE.saveWkHist) return; const now = Date.now();
+  if (!wkhOn() || NEXTQ() || !isAdmin() || !ALLROWS || !STORE.saveWkHist) return; const now = Date.now();
   const miss = TEAMS.flatMap(t => wkCloses(t, now).filter(c => c.at < now - 10 * 60e3 && !(D.wkHist || []).some(x => x.team === t && x.day === c.day)).map(c => ({...c, team: t})));
   if (!miss.length) return; const sig = PK + miss.map(c => c.team + c.day).join(); if (sig === WKH_FIX) return; WKH_FIX = sig;
   try { const H = await wkhHist(), out = [];
@@ -5376,7 +5407,7 @@ async function wkhBackfill(){
     if (out.length){ await STORE.saveWkHist(out); D.wkHist = (D.wkHist || []).concat(out.filter(x => !(D.wkHist || []).some(z => z.team === x.team && z.day === x.day && z.rep_name === x.rep_name && z.brand === x.brand))); console.info('fc_wk_hist rebuild', out.length); }
   } catch(e){ WKH_FIX = ''; console.warn('wkhBackfill', e); }
 }
-const trendCard = () => `<section class="card ovc ovtrend"><div class="ovh"><h2>FC ${P[4].label} qua các tuần</h2><span class="grow"></span><span class="sub" id="tr-d"></span></div><div id="tr-c" class="trc"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>`;
+const trendCard = () => NEXTQ() ? '' : `<section class="card ovc ovtrend"><div class="ovh"><h2>FC ${P[4].label} qua các tuần</h2><span class="grow"></span><span class="sub" id="tr-d"></span></div><div id="tr-c" class="trc"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>`;
 async function trendMount(sel, a){
   const box = $('#tr-c'); if (!box) return; const now = Date.now();
   const teams = [...new Set(sel.map(r => r.team))], reps = new Set(sel.map(r => r.rep_name)), brands = new Set(sel.map(r => r.brand)), exact = !VIEW.dCh;
@@ -6772,6 +6803,9 @@ function viewAdmin(){
         <div class="fld"><label for="s-y">Kỳ FC</label><div class="fctl"><input type="number" id="s-y" value="${s.year}" style="width:84px" aria-label="Năm"><span>Quý</span><select id="s-q" aria-label="Quý">${[1, 2, 3, 4].map(q => `<option ${q === +s.quarter ? 'selected' : ''}>${q}</option>`).join('')}</select></div></div>
         <div class="fld"><label for="s-d">Deadline submit</label><div class="fctl"><input type="date" id="s-d" value="${s.deadline || ''}"></div></div>
         <div class="fld full"><label class="ck"><input type="checkbox" id="s-l" ${s.locked ? 'checked' : ''}> Khoá nhập (MR chỉ xem)</label></div>
+        ${MODE === 'demo' || D.dbv >= 26 ? (() => { const [ny, nq] = nextYQ(s.year, s.quarter); return `<div class="fld full nqset"><label class="ck"><input type="checkbox" id="s-no" ${s.next_open ? 'checked' : ''}> Mở FC quý sau <b>${qlabel(ny, nq)}</b> cho MR nhập (submit, duyệt riêng)</label>
+          <div class="fctl" style="margin-top:6px"><span>Hạn nhập FC ${qlabel(ny, nq)}</span><input type="date" id="s-nd" value="${s.next_deadline || ''}"></div>
+          <div class="sub" style="margin-top:4px">Khi đổi Kỳ FC sang ${qlabel(ny, nq)}, số MR đã nhập giữ nguyên để sửa tiếp; ô này tự tắt. Target ${qlabel(ny, nq)}: chọn kỳ ${qlabel(ny, nq)} ở ô chọn kỳ trên cùng rồi nạp file target như thường.</div></div>`; })() : ''}
         <div class="fld full"><label for="s-rp">Cảnh báo khi FC lệch TB 2Q</label><div class="fctl"><input type="number" id="s-rp" value="${Math.round(RULE.pct * 100)}" style="width:64px"><span>%, với dòng từ</span><input type="number" id="s-rm" value="${Math.round(RULE.min / 1e6)}" style="width:72px" aria-label="Ngưỡng tr/quý"><span>tr/quý</span></div></div>
         ${TEAMS.map(t => `<div class="fld"><label>${TEAMS.length > 1 ? `REP Group ${esc(teamName(t))}` : 'REP Group'} trong raw</label><div class="fctl"><input type="text" data-rg="${t}" ${t === TEAMS[0] ? 'id="s-t"' : ''} value="${esc(teamInfo(t).team_filter || (t === TEAMS[0] ? s.team_filter : '') || t)}" style="width:100%"></div></div>`).join('')}
         <div class="fld full"><label for="s-x">MR chưa gán nếu tên chứa</label><div class="fctl"><input type="text" id="s-x" value="${esc(s.exclude_keywords || '')}" style="width:100%"></div></div>
@@ -6796,8 +6830,10 @@ function viewAdmin(){
     </div>`;
     { const k = $('#adm .adm > .card'); if (k){ k.insertAdjacentHTML('afterend', onceCardHtml()); onceCardBind(); } }   // 4.25.3: dữ liệu nhập 1 lần
     $('#s-save').onclick = async () => {
-      const ns = {year: num($('#s-y').value), quarter: num($('#s-q').value), deadline: $('#s-d').value || null, locked: $('#s-l').checked, team_filter: $('#s-t').value.trim(), exclude_keywords: $('#s-x').value.trim(), fc_rule_pct: Math.max(5, num($('#s-rp').value)) / 100, fc_rule_min: num($('#s-rm').value) * 1e6};
+      if (NEXTQ()) return toast('Đang ở FC quý sau: về quý hiện tại để đổi cài đặt kỳ');
+      const ns = {year: num($('#s-y').value), quarter: num($('#s-q').value), deadline: $('#s-d').value || null, locked: $('#s-l').checked, ...($('#s-no') ? {next_open: $('#s-no').checked, next_deadline: $('#s-nd').value || null} : {}), team_filter: $('#s-t').value.trim(), exclude_keywords: $('#s-x').value.trim(), fc_rule_pct: Math.max(5, num($('#s-rp').value)) / 100, fc_rule_min: num($('#s-rm').value) * 1e6};
       if (ns.quarter < 1 || ns.quarter > 4 || ns.year < 2020) return toast('Năm/quý không hợp lệ');
+      if ($('#s-no') && (ns.year !== +s.year || ns.quarter !== +s.quarter)){ const [ny, nq] = nextYQ(s.year, s.quarter); if (ns.year === ny && ns.quarter === nq && s.deadline !== undefined && s.next_deadline) ns.deadline = ns.deadline && ns.deadline !== s.deadline ? ns.deadline : s.next_deadline; ns.next_open = false; ns.next_deadline = null; }   // 4.49: sang quý mới: FC quý sau thành quý hiện tại
       try {
         if ((ns.year !== +s.year || ns.quarter !== +s.quarter) && ALLROWS.some(r => r.filled) && !D.archive.some(x => x.period === PK) && await confirmBox(`Lưu bản chốt FC ${P[4].label} trước khi chuyển kỳ? (khuyến nghị, để đo FC accuracy)`)){ const n = await snapshot(); toast(`Đã chốt ${n} dòng FC ${P[4].label}`); }
         await STORE.saveSettings(ns);
@@ -6805,6 +6841,7 @@ function viewAdmin(){
         toast('Đã lưu'); await reload(); } catch(e){ toast('Lỗi: ' + e.message); } };
     $('#u-ad') && ($('#u-ad').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; const L = $('#l-ad'); L.textContent = 'Đang xử lý…';
       try { await importAddresses(fs, m => L.textContent = m); D = await STORE.loadAll(); build(); L.textContent += '\n✓ Xong.'; } catch(err){ L.textContent = '✗ ' + err.message; } e.target.value = ''; });
+    if (NEXTQ()){ const c = $('#s-save') && $('#s-save').closest('.card'); if (c){ $$('input,select,button', c).forEach(x => x.disabled = true); c.insertAdjacentHTML('afterbegin', `<div class="note warn" style="margin-bottom:10px">Đang ở FC quý sau ${qlabel(s.year, s.quarter)}: file target / account nạp ở đây ghi cho ${qlabel(s.year, s.quarter)}. Đổi kỳ, mở / đóng FC quý sau: về ${qlabel(s._cur.year, s._cur.quarter)}.</div>`); } }   // 4.49
     hook('#u-p', '#l-p', (f, log) => importPrices(f, log, it)); for (const t of myTeams()) hook('#u-s' + sid(t), '#l-s' + sid(t), (f, log) => importSalesKeepFC(f, log, t));
     hook('#u-f', '#l-f', (f, log) => importAccounts(f, $('#u-fc').checked, $('#u-del').checked, log, it)); hook('#u-t', '#l-t', (f, log) => importTargets(f, {create: $('#u-tc').checked, sync: $('#u-ts').checked}, log, it)); hook('#u-fcx', '#l-fcx', (f, log) => importFCFile(f, {sync: $('#u-fcs').checked, clear: $('#u-fcz').checked}, log));
     $$('[data-tpl]').forEach(b => b.onclick = () => downloadTemplate(b.dataset.tpl));
