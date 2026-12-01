@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## Bản 4.49.1
+- Dashboard quý sau: brand chưa có FC thì Gr vs LYSP / FY để trống, không ghi −100%.
+
 ## Bản 4.49 – FC quý sau (DB bản 26)
 - Admin → Cài đặt kỳ: "Mở FC quý sau" + hạn nhập. MR thấy thông báo và ô chọn kỳ ở header (Quý hiện tại / Quý sau).
 - FC quý sau: nhập từng tháng × SKU như hiện tại, submit và duyệt riêng; áp đủ quy tắc (ô trống, lệch ratio, lý do lệch TB 2Q). Các phần chỉ thuộc quý hiện tại (FC tuần, chốt 17:00, thưởng) tắt.

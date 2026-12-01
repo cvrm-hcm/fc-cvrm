@@ -2596,7 +2596,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.49';
+const APP_VER = '4.49.1';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4794,6 +4794,7 @@ function fyData(){
   const tot = sumOf('Grand Total', inm, 'tot');
   [...list, tot, ...groups.map(g => g.sub).filter(Boolean)].forEach(o => { o.fc = o.m[0] + o.m[1] + o.m[2]; o.fy = o.ytd + o.fc; o.ach = o.tgt ? o.fc / o.tgt : null; o.gLy = o.ly ? o.fc / o.ly - 1 : null; o.achFY = o.tgtFY ? o.fy / o.tgtFY : null; o.gFY = o.fyLy ? o.fy / o.fyLy - 1 : null; });
   nl.forEach(o => { o.ach = o.gLy = o.achFY = o.gFY = null; });   // New launch: không %Ach / growth
+  if (NEXTQ()) [...list, tot, ...groups.map(g => g.sub).filter(Boolean)].forEach(o => { if (!o.fc) o.gLy = o.gFY = o.achFY = null; });   // 4.49.1: quý sau chưa có FC → không ghi −100%
   const yy = String(Y).slice(-2), MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const mHd = MS.map((m, i) => MST[i] === 'closed' ? `Actual ${MON3[m - 1]}` : MST[i] === 'current' ? `Act. + FC ${MON3[m - 1]}` : `FC ${MON3[m - 1]}`);
   return {list, groups, nl, tot, Y, Q, yy, rep, mHd, ts, title: `Forecast Q${Q}-${Y}`, cur: `Q${Q}'${yy}`, ly: `Q${Q}'${String(Y - 1).slice(-2)}`, ytdLb: Q > 1 ? `Q${Q - 1}'${yy}` : '', asof: ASOF_DM};
