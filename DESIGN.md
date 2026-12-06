@@ -104,11 +104,15 @@ Số luôn `tabular-nums`.
 
 **Bảng FC Input (máy tính)**: Lý do và Note chung 1 cột "Lý do · Note" (select trên, Note dưới); 1280–1480 tiêu đề Gr xuống 2 dòng; bảng không cuộn ngang ở 1280–1440.
 
-**Hộp duyệt FC (4.51)**: tiêu đề "Duyệt FC … của MR?", lưới 3×2 ô tile (FC, Target, %Ach, Gap, Gr vs LYSP, Đã nhập), dòng xác nhận đã kiểm, nút Hủy · Duyệt & mở MR tiếp · Duyệt. Còn việc chưa xong thì không có nút Duyệt, chỉ có danh sách việc + Trả lại kèm danh sách.
+**Bỏ duyệt / trả lại (4.53, user chốt 06/12/2026)**: FC chỉ còn 2 trạng thái: Chưa nộp (xám) · Đã nộp hh:mm (xanh `#e3f3ea` / `#1f7a45`); đã sửa sau khi nộp thì chip peach "đã sửa sau khi nộp". Không có nút Duyệt / Trả lại / Mở lại. Trong ô chọn MR: ○ = chưa nộp FC tuần (tuần trước trễ hoặc còn < 24 giờ tới hạn).
 
-**Trạng thái MR (pill)**: Chờ duyệt nền peach `#fdf1e4` chữ `#8a3a12` · Đã duyệt `#e3f3ea` / `#1f7a45` · Trả lại `#fdecea` / `#a12a22` · Chưa submit `#eef1f6` / `#4a5566`. Trong ô chọn MR dùng ký hiệu ● chờ duyệt / ✓ đã duyệt / ↩ trả lại.
+**FC tuần (4.53)**: 1 trang trả lời 3 câu của RFFM: ai nộp đúng giờ, FC đổi bao nhiêu so với mốc tuần trước, đổi ở MR / brand / account nào.
+- Mốc tuần = FC chốt **17:00 ngày hạn**. Δ = số tuần này (chốt 17:00, hoặc số hiện tại nếu chưa tới 17:00) − chốt 17:00 tuần trước. Tuần đầu quý: "–".
+- Thứ tự: chip tuần → 4 KPI (Nộp đúng giờ · Trễ / chưa nộp · FC chốt + %Ach + gap · Δ vs chốt trước, tách sửa số / sales khác) → tên MR trễ (giờ nộp, + số phút) / chưa nộp → chip lọc (Tất cả · FC giảm · Trễ/chưa nộp · Dưới 90%) → bảng MR → Δ theo brand (gập được) → Account đổi số (gập được) → chart FC qua các tuần.
+- Bảng MR: Chốt trước · Chốt này · Δ (dòng dưới Δ%) · Sửa số · %Ach · Brand đổi nhiều nhất · Cả quý đúng/trễ/không. Mặc định sắp Δ tăng dần (giảm nhiều lên đầu); ▸ mở brand + account đổi số. Δ |v| < 0.5 tr hiện "0" xám.
+- Nút: Copy Zalo (tin nhắn nhóm), Copy slide (TSV tr VND), Excel (MR · MR×brand · Brand · Account).
 
-**Bảng By MR**: tiêu đề cột là nút sắp xếp (▲▼ + aria-sort), hàng chip lọc trạng thái phía trên, nút Duyệt / Trả lại cuối dòng. Điện thoại: thẻ từng MR (tên + pill, 4 số, nút to).
+**Bảng By MR (4.53)**: chỉ số hiện tại vs target (Target · FC · %Ach FC · %Ach QTD · Gr · FY · Nhập FC), mặc định sắp %Ach QTD tăng dần, không còn trạng thái / Δ / nút duyệt. Điện thoại: thẻ từng MR (tên, FC, %Ach, Gr LYSP, %Ach QTD).
 
 **Kênh New launch**: Tender `#2f4f8f` · Self-pay `#0e8a7d` · Clinic `#8a5cc4` · chưa gán `#b8c0cf`. Thẻ "Theo kênh × tháng": cột chồng theo tháng bên trái, bảng kênh → SKU bên phải, nút đổi Box / tr VND.
 

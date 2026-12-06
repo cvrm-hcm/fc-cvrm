@@ -1568,6 +1568,17 @@ i.ch-Tender{background:#2f4f8f}i.ch-Selfpay{background:#0e8a7d}i.ch-Clinic{backg
 .kwrap .ovh{margin-bottom:10px}
 @media (min-width:761px){.att.mra{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:761px) and (max-width:1320px){#fc-body .t{font-size:12px}#fc-body .t td.stick{min-width:140px}#fc-body .t td.stick .chip{font-size:10.5px}}   /* 4.51 (R17): Cả team không cuộn ngang ở 1280 */
+
+/* 4.53: FC tuần */
+.wkt2 td,.wkt2 th{white-space:nowrap}.wkt2 td .sub{font-size:11px;line-height:1.3}.wkt2 tr.wkr td{vertical-align:top}.wkt2 tr.wkr.on td{background:#f6f9fe}
+.wkxt{border:0;background:none;color:var(--ink3);cursor:pointer;padding:0 2px;font:inherit}.wkxt.lnk{color:var(--acc);font-weight:600;padding:0 0 0 6px}
+tr.wkx td{background:#f6f9fe;white-space:normal}.wkxb{display:flex;flex-direction:column;gap:6px;padding:2px 0 6px}.wkxb>div{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.wkxi{white-space:nowrap}.wkacc{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.wkacc td.nt{white-space:normal;min-width:220px}.wkacc h4{margin:0 0 6px;font-size:14px}
+@media (max-width:1100px){.wkacc{grid-template-columns:1fr}}
+details.wkdet>summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;gap:8px;align-items:center}details.wkdet>summary::-webkit-details-marker{display:none}
+details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open]>summary::before{content:"▾"}details.wkdet[open]>summary{margin-bottom:10px}
+.mrc.wkc .mrk{grid-template-columns:repeat(4,minmax(0,1fr))}.mrc.wkc table{margin-top:8px}
+.wktw{max-height:none}
 </style>
 </head>
 <body>
@@ -1684,7 +1695,12 @@ const typeLabel = t => TYPE_LABEL[t] || 'Chưa rõ type';
 const typeSort = (x, y) => { const i = v => { const k = ['gov', 'priv', 'clinic'].indexOf(v); return k >= 0 ? k : 9; }; return i(x) - i(y); };
 const OTHER = REASONS[REASONS.length - 1];
 const DEMO_NOTES = ['Gap thầu, chờ kết quả thầu T12', '', '', 'Tồn kho BV ~2,000 hộp, sell-out chậm', '', '', '', 'Vượt quỹ BHYT, Khoa Dược tạm khoá thuốc đến hết T11', '', '', 'Gx trúng thầu, BS chuyển toa một phần', '', '', 'Thầu mới, first order est. T11', '', '', ''];
-const STATUS = {draft: ['Chưa submit', 'no'], submitted: ['Đã submit · chờ duyệt', 'sb'], approved: ['Đã duyệt', 'ok'], returned: ['Trả lại', 'no']};
+const STATUS0 = {draft: ['Chưa submit', 'no'], submitted: ['Đã submit · chờ duyệt', 'sb'], approved: ['Đã duyệt', 'ok'], returned: ['Trả lại', 'no']};
+/* 4.53 (user 06/12): bỏ duyệt / trả lại. RFFM chỉ theo dõi MR nộp FC tuần đúng giờ theo giờ submit. Trạng thái FC còn: Chưa nộp / Đã nộp.
+   DB bản 28 chuyển approved / returned cũ về submitted (không ghi thêm lượt nộp). DB cũ (< 28) giữ luồng duyệt để MR đã duyệt không bị kẹt. */
+const APPR = () => !!(typeof D !== 'undefined' && D) && MODE !== 'demo' && !(D.dbv >= 28);
+const STATUS1 = {draft: ['Chưa nộp', 'no'], submitted: ['Đã nộp', 'ok'], approved: ['Đã nộp', 'ok'], returned: ['Đã nộp', 'ok']};
+const STATUS = new Proxy({}, {get: (o, k) => (APPR() ? STATUS0 : STATUS1)[k]});
 function achClass(a){ if (a === null || a === undefined) return ''; return a >= 1 ? 'good' : (a < 0.8 ? 'bad' : 'mid'); }
 // % đạt target: nhãn có thanh tiến độ (KHÔNG dùng mũi tên để không lẫn với tăng trưởng)
 function achHtml(a, cls){ if (a === null || a === undefined || !isFinite(a)) return '<span class="muted">–</span>'; const c = cls || achClass(a); const w = Math.max(0, Math.min(100, a * 100)); return `<span class="ach ${c}" data-tip="%Ach ${pct1(a)}"><span class="ab"><i style="width:${w}%"></i></span>${pct1(a)}</span>`; }
@@ -2066,7 +2082,7 @@ function seedDemo(){
     const px = prices.find(x => /^XARELTO 15/.test(x.sku)) || prices[0], pa = prices.find(x => /^ADALAT/.test(x.sku));
     [[8, px, 6, '2026-08-27'], [9, px, 10, '2026-09-24'], [10, px, 8, '2026-10-29'], [10, pa, 20, '2026-10-15'], [11, px, 4, '2026-11-06']].forEach(([mo, pr, q, d]) => { if (pr) sales.push({cust_code: '30188801', sku: pr.sku, year: 2026, month: mo, qty: q, value: q * num(pr.price), last_date: d}); }); }
   // Nộp FC tuần demo (bản 4.19): hạn WHC 13:00 T2, CVRM 13:00 T3, theo dõi 6 tuần gần nhất (tính theo ngày mở demo); CFO: 1 MR mỗi team
-  const wlog = [], snaps = [];
+  const wlog = [], snaps = [], hist = [];
   { let s4 = 20261113; const r4 = () => (s4 = (s4 * 1664525 + 1013904223) % 4294967296) / 4294967296;
     const now = Date.now(), H = 36e5, W = 7 * 864e5, from = new Date(now - 6 * W + 7 * H).toISOString().slice(0, 10);
     teams.forEach(t => Object.assign(t, {wk_dow: t.team === 'WHC' ? 1 : 2, wk_time: '13:00', wk_from: from}));
@@ -2087,8 +2103,12 @@ function seedDemo(){
       o.tgt += targets.filter(x => x.cust_code === m.cust_code && x.sku === m.sku).reduce((t, x) => t + x.value, 0) * rt;
       o.act_ly += sq(m.cust_code, m.sku, 2025, 4) * rt; o.act_lq += sq(m.cust_code, m.sku, 2026, 3) * rt; o.act_qtd += sq(m.cust_code, m.sku, 2026, 4) * rt; by.set(k, o); }
     const last = new Map(); wlog.filter(e => e.status === 'submitted').forEach(e => last.set(e.rep_name, e.at));
-    by.forEach(o => snaps.push({...o, fcv: Math.round(o.fcv), tgt: Math.round(o.tgt), act_ly: Math.round(o.act_ly), act_lq: Math.round(o.act_lq), act_qtd: Math.round(o.act_qtd), at: last.get(o.rep_name), by_email: ''})); }
-  return {settings, members, prices, mapping, sales, seen, archive, teams, customers, merges, tenders, tupc, wlog, snaps, targets: {[pkey(2026, 4)]: targets, '2026FY': tgtFY}, fc: {[pkey(2026, 4)]: fc}, subs: {[pkey(2026, 4)]: subs}, nextId: id};
+    by.forEach(o => snaps.push({...o, fcv: Math.round(o.fcv), tgt: Math.round(o.tgt), act_ly: Math.round(o.act_ly), act_lq: Math.round(o.act_lq), act_qtd: Math.round(o.act_qtd), at: last.get(o.rep_name), by_email: ''}));
+    // 4.53: lịch sử sửa FC giả lập (3 tuần gần nhất) để FC tuần có Δ giữa các mốc 17:00
+    for (const m of mapping){ const f = fc[m.id]; if (!f || hist.length >= 300 || r4() > .25) continue; const k = r4() < .6 ? 1.05 + r4() * .4 : .7 + r4() * .25, at = now - (2 + r4() * 19) * 864e5, sc = v => v === null || v === undefined || v === '' ? v : Math.max(0, Math.round(num(v) * k));
+      hist.push({period: pkey(2026, 4), mapping_id: m.id, old_m1: sc(f.m1), old_m2: sc(f.m2), old_m3: sc(f.m3), new_m1: f.m1 ?? null, new_m2: f.m2 ?? null, new_m3: f.m3 ?? null, changed_by: (members.find(x => x.rep_name === m.rep_name) || {}).email || m.rep_name, changed_at: new Date(at).toISOString()}); }
+    hist.sort((x, y) => x.changed_at.localeCompare(y.changed_at)); }
+  return {hist, settings, members, prices, mapping, sales, seen, archive, teams, customers, merges, tenders, tupc, wlog, snaps, targets: {[pkey(2026, 4)]: targets, '2026FY': tgtFY}, fc: {[pkey(2026, 4)]: fc}, subs: {[pkey(2026, 4)]: subs}, nextId: id};
 }
 
 /* =========================================================
@@ -2611,7 +2631,8 @@ function scopeData(){
   D.wlog = (D.wlog || []).filter(e => !e.rep_name || seeR.has(e.rep_name)); D.snaps = (D.snaps || []).filter(s => seeR.has(s.rep_name));
 }
 var RB_T = 0;
-function build(){ clearTimeout(RB_T); RB_T = setTimeout(() => { rbAutoSnap(); snapAutoFix(); wkhBackfill(); }, 4000); build0(); rtStart(); }
+function build(){ if (!APPR() && D && D.subs) for (const k in D.subs){ const x = D.subs[k]; if (x && (x.status === 'approved' || x.status === 'returned')) D.subs[k] = {...x, status: 'submitted'}; }   // 4.53: không còn duyệt
+  clearTimeout(RB_T); RB_T = setTimeout(() => { rbAutoSnap(); snapAutoFix(); wkhBackfill(); }, 4000); build0(); rtStart(); }
 /* 4.45: đồng bộ tức thì. Admin / RFFM / MR cùng địa bàn lưu FC → database đẩy dòng vừa đổi về các máy đang mở (1–2 s), app ghép số vào
    đúng dòng: ô người đang gõ dở (chưa lưu) giữ nguyên, các ô khác lấy số mới; đang không gõ thì vẽ lại màn hình, đang gõ thì chỉ cập nhật
    các ô khác + tổng. Thay đổi của chính mình bỏ qua. Dòng chưa có trên máy (mapping mới) → tải lại đầy đủ như cũ. */
@@ -2804,6 +2825,7 @@ function accuracy(pk, brand){
   return {reps: [...by.values()].map(fin).sort((a, b) => (b.acc ?? -1) - (a.acc ?? -1)), tot: fin(T)};
 }
 function statusChip(rep){ const st = repStatus(rep); const s = D.subs[rep] || {}; const [t, c] = STATUS[st];
+  if (!APPR()){ const ea0 = st === 'submitted' && editedAfter(rep); return `<span class="chip ${st === 'draft' ? 'no' : ea0 ? 'sb' : 'ok'}" data-tip="${esc(st === 'draft' ? 'Chưa Submit FC quý này' : `Submit gần nhất ${fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa số sau khi nộp: bấm Submit để nộp bản mới' : ''}`)}">${st === 'draft' ? 'Chưa nộp' : 'Đã nộp'}<span class="dt">${st === 'draft' ? '' : ' ' + fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa sau khi nộp' : ''}</span>${ea0 ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
   const time = st === 'draft' ? '' : ' ' + fmtTime(st === 'approved' || st === 'returned' ? s.reviewed_at : s.submitted_at);
   const ea = (st === 'submitted' || st === 'approved') && editedAfter(rep) ? ' · có sửa sau submit' : '';
   return `<span class="chip ${c}" ${s.review_note ? `data-tip="${esc(s.review_note)}"` : ''}>${t}<span class="dt">${time}${ea}</span>${ea ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
@@ -2858,7 +2880,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.52';
+const APP_VER = '4.53';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2975,7 +2997,7 @@ function pqChipHtml(s){
 }
 function pqBanner(s){
   if (!NEXTQ()) return ''; const c = s._cur;
-  return `<div class="nqban">${ico('cal')}<span><b>FC quý sau ${qlabel(s.year, s.quarter)}</b> · nhập từng tháng × SKU, submit và duyệt riêng với ${qlabel(c.year, c.quarter)}${s.deadline ? ` · hạn ${ddmm(s.deadline)}` : ''}${s.next_open ? '' : ' · <b>chưa mở cho MR</b> (admin mở ở Admin → Cài đặt kỳ)'}. Sang ${qlabel(s.year, s.quarter)} số đã nhập giữ nguyên để sửa tiếp.</span><button class="btn sm" id="pq-back">Về ${qlabel(c.year, c.quarter)}</button></div>`;
+  return `<div class="nqban">${ico('cal')}<span><b>FC quý sau ${qlabel(s.year, s.quarter)}</b> · nhập từng tháng × SKU, submit riêng với ${qlabel(c.year, c.quarter)}${s.deadline ? ` · hạn ${ddmm(s.deadline)}` : ''}${s.next_open ? '' : ' · <b>chưa mở cho MR</b> (admin mở ở Admin → Cài đặt kỳ)'}. Sang ${qlabel(s.year, s.quarter)} số đã nhập giữ nguyên để sửa tiếp.</span><button class="btn sm" id="pq-back">Về ${qlabel(c.year, c.quarter)}</button></div>`;
 }
 async function pqSwitch(v){ if (VIEW.pq === v) return; await flushSaves(); VIEW.pq = v; TAB_ANIM = true; if (VIEW.tab === 'admin' && v === 'next') VIEW.tab = 'fc'; await refreshData(false); window.scrollTo({top: 0}); }
 function notifItems(){
@@ -2995,7 +3017,7 @@ function notifItems(){
     for (const [who, o] of by){ const key = 'fcapp_edseen_' + PK + '_' + who; if ((lsGet(key) || '') >= o.at) continue;
       it.push({k: 'ed', btn: 'Xem', ic: 'edit', c: 'info', t: `${who} đã sửa ${o.n} dòng FC của bạn`, d: 'Lúc ' + fmtTime(o.at) + '. Bấm để xem lịch sử chỉnh sửa.', go: () => { lsSet(key, o.at); VIEW.tab = 'dash'; VIEW.dTab = 'ov'; render(); }}); } } } catch(e){}
   // 4.51 (R1/BA-05): RFFM / admin: MR chờ duyệt
-  try { if (isReviewer() && !asMR() && !NEXTQ()){ const reps = [...new Set(ROWS.map(r => r.rep_name))].filter(r => repStatus(r) === 'submitted'); if (reps.length){ const ok = reps.filter(r => !reviewIssues(r).length);
+  try { if (APPR() && isReviewer() && !asMR() && !NEXTQ()){ const reps = [...new Set(ROWS.map(r => r.rep_name))].filter(r => repStatus(r) === 'submitted'); if (reps.length){ const ok = reps.filter(r => !reviewIssues(r).length);
     it.unshift({k: 'rv', btn: 'Duyệt', ic: 'check', c: 'warn', t: `${reps.length} MR chờ duyệt FC ${P[4].label}`, d: ok.length < reps.length ? `${ok.length} sẵn sàng duyệt · ${reps.length - ok.length} cần MR sửa / submit lại` : reps.slice(0, 4).join(', ') + (reps.length > 4 ? '…' : ''), go: () => { VIEW.tab = 'dash'; VIEW.dTab = 'mr'; VIEW.mrF = 'pending'; render(); }}); } } } catch(e){}
   return it;
 }
@@ -3014,7 +3036,7 @@ function gsBind(){
   const draw = () => { const v = fold(q.value.trim()); if (v.length < 2){ box.hidden = true; return; } cache = cache || accs();
     const hit = cache.filter(a => fold(`${a.name} ${[...a.raw].join(' ')} ${a.mc} ${[...a.codes].join(' ')} ${isReviewer() ? [...a.reps].join(' ') : ''}`).includes(v)).slice(0, 8);
     const mrH = isReviewer() ? [...new Set(ROWS.map(r => r.rep_name))].filter(r => fold(r).includes(v)).slice(0, 3) : [];   // 4.51 (R14): gõ tên MR → mở FC / duyệt
-    box.innerHTML = mrH.map(r => `<button class="gsi-r mr" data-mr="${esc(r)}"><b>${ico('user')} ${esc(r)}</b><span class="sub">${STATUS[repStatus(r)][0]} · mở FC${repStatus(r) === 'submitted' ? ' để duyệt' : ''}</span></button>`).join('') + (hit.length ? hit.map(a => `<button class="gsi-r" data-mc="${esc(a.mc)}"><b>${esc(a.name)}</b><span class="sub">${esc(a.mc)}${isReviewer() ? ' · ' + esc([...a.reps].join(', ')) : ''}</span></button>`).join('') : '<div class="sub" style="padding:10px 12px">Không thấy account trong địa bàn đang xem.</div>')
+    box.innerHTML = mrH.map(r => `<button class="gsi-r mr" data-mr="${esc(r)}"><b>${ico('user')} ${esc(r)}</b><span class="sub">${STATUS[repStatus(r)][0]} · mở FC${APPR() && repStatus(r) === 'submitted' ? ' để duyệt' : ''}</span></button>`).join('') + (hit.length ? hit.map(a => `<button class="gsi-r" data-mc="${esc(a.mc)}"><b>${esc(a.name)}</b><span class="sub">${esc(a.mc)}${isReviewer() ? ' · ' + esc([...a.reps].join(', ')) : ''}</span></button>`).join('') : '<div class="sub" style="padding:10px 12px">Không thấy account trong địa bàn đang xem.</div>')
       + (selfOn() ? `<button class="gsi-r lk" data-lk="1">${ico('search')} Tra cứu địa bàn cả team: “${esc(q.value.trim())}”</button>` : '');
     box.hidden = false; };
   q.oninput = draw; q.onfocus = draw;
@@ -3039,7 +3061,7 @@ function tabInd(){
 addEventListener('resize', () => { TIND = null; tabInd(); });
 function render(){
   document.body.classList.remove('tbh'); setTimeout(kbSync, 0);   // 4.37.3: đổi trang luôn hiện lại thanh tab
-  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); const tls = toolsOn(); if (tls.length) tabs.push(['tool', 'Tools']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
+  const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' && APPR() ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); const tls = toolsOn(); if (tls.length) tabs.push(['tool', 'Tools']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
   if (VIEW.tab === 'tool') VIEW.tab = (tls.find(t => t.k === VIEW.lastTool) || tls[0] || {k: 'fc'}).k;
   if (!tabs.find(t => t[0] === VIEW.tab) && !tls.some(t => t.k === VIEW.tab)) VIEW.tab = 'fc';
   if (isTool(VIEW.tab)) VIEW.lastTool = VIEW.tab;
@@ -3285,14 +3307,14 @@ function viewFC(){
     if (st === 'returned' && !reo) notes += `<div class="note bad"><b>Trả lại</b>${byN}${atN}: ${esc(sub.review_note || '')}${isOwner ? (lockedNow ? '. Kỳ đang khoá nhập: liên hệ admin mở khoá để sửa.' : '. Sửa lại rồi bấm Submit lại.') : ''}${isOwner && sub.review_note ? ` <button class="lnk" data-findq="${esc(sub.review_note)}">Tìm dòng được nhắc</button>` : ''}</div>`;
     if (reo) notes += `<div class="note"><b>Mở lại để cập nhật</b>${byN}${atN}${sub.review_note && sub.review_note !== REOPEN_NOTE ? ': ' + esc(sub.review_note) : ''}.${isOwner ? ' Cập nhật số rồi bấm Submit lại.' : ''}</div>`;
     if (st === 'approved') notes += `<div class="note good"><b>Đã duyệt</b>${byN}${atN}. FC đã khoá${isAdmin() ? ' (admin vẫn sửa được)' : ''}.</div>`;
-    if (st === 'submitted' && ea) notes += `<div class="note warn">${isOwner ? `<b>Bạn đã sửa sau lần submit lúc ${fmtTime(sub.submitted_at)}.</b> RFFM chưa duyệt được bản mới cho tới khi bạn <b>Submit lại</b>.` : `MR đã sửa sau lần submit lúc ${fmtTime(sub.submitted_at)}. Chờ MR submit lại rồi mới duyệt.`}</div>`;
+    if (st === 'submitted' && ea) notes += `<div class="note warn">${isOwner ? `<b>Bạn đã sửa sau lần submit lúc ${fmtTime(sub.submitted_at)}.</b> ${APPR() ? 'RFFM chưa duyệt được bản mới cho tới khi bạn <b>Submit lại</b>.' : 'Bấm <b>Submit lại</b> để nộp bản mới (tính giờ nộp FC tuần).'}` : `MR đã sửa sau lần submit lúc ${fmtTime(sub.submitted_at)}.${APPR() ? ' Chờ MR submit lại rồi mới duyệt.' : ''}`}</div>`;
     { const se = staffEdits(rep); if (se && (st === 'submitted' || st === 'approved')) notes += `<div class="note">${esc(se.by)} sửa ${se.n} dòng lúc ${fmtTime(se.at)} (sau khi MR submit).</div>`; }
     if (lockedNow) notes += `<div class="note">FC ${P[4].label} đã khoá nhập.</div>`;
     notes += wkMineNote(rep);   // bản 4.19: nhắc hạn nộp FC tuần
     if (editable && (isOwner || isAdmin()) && mine.length && st !== 'approved') acts.push(`<button class="btn pri" id="submit">${st === 'draft' ? 'Submit FC' : 'Submit lại'}</button>`);   // 4.51 (BA-07): FC đã duyệt không Submit lại, dùng Mở lại
-    if (isReviewer() && st === 'submitted'){ const iss = reviewIssues(rep);
+    if (APPR() && isReviewer() && st === 'submitted'){ const iss = reviewIssues(rep);
       acts.push(`<button class="btn ok" data-rv="approved" data-rep="${esc(rep)}"${iss.length ? ` aria-disabled="true" data-tip="${esc('Chưa duyệt được: ' + iss.join(' · '))}"` : ''}>${ico('check')} Duyệt</button>${D.settings.locked ? '' : `<button class="btn danger" data-rv="returned" data-rep="${esc(rep)}">Trả lại</button>`}`); }
-    if (isReviewer() && st === 'approved' && (!D.settings.locked || isAdmin())) acts.push(`<button class="btn" data-rv="returned" data-rep="${esc(rep)}">Mở lại</button>`);   // 4.51 (BA-06): kỳ khoá thì RFFM không trả lại / mở lại
+    if (APPR() && isReviewer() && st === 'approved' && (!D.settings.locked || isAdmin())) acts.push(`<button class="btn" data-rv="returned" data-rep="${esc(rep)}">Mở lại</button>`);   // 4.51 (BA-06): kỳ khoá thì RFFM không trả lại / mở lại
   }
   // New launch (bản 4.9): SKU chưa có target nhập ở phần riêng; nút In-market / New launch cạnh tiêu đề
   const fcTs = team || VIEW.team !== 'ALL' ? vTeams() : [teamOfRep(rep)];
@@ -3306,7 +3328,8 @@ function viewFC(){
   }
   if (nAuto) notes += `<div class="note">App đã tự dời FC theo sales mới ở <b>${nAuto} dòng</b> (dấu ${ico('refresh')}), FC quý giữ nguyên: sales vượt FC tháng thì trừ tháng sau, thấp hơn thì cộng vào tháng còn lại. ${editable || teamEdit ? 'Sửa lại nếu tình hình đặt hàng thay đổi. ' : ''}<a href="#" id="go-auto">Xem các dòng này</a></div>`;
   const cntSt = k => withRows.filter(x => repStatus(x) === k).length;
-  const teamChip = `<span class="chip sb" data-tip="${esc(`Đã submit: ${cntSt('submitted')} · Đã duyệt: ${cntSt('approved')} · Trả lại: ${cntSt('returned')} · Chưa submit: ${cntSt('draft')}`)}">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã submit · ${cntSt('approved')} đã duyệt</span>`;
+  const teamChip = APPR() ? `<span class="chip sb" data-tip="${esc(`Đã submit: ${cntSt('submitted')} · Đã duyệt: ${cntSt('approved')} · Trả lại: ${cntSt('returned')} · Chưa submit: ${cntSt('draft')}`)}">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã submit · ${cntSt('approved')} đã duyệt</span>`
+    : (() => { const ok = wkOn() ? withRows.filter(r => { const w = wkWeeks(r, teamOfRep(r)), c = w[w.length - 1]; return c && c.st === 'ok'; }).length : cntSt('submitted'); return `<span class="chip sb" data-tip="MR đã Submit trong tuần hạn FC đang mở (xem chi tiết ở Dashboard → FC tuần)">${ok}/${withRows.length} MR đã nộp tuần này</span>`; })();
   const mn = MS.map(m => mlabel(D.settings.year, m)), mob = MOBILE();
   if (VIEW.fcHist === undefined) VIEW.fcHist = !!lsGet('fcapp_hist'); if (VIEW.fcKpiOpen === undefined) VIEW.fcKpiOpen = !!lsGet('fcapp_kpi');
   const histBtn = `<button class="btn" id="f-hist" aria-pressed="${!!VIEW.fcHist}" data-tip="Cột sales ${P[0].label}, ${P[1].label}, ${P[2].label}">${VIEW.fcHist ? 'Ẩn' : 'Hiện'} ${P[0].label}–${P[2].label}</button>`;
@@ -3640,7 +3663,7 @@ let EA_SHOWN = '';
 function eaCheck(){ if (ME.role !== 'MR' || repStatus(ME.rep_name) !== 'submitted' || EA_SHOWN === PK || !editedAfter(ME.rep_name)) return; EA_SHOWN = PK;
   const c = $('.stchips'); if (c) c.innerHTML = statusChip(ME.rep_name) + wkMineChip(ME.rep_name);
   const b = $('#submit'); if (b) b.textContent = 'Submit lại';
-  toast('Bạn vừa sửa FC đã submit. RFFM chỉ duyệt được bản mới sau khi bạn bấm Submit lại.', 6000); }
+  toast(APPR() ? 'Bạn vừa sửa FC đã submit. RFFM chỉ duyệt được bản mới sau khi bạn bấm Submit lại.' : 'Bạn vừa sửa FC đã nộp. Bấm Submit lại để nộp bản mới.', 6000); }
 // 4.51 (BA-08): admin sửa FC đã duyệt → hỏi 1 lần cho mỗi MR
 const ADM_OK = new Set();
 async function admApprovedGuard(t){ if (!isAdmin() || (FC_VIEW && FC_VIEW.team)) return; const r = ALLROWS.find(x => x.id === Number(t.dataset.id)); if (!r || r.rep_name === ME.rep_name || repStatus(r.rep_name) !== 'approved' || ADM_OK.has(r.rep_name)) return;
@@ -3714,10 +3737,10 @@ async function submitFlow(rep){
     let wk = ''; if (wkOn()){ wkPush({period: PK, rep_name: rep, status: 'submitted', at: nowIso()}); const team = teamOfRep(rep), w = wkWeeks(rep, team), cur = w[w.length - 1], c = wkCfg(team);
       if (cur && cur.st === 'ok') wk = ` · đúng giờ hạn ${c.short} ${vnDm(cur.due)}`; else if (w.length > 1 && w[w.length - 2].st === 'late') wk = ` · tính trễ ${durTxt(w[w.length - 2].min)} cho hạn ${vnDm(w[w.length - 2].due)}`;
       saveSnaps([rep]).catch(e => console.warn('fc_snap', e)); }
-    toast('Đã submit FC, chờ duyệt' + wk, 4000); render(); } catch(e){ toast('Lỗi: ' + e.message); }
+    toast((APPR() ? 'Đã submit FC, chờ duyệt' : 'Đã nộp FC') + wk, 4000); render(); } catch(e){ toast('Lỗi: ' + e.message); }
 }
 // 4.51 (R1/R6/BA-01): ký hiệu trạng thái trước tên MR; MR chờ duyệt kế tiếp; lý do trả lại mẫu; duyệt kiểm lại số hiện tại + tóm tắt
-const stMark = r => ({submitted: '● ', approved: '✓ ', returned: '↩ '})[repStatus(r)] || '';
+const stMark = r => APPR() ? (({submitted: '● ', approved: '✓ ', returned: '↩ '})[repStatus(r)] || '') : (wkOn() && wkTracked(r) && (() => { const w = wkWeeks(r, teamOfRep(r)); const s = w[w.length - 1], p = w[w.length - 2]; return (s && s.st === 'ok') ? false : (p && wkBad(p)) || (s && s.st === 'open' && s.due - Date.now() < DAY); })() ? '○ ' : '');   // 4.53: ○ = chưa nộp FC tuần
 function pendingReps(skip){ return [...new Set(ROWS.map(r => r.rep_name))].filter(r => r !== skip && repStatus(r) === 'submitted' && !reviewIssues(r).length)
   .sort((a, b) => String(D.subs[a]?.submitted_at || '').localeCompare(String(D.subs[b]?.submitted_at || ''))); }
 const RETURN_CHIPS = [
@@ -4801,7 +4824,7 @@ function nlView(c){
   const LINES = new Map(); NL_VIEW = {rows, rep, team, all, shared, lines: LINES};
   const mn = MS.map(m => mlabel(D.settings.year, m)), groups = nlGroups(rows, tm), mgs = nlMerge(groups);
   const cntSt = k => withRows.filter(x => repStatus(x) === k).length;
-  const teamChip = `<span class="chip sb">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã submit · ${cntSt('approved')} đã duyệt</span>`;
+  const teamChip = `<span class="chip sb">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã submit${APPR() ? ` · ${cntSt('approved')} đã duyệt` : ''}</span>`;
   const editableAny = shared ? all.some(canEditRow) : team ? isAdmin() : canEdit(rep);
   const shSw = shToggle(shared, c.shN);
   const saveInd = `<span class="save-ind" id="saveind">${shared && editableAny ? 'Nhập box cả account · tự chia theo ratio' : editableAny ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
@@ -5391,7 +5414,7 @@ function wkRep(rep, dues, now = Date.now()){
     if (ok.length) return {due, st: 'ok', t: ok[ok.length - 1].t, n: ok.length};
     const at = Math.min(due, now), lk = wkLast(X.lock, at), ap = wkLast(ev, at);
     if (lk && lk.st === 'locked') return {due, st: 'plock'};
-    if (ap && ap.st === 'approved') return {due, st: 'lock', t: ap.t};
+    if (APPR() && ap && ap.st === 'approved') return {due, st: 'lock', t: ap.t};   // 4.53: không còn duyệt → không có trạng thái "đã duyệt, khoá"
     if (due > now) return {due, st: 'open'};
     const late = subs.find(e => e.t > due && e.t <= due + WK_LATE);
     if (late) return {due, st: 'late', t: late.t, min: Math.max(1, Math.round((late.t - due) / 6e4))};
@@ -5636,55 +5659,183 @@ function snapList(reps, wkOf){
       repHtml: at ? `${esc(rep)}<span class="sub mbat" style="display:block">cập nhật ${esc(vnWhen(at))}</span>` : `${esc(rep)}<span class="sub mbat"> · chưa có số</span>`}; });
 }
 // Tab "FC tuần": CFO (team của mình), RFFM / admin (team đang xem)
-function wkMount(el, o = {}){
+/* ---------- 4.53: FC tuần (user 06/12) ----------
+   Mốc của mỗi tuần = FC chốt 17:00 ngày hạn FC tuần (fc_wk_hist, rep × brand). Δ(w) = Ref(w) − Chốt(w−1), Ref = số chốt nếu đã qua 17:00, chưa thì số hiện tại.
+   Δ "sửa số" = phần FC đổi do MR / admin sửa box (dựng lại từ lịch sử sửa FC), phần còn lại = sales mới / giá / ratio. MR nộp sau 17:00: giữ số lúc 17:00.
+   Tab này trả lời: ai nộp đúng giờ, FC đổi bao nhiêu so với mốc tuần trước, đổi ở MR / brand / account nào. By MR chỉ còn số hiện tại vs target. */
+const WKLOC = new Map();   // số chốt dựng lại trên máy (team|day → [{rep_name, brand, fcv}]) khi bảng chưa có
+function wkCloseRows(team, day){ const l = (D.wkHist || []).filter(x => x.team === team && x.day === day); if (l.length) return {l, rb: l.some(x => x.src === 'rebuild')}; const k = WKLOC.get(team + '|' + day); return k ? {l: k, rb: true} : null; }
+const wkSumBy = (l, f) => { const m = new Map(); for (const x of l){ const k = f(x); m.set(k, (m.get(k) || 0) + num(x.fcv)); } return m; };
+async function wkEnsure(team, days){
+  if (!isReviewer() || !wkhOn()) return; const miss = days.filter(d => d && !wkCloseRows(team, d)); if (!miss.length) return;
+  let H = []; try { H = await wkhHist(); } catch(e){ return; }
+  const rows = ALLROWS.filter(r => !r.nl && r.team === team), g = new Map(); rows.forEach(r => { const k = r.rep_name + '|' + r.brand; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  for (const day of miss){ const due = wkDues(team).find(d => vnDayIso(d) === day); if (!due) continue; const at = wkCloseAt(due), out = [];
+    for (const [k, rs] of g){ const [rep_name, brand] = k.split('|'); out.push({rep_name, brand, fcv: Math.round(fcRebuild(rs, H, [at])[0])}); }
+    WKLOC.set(team + '|' + day, out); }
+}
+const dTr = v => v === null || v === undefined || !isFinite(v) ? '<span class="muted">–</span>' : Math.abs(v) < 5e5 ? '<span class="muted">0</span>' : `<span class="${v > 0 ? 'good' : 'bad'}-t">${v > 0 ? '+' : '−'}${trU(Math.abs(v))}</span>`;
+const dPct = (d, b) => d === null || !b || Math.abs(d) < 5e5 ? '' : Math.abs(d / b) < 5e-4 ? (d > 0 ? '+<0.1%' : '−<0.1%') : `${d >= 0 ? '+' : '−'}${(Math.abs(d / b) * 100).toFixed(1)}%`;
+const dTxt = v => v === null || v === undefined || !isFinite(v) ? '–' : Math.abs(v) < 5e5 ? '0' : (v > 0 ? '+' : '−') + big(Math.abs(v));
+let WKM = null;   // dữ liệu tuần đang xem (cho copy / Excel)
+async function wkMount(el, o = {}){
   const ts = (o.teams || wkTeams()).filter(t => TEAMS.includes(t));
-  if (!wkOn()){ el.innerHTML = '<div class="card"><h3>Nộp FC tuần</h3><div class="sub">Database chưa ở bản 13: admin chạy migration_v13.sql.</div></div>'; return; }
+  if (!wkOn()){ el.innerHTML = '<div class="card"><h3>FC tuần</h3><div class="sub">Database chưa ở bản 13: admin chạy migration_v13.sql.</div></div>'; return; }
   if (!ts.length){ el.innerHTML = '<div class="card"><div class="sub">Không có team.</div></div>'; return; }
   if (!ts.includes(VIEW.wkTeam)) VIEW.wkTeam = ts[0];
-  const team = VIEW.wkTeam, now = Date.now(), B = wkBook(team, now), c = B.cfg;
+  const team = VIEW.wkTeam, now = Date.now(), B = wkBook(team, now), c = B.cfg, rev = isReviewer();
   const tsw = ts.length > 1 ? `<span class="flt" style="margin:0">${ts.map(t => `<button class="fchip ${t === team ? 'on' : ''}" data-wkt="${esc(t)}">${esc(teamName(t))}</button>`).join('')}</span>` : '';
-  if (!B.dues.length){ el.innerHTML = `<div class="card"><div class="bar"><h3 style="margin:0">Nộp FC tuần · ${esc(teamName(team))}</h3>${tsw}</div><div class="sub" style="margin-top:6px">Hạn ${esc(c.label)} hằng tuần. Bắt đầu theo dõi từ ${c.from ? ddmm(c.from) + '/' + c.from.slice(0, 4) : '–'} (Admin → Thành viên & giá).</div></div>`;
+  if (!B.dues.length){ el.innerHTML = `<div class="card"><div class="bar"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}</div><div class="sub" style="margin-top:6px">Hạn ${esc(c.label)} hằng tuần. Bắt đầu theo dõi từ ${c.from ? ddmm(c.from) + '/' + c.from.slice(0, 4) : '–'} (Admin → Thành viên & giá).</div></div>`;
     $$('[data-wkt]', el).forEach(b => b.onclick = () => { VIEW.wkTeam = b.dataset.wkt; VIEW.wkDue = null; wkMount(el, o); }); return; }
   if (!B.dues.includes(VIEW.wkDue)) VIEW.wkDue = B.last || B.open;
-  const due = VIEW.wkDue, di = B.dues.indexOf(due), open = due > now;
+  const due = VIEW.wkDue, di = B.dues.indexOf(due), open = due > now, cl = wkCloseAt(due), closed = cl <= now;
+  const day = vnDayIso(due), pDue = di > 0 ? B.dues[di - 1] : null, pDay = pDue ? vnDayIso(pDue) : null, [q0] = wkQRange(), pIn = pDue && wkCloseAt(pDue) >= q0;
   if (isCFO() && !open) lsSet(`fcapp_wkseen_${team}_${due}`, 1);
-  const rows = B.reps.map(x => ({rep: x.rep, s: x.w[di], q: x.q})).sort((a, b) => WK_ORD[a.s.st] - WK_ORD[b.s.st] || (a.s.st === 'late' ? b.s.min - a.s.min : 0) || a.rep.localeCompare(b.rep));
-  const cnt = ks => rows.filter(x => ks.includes(x.s.st)).length, nOk = cnt(['ok']), nLate = cnt(['late']), nMiss = cnt(['miss', 'none', 'open']), nLock = cnt(['lock', 'plock']);
-  const [q0] = wkQRange(), qLbl = P[4].label;
-  const chips = [...B.dues].reverse().map(d => `<button class="fchip ${d === due ? 'on' : ''}" data-wkd="${d}">${d > now ? `Tuần này · ${vnDm(d)}` : vnDm(d)}${d > now ? '' : (() => { const k = B.reps.filter(x => wkBad(x.w[B.dues.indexOf(d)])).length; return k ? ` <span class="wkn">${k}</span>` : ''; })()}</button>`).join('');
+  if (rev && !el.dataset.wkload){ el.dataset.wkload = '1'; el.innerHTML = '<div class="card"><div class="sub">Đang tải số chốt các tuần…</div></div>'; await wkEnsure(team, [closed ? day : null, pIn ? pDay : null]); delete el.dataset.wkload; if (!document.body.contains(el)) return; }
+  // số hiện tại (rep × brand): RFFM / admin từ dòng FC; CFO từ fc_snap
+  const liveL = rev ? (() => { const m = new Map(); for (const r of ALLROWS) if (!r.nl && r.team === team){ const k = r.rep_name + '|' + r.brand; m.set(k, (m.get(k) || 0) + num(r.fcv)); } return [...m].map(([k, v]) => ({rep_name: k.split('|')[0], brand: k.split('|')[1], fcv: v})); })()
+    : (D.snaps || []).filter(s => s.period === PK).map(s => ({rep_name: s.rep_name, brand: s.brand, fcv: num(s.fcv)}));
+  const thisC = closed ? wkCloseRows(team, day) : null, prevC = pIn ? wkCloseRows(team, pDay) : null;
+  const refL = closed ? (thisC ? thisC.l : null) : liveL, prevL = prevC ? prevC.l : null;
+  const refRep = refL ? wkSumBy(refL, x => x.rep_name) : null, prevRep = prevL ? wkSumBy(prevL, x => x.rep_name) : null, liveRep = wkSumBy(liveL, x => x.rep_name);
+  const refRB = refL ? wkSumBy(refL, x => x.rep_name + '|' + x.brand) : null, prevRB = prevL ? wkSumBy(prevL, x => x.rep_name + '|' + x.brand) : null;
+  const refB = refL ? wkSumBy(refL, x => x.brand) : null, prevB = prevL ? wkSumBy(prevL, x => x.brand) : null;
+  // Δ sửa số (RFFM / admin): dựng lại FC tại 2 mốc từ lịch sử sửa, giá + Act. hiện tại → chỉ còn phần box bị sửa
+  let H = null; if (rev && prevL){ try { H = await wkhHist(); } catch(e){ H = null; } if (!document.body.contains(el)) return; }
+  const tA = pDue ? wkCloseAt(pDue) : null, tB = closed ? cl : now;
+  const edOf = rs => H && tA ? (v => v[1] - v[0])(fcRebuild(rs, H, [tA, tB])) : null;
+  const teamRows = rev ? ALLROWS.filter(r => !r.nl && r.team === team) : [];
+  const tgtOf = rep => rev ? teamRows.filter(r => r.rep_name === rep).reduce((t, r) => t + num(r.tgt), 0) : (D.snaps || []).filter(s => s.period === PK && s.rep_name === rep).reduce((t, s) => t + num(s.tgt), 0);
+  const latestClosed = closed && B.last === due;
+  const M = B.reps.map(x => { const s = x.w[di], cur = refRep ? (refRep.get(x.rep) || 0) : null, prev = prevRep ? (prevRep.get(x.rep) || 0) : null, d = cur !== null && prev !== null ? cur - prev : null, tgt = tgtOf(x.rep);
+    const bs = [...new Set([...(refRB ? [...refRB.keys()] : []), ...(prevRB ? [...prevRB.keys()] : [])].filter(k => k.split('|')[0] === x.rep).map(k => k.split('|')[1]))]
+      .map(b => { const v1 = refRB ? (refRB.get(x.rep + '|' + b) || 0) : null, v0 = prevRB ? (prevRB.get(x.rep + '|' + b) || 0) : null; return {b, v0, v1, d: v1 !== null && v0 !== null ? v1 - v0 : null}; })
+      .filter(y => Math.abs(y.v0 || 0) + Math.abs(y.v1 || 0) > 0).sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
+    const top = bs.filter(y => y.d !== null && Math.abs(y.d) >= 5e5).sort((p, q) => Math.abs(q.d) - Math.abs(p.d))[0] || null;
+    const after = latestClosed && cur !== null ? (liveRep.get(x.rep) || 0) - cur : 0;
+    return {rep: x.rep, s, q: x.q, cur, prev, d, dp: d !== null && prev ? d / prev : null, ed: rev && prev !== null ? edOf(teamRows.filter(r => r.rep_name === x.rep)) : null, tgt, ach: cur !== null && tgt ? cur / tgt : null, bs, top, after: Math.abs(after) >= 1e6 ? after : 0}; });
+  const T = (() => { const cur = refRep ? [...refRep.values()].reduce((a, b) => a + b, 0) : null, prev = prevRep ? [...prevRep.values()].reduce((a, b) => a + b, 0) : null, tgt = M.reduce((t, x) => t + x.tgt, 0), d = cur !== null && prev !== null ? cur - prev : null;
+    return {cur, prev, d, dp: d !== null && prev ? d / prev : null, tgt, ach: cur !== null && tgt ? cur / tgt : null, ed: rev && prev !== null ? edOf(teamRows) : null}; })();
+  const cnt = ks => M.filter(x => ks.includes(x.s.st)).length, nOk = cnt(['ok']), nLate = cnt(['late']), nMiss = cnt(['miss', 'none', 'open']), nPl = cnt(['plock']);
+  // lọc + sắp xếp
+  const F = {all: ['Tất cả', () => true], down: ['FC giảm', x => x.d !== null && x.d <= -5e5], bad: [open ? 'Chưa nộp' : 'Trễ / chưa nộp', x => ['late', 'miss', 'none', 'open'].includes(x.s.st)], low: ['Dưới 90% target', x => x.ach !== null && x.ach < .9]};
+  if (!F[VIEW.wkF]) VIEW.wkF = 'all';
+  const SK = {rep: x => x.rep, st: x => WK_ORD[x.s.st], prev: x => x.prev ?? -1, cur: x => x.cur ?? -1, d: x => x.d ?? 1e18, dp: x => x.dp ?? 9, ed: x => x.ed ?? 1e18, ach: x => x.ach ?? 9};
+  const so = VIEW.wkSort && SK[VIEW.wkSort.k] ? VIEW.wkSort : (closed && prevL ? {k: 'd', d: 1} : {k: 'st', d: 1});
+  const list = M.filter(F[VIEW.wkF][1]).sort((a, b) => { const x = SK[so.k](a), y = SK[so.k](b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * so.d || a.rep.localeCompare(b.rep); });
+  const curLbl = closed ? `Chốt ${vnDm(due)}` : 'Hiện tại', prevLbl = pIn ? `Chốt ${vnDm(pDue)}` : 'Mốc trước';
+  WKM = {team, B, due, pDue, open, closed, M, T, list, c, refB, prevB, curLbl, prevLbl, rev};
   const k = (lbl, v, d, cls = '') => `<div class="kpi ${cls}"><div class="l">${lbl}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
   const left = open ? Math.max(0, Math.round((due - now) / 6e4)) : 0;
-  // 4.44: FC chốt 17:00 ngày hạn (fc_wk_hist) + chênh lệch so với chốt tuần trước; tuần đang mở → số hiện tại
-  const cl = wkCloseAt(due), wDay = vnDayIso(due), pDay = di > 0 ? vnDayIso(B.dues[di - 1]) : null, closed = cl <= now;
-  const wh = wkhOn() && (!closed || (D.wkHist || []).some(x => x.team === team && x.day === wDay));   // 4.51 (R12): tuần đã qua chưa có số chốt → ẩn 2 cột thay vì để trống
-  const liveV = rep => isReviewer() ? agg(ALLROWS.filter(r => r.rep_name === rep && !r.nl)).fcv : (D.snaps || []).filter(s => s.period === PK && s.rep_name === rep).reduce((t, s) => t + num(s.fcv), 0);
-  const fcAt = rep => { const one = new Set([rep]), v = closed ? wkhVal(team, wDay, one) : {v: liveV(rep)}, pv = pDay ? wkhVal(team, pDay, one) : null;
-    const d = v && pv ? v.v - pv.v : null;
-    return `<td data-tip="${closed ? (v ? (v.rb ? 'Dựng lại từ lịch sử sửa FC' : 'Chốt lúc 17:00 ' + vnDm(due)) : 'Chưa có số chốt') : 'Số hiện tại, chốt lúc 17:00 ' + vnDm(due)}">${v ? trU(v.v) + (v.rb ? '<sup class="muted">*</sup>' : '') : '<span class="muted">–</span>'}</td>
-      <td>${d === null ? '<span class="muted">–</span>' : `<span class="${d > 0 ? 'good' : d < 0 ? 'bad' : 'muted'}-t">${d > 0 ? '+' : d < 0 ? '−' : ''}${trU(Math.abs(d))}</span>`}</td>`; };
-  const snapReps = B.reps.map(x => x.rep), missSnap = isAdmin() ? snapReps.filter(r => !(D.snaps || []).some(s => s.period === PK && s.rep_name === r) && ALLROWS.some(x => x.rep_name === r && !x.nl)) : [];
-  el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">Nộp FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span><button class="btn sm" id="wk-copy">${ico('copy')} Copy báo cáo</button></div>
-      <div class="sub" style="margin-bottom:8px" data-tip="Đúng giờ = Submit trong 6 ngày trước hạn. Trễ = Submit trong 24 giờ sau hạn. Quá 24 giờ = không nộp. Mỗi lần Submit chỉ tính cho 1 tuần. FC đã duyệt (khoá) không tính. Giờ nộp theo server.">Hạn <b>${esc(c.label)}</b> hằng tuần (giờ VN).</div>
-      <div class="flt wkd">${chips}</div>
-      <div class="kgrid c4 wkk">${k(open ? 'Đã nộp' : 'Đúng giờ', `${nOk}<span class="u">/${rows.length} MR</span>`, open ? `hạn ${c.short} ${vnDm(due)} · còn ${durTxt(left)}` : `hạn ${c.short} ${vnDm(due)}`, 'k-ok')}
-        ${k('Trễ', nLate, open ? 'chưa tới hạn' : nLate ? 'trễ nhất ' + durTxt(Math.max(...rows.filter(x => x.s.st === 'late').map(x => x.s.min))) : 'không ai trễ', nLate ? 'k-bad' : '')}
-        ${k('Chưa nộp', nMiss, open ? 'đến giờ này' : cnt(['miss']) ? `nộp trước ${vnWhen(due + WK_LATE)} tính trễ` : nMiss ? 'quá 24 giờ, tính không nộp' : 'không ai', nMiss && !open ? 'k-bad' : '')}
-        ${k('Khoá', nLock, 'FC đã duyệt / kỳ khoá, không tính')}</div>
-      ${(() => { const nm = ks => rows.filter(x => ks.includes(x.s.st)).map(x => x.rep); const L = nm(['late']), M = nm(['miss', 'none', 'open']);   // 4.51 (R8): tên người trễ / chưa nộp ngay dưới số
-        return L.length || M.length ? `<div class="wknames">${L.length ? `<div><b>Trễ:</b> ${L.map(r => `<span class="nmc bad">${esc(r)}</span>`).join('')}</div>` : ''}${M.length ? `<div><b>${open ? 'Chưa nộp' : 'Không nộp'}:</b> ${M.map(r => `<span class="nmc">${esc(r)}</span>`).join('')}</div>` : ''}</div>` : ''; })()}
-      <div class="tw"><table class="t wkt"><thead><tr><th class="l stick">MR</th><th class="l">Tuần ${vnDm(due)}</th><th class="l dt">Submit lúc</th><th data-tip="Số tuần trong ${qLbl} (từ hạn đầu tiên theo dõi): đúng giờ · trễ · không nộp">${qLbl}: đúng · trễ · không nộp</th><th data-tip="Tổng thời gian trễ trong ${qLbl}">Tổng trễ ${qLbl}</th>${wh ? `<th data-tip="FC ${qLbl} chốt lúc 17:00 ngày hạn FC tuần (tuần đang mở: số hiện tại)">${closed ? `FC chốt 17:00 ${vnDm(due)}` : 'FC hiện tại'}</th><th data-tip="${pDay ? 'So với FC chốt 17:00 ' + vnDm(B.dues[di - 1]) : 'Chưa có tuần trước'}">Δ tuần trước</th>` : ''}</tr></thead>
-        <tbody>${rows.map(x => `<tr><td class="l stick">${esc(x.rep)}</td><td class="l">${wkChip(x.s, team)}</td><td class="l dt">${x.s.t && ['ok', 'late'].includes(x.s.st) ? vnWhen(x.s.t) : '<span class="muted">–</span>'}</td>
-          <td><span class="wq ok">${x.q.ok}</span> · <span class="wq ${x.q.late ? 'no' : ''}">${x.q.late}</span> · <span class="wq ${x.q.miss ? 'no' : ''}">${x.q.miss}</span></td><td>${x.q.min ? durTxt(x.q.min) : '<span class="muted">–</span>'}</td>${wh ? fcAt(x.rep) : ''}</tr>`).join('')}</tbody></table></div>${wh ? `<div class="sub" style="margin-top:6px">FC chốt tự động lúc 17:00 ngày hạn FC tuần (giờ VN)${(D.wkHist || []).some(x => x.src === 'rebuild') ? ' · * tuần trước khi có lưu chốt: dựng lại từ lịch sử sửa FC' : ''}. Các số khác trong app luôn là số hiện tại.</div>` : ''}
-    </div>
-    <div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">FC theo MR × brand · ${qLbl}</h3><span class="grow"></span>${missSnap.length ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa Submit lần nào từ khi có tính năng này: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR chưa có số</button>` : ''}<button class="btn sm" id="wk-xl">${ico('download')} Tải Excel</button></div>
-      <div class="sub" style="margin-bottom:6px">Số mới nhất MR đã lưu, không đợi Submit.</div>
-      ${isReviewer() ? mbTableHtml(mbLive(snapReps.map(rep => ({rep, rows: ALLROWS.filter(r => r.rep_name === rep && !r.nl)}))), {}) : mbTableHtml(snapList(snapReps), {snap: true, empty: 'Chưa có số FC.'})}</div>`;   // bản 4.20: trạng thái nộp đã có ở bảng trên, bỏ cột Nộp tuần
+  const lateMax = nLate ? Math.max(...M.filter(x => x.s.st === 'late').map(x => x.s.min)) : 0;
+  const chipsW = [...B.dues].reverse().map(d => `<button class="fchip ${d === due ? 'on' : ''}" data-wkd="${d}">${d > now ? `Tuần này · ${vnDm(d)}` : vnDm(d)}${d > now ? '' : (() => { const n = B.reps.filter(x => wkBad(x.w[B.dues.indexOf(d)])).length; return n ? ` <span class="wkn">${n}</span>` : ''; })()}</button>`).join('');
+  const kpis = `<div class="kgrid c4 wkk">
+      ${k(open ? 'Đã nộp tuần này' : 'Nộp đúng giờ', `${nOk}<span class="u">/${M.length} MR</span>`, open ? `hạn ${c.short} ${vnDm(due)} · còn ${durTxt(left)}` : `hạn ${c.short} ${vnDm(due)}`, 'k-ok')}
+      ${k(open ? 'Chưa nộp' : 'Trễ · chưa nộp', open ? `${nMiss}` : `${nLate}<span class="u"> trễ</span> · ${nMiss}<span class="u"> chưa</span>`, open ? 'đến giờ này' : nLate ? 'trễ nhất ' + durTxt(lateMax) : nMiss ? (cnt(['miss']) ? `nộp trước ${vnWhen(due + WK_LATE)} tính trễ` : 'quá 24 giờ, tính không nộp') : 'không ai', (nLate || nMiss) && !open ? 'k-bad' : '')}
+      ${k(closed ? `FC chốt 17:00 ${vnDm(due)}` : 'FC hiện tại', T.cur === null ? '<span class="muted">–</span>' : bigU(T.cur), T.cur === null ? 'chưa có số chốt' : T.ach === null ? (closed ? '' : `chốt lúc 17:00 ${DOW_S[vnP(due).dow]} ${vnDm(due)}`) : `${pct1(T.ach)} target · gap ${dTxt(T.cur - T.tgt)}`)}
+      ${k(pIn ? `Δ vs chốt ${vnDm(pDue)}` : 'Δ vs tuần trước', T.d === null ? '<span class="muted">–</span>' : `${dTr(T.d)} <span class="u">${dPct(T.d, T.prev)}</span>`, !pIn ? 'mốc đầu quý' : T.d === null ? 'chưa có số chốt tuần trước' : T.ed !== null ? `sửa số ${dTxt(T.ed)} · sales / khác ${dTxt(T.d - T.ed)}` : `${prevLbl}: ${big(T.prev)}`, T.d !== null && T.d < -5e5 ? 'k-bad' : '')}
+      ${nPl ? k('Kỳ khoá', nPl, 'không tính trễ') : ''}</div>`;
+  const names = (() => { const L = M.filter(x => x.s.st === 'late').sort((a, b) => b.s.min - a.s.min), N = M.filter(x => ['miss', 'none', 'open'].includes(x.s.st));
+    return L.length || N.length ? `<div class="wknames">${L.length ? `<div><b>Trễ:</b> ${L.map(x => `<span class="nmc bad">${esc(x.rep)} ${vnHm(x.s.t)} (+${durTxt(x.s.min)})</span>`).join('')}</div>` : ''}${N.length ? `<div><b>${open ? 'Chưa nộp' : cnt(['miss']) ? 'Chưa nộp' : 'Không nộp'}:</b> ${N.map(x => `<span class="nmc">${esc(x.rep)}</span>`).join('')}</div>` : ''}</div>` : ''; })();
+  const fchips = Object.entries(F).map(([kk, [l, f]]) => { const n = M.filter(f).length; return `<button class="fchip${VIEW.wkF === kk ? ' on' : ''}" data-wkf="${kk}">${l}${kk === 'all' ? '' : ` <span class="wkn">${n}</span>`}</button>`; }).join('');
+  const th = (kk, lbl, cls = '', tip = '') => `<th class="${cls} srt" aria-sort="${so.k === kk ? (so.d > 0 ? 'ascending' : 'descending') : 'none'}"${tip ? ` data-tip="${esc(tip)}"` : ''}><button type="button" class="thb" data-wks="${kk}">${lbl}${so.k === kk ? (so.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  const nz = v => v === null ? '<span class="muted">–</span>' : trU(v);
+  const sub = x => x.s.st === 'ok' || x.s.st === 'late' ? '' : `<div class="sub">${open ? 'số đang lưu' : 'số đang lưu lúc 17:00'}</div>`;
+  const aft = x => x.after ? `<div class="sub" data-tip="Số hiện tại − số chốt 17:00 (MR sửa sau giờ chốt)">sau chốt ${dTxt(x.after)}</div>` : '';
+  const detail = x => { if (!VIEW.wkOpen || !VIEW.wkOpen.has(x.rep)) return '';
+    const accs = rev && H && tA ? (() => { const g = new Map(); teamRows.filter(r => r.rep_name === x.rep).forEach(r => { const kk = r.mc || r.cust_code; if (!g.has(kk)) g.set(kk, []); g.get(kk).push(r); });
+      return [...g].map(([mc, rs]) => ({mc, name: bvName(rs[0].mn || rs[0].cust_name), d: edOf(rs), note: rs.map(r => norm(r.f.note)).filter(Boolean)[0] || ''})).filter(a => Math.abs(a.d) >= 5e5).sort((p, q) => p.d - q.d); })() : [];
+    const dn = accs.filter(a => a.d < 0).slice(0, 3), up = accs.filter(a => a.d > 0).slice(-2).reverse();
+    return `<tr class="wkx"><td class="l stick"></td><td class="l" colspan="${rev ? 8 : 7}"><div class="wkxb"><div><b>Theo brand</b>${x.bs.length ? x.bs.map(y => `<span class="wkxi">${esc(titleW(y.b))} ${y.v0 === null ? '–' : trU(y.v0)} → ${y.v1 === null ? '–' : trU(y.v1)} ${dTr(y.d)}</span>`).join('') : ' <span class="muted">chưa có số</span>'}</div>
+      ${rev ? `<div><b>Account đổi số (sửa box)</b>${dn.concat(up).length ? dn.concat(up).map(a => `<span class="wkxi"><a href="#" data-bv="${esc(a.mc)}">${esc(a.name)}</a> ${dTr(a.d)}${a.note ? ` <span class="sub">· ${esc(a.note.slice(0, 60))}</span>` : ''}</span>`).join('') : ' <span class="muted">không có account đổi số ≥ 0.5 tr</span>'}</div>` : ''}</div></td></tr>`; };
+  const table = `<div class="tw wktw"><table class="t nosort wkt2"><thead><tr>${th('rep', 'MR', 'l stick')}${th('st', 'Nộp tuần', 'l')}${th('prev', prevLbl, '', 'FC quý tại mốc 17:00 ngày hạn tuần trước')}${th('cur', curLbl, '', closed ? 'FC quý chốt 17:00 ngày hạn tuần này' : 'Số hiện tại, chốt lúc 17:00 ngày hạn')}${th('d', 'Δ', '', 'Δ = số tuần này − số chốt tuần trước (dòng dưới: %)')}${rev ? th('ed', 'Sửa số', '', 'Phần Δ do MR / admin sửa box. Phần còn lại là sales mới / giá / ratio') : ''}${th('ach', '%Ach')}<th class="l">Brand đổi nhiều nhất</th><th data-tip="Số tuần trong ${P[4].label}: đúng giờ · trễ · không nộp">Cả quý<div class="sub">đúng · trễ · không</div></th></tr></thead>
+    <tbody>${list.map(x => `<tr class="wkr${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><td class="l stick"><button type="button" class="wkxt" aria-expanded="${!!(VIEW.wkOpen && VIEW.wkOpen.has(x.rep))}">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? '▾' : '▸'}</button> <a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td>
+      <td class="l">${wkChip(x.s, team)}</td><td>${nz(x.prev)}</td><td>${nz(x.cur)}${sub(x)}${aft(x)}</td><td>${dTr(x.d)}${dPct(x.d, x.prev) ? `<div class="sub">${dPct(x.d, x.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(x.ed)}</td>` : ''}<td>${x.ach === null ? '<span class="muted">–</span>' : achHtml(x.ach)}</td>
+      <td class="l">${x.top ? `${esc(titleW(x.top.b))} ${dTr(x.top.d)}` : '<span class="muted">–</span>'}</td><td><span class="wq ok">${x.q.ok}</span> · <span class="wq ${x.q.late ? 'no' : ''}">${x.q.late}</span> · <span class="wq ${x.q.miss ? 'no' : ''}">${x.q.miss}</span></td></tr>${detail(x)}`).join('') || `<tr><td class="l" colspan="9"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
+      <tr class="tot"><td class="l stick">Tổng team</td><td class="l">${nOk}/${M.length} đúng giờ</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}${dPct(T.d, T.prev) ? `<div class="sub">${dPct(T.d, T.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(T.ed)}</td>` : ''}<td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td></td><td></td></tr></tbody></table></div>`;
+  const cards = `<div class="mrcards">${list.map(x => `<div class="mrc wkc${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><div class="mrh"><a href="#" data-open="${esc(x.rep)}"><b>${esc(x.rep)}</b></a>${wkChip(x.s, team)}</div>
+      <div class="mrk"><div><span class="sub">${esc(curLbl)}</span><b>${nz(x.cur)}</b></div><div><span class="sub">Δ</span><b>${dTr(x.d)}</b></div><div><span class="sub">Δ %</span><b>${dPct(x.d, x.prev) || '–'}</b></div><div><span class="sub">%Ach</span><b>${x.ach === null ? '–' : achHtml(x.ach)}</b></div></div>
+      ${x.top ? `<div class="sub">${esc(titleW(x.top.b))} ${dTr(x.top.d)}${x.after ? ` · sau chốt ${dTxt(x.after)}` : ''} <button type="button" class="wkxt lnk">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? 'Thu gọn' : 'Chi tiết'}</button></div>` : ''}
+      ${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? `<table class="t nosort"><tbody>${detail(x)}</tbody></table>` : ''}</div>`).join('') || '<div class="sub">Không có MR ở nhóm này.</div>'}
+      <div class="mrc tot"><div class="mrh"><b>Tổng team</b><span>${nOk}/${M.length} đúng giờ</span></div><div class="mrk"><div><span class="sub">${esc(curLbl)}</span><b>${nz(T.cur)}</b></div><div><span class="sub">Δ</span><b>${dTr(T.d)}</b></div><div><span class="sub">Δ %</span><b>${dPct(T.d, T.prev) || '–'}</b></div><div><span class="sub">%Ach</span><b>${T.ach === null ? '–' : achHtml(T.ach)}</b></div></div></div></div>`;
+  // Δ theo brand
+  const brands = [...new Set([...(refB ? [...refB.keys()] : []), ...(prevB ? [...prevB.keys()] : [])])];
+  const BR = brands.map(b => { const v1 = refB ? (refB.get(b) || 0) : null, v0 = prevB ? (prevB.get(b) || 0) : null, rs = teamRows.filter(r => r.brand === b), tgt = rev ? rs.reduce((t, r) => t + num(r.tgt), 0) : 0;
+    return {b, v0, v1, d: v1 !== null && v0 !== null ? v1 - v0 : null, ed: rev && v0 !== null ? edOf(rs) : null, tgt, ach: v1 !== null && tgt ? v1 / tgt : null}; }).filter(y => (y.v0 || 0) + (y.v1 || 0) > 0).sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
+  WKM.BR = BR;
+  const brandT = `<div class="tw"><table class="t nosort"><thead><tr><th class="l stick">Brand</th><th>${esc(prevLbl)}</th><th>${esc(curLbl)}</th><th>Δ</th><th>Δ %</th>${rev ? '<th data-tip="Phần Δ do sửa box">Sửa số</th><th>Target</th><th class="h-ach">%Ach</th><th>Gap</th>' : ''}</tr></thead><tbody>
+      ${BR.map(y => `<tr><td class="l stick">${esc(titleW(y.b))}</td><td>${nz(y.v0)}</td><td>${nz(y.v1)}</td><td>${dTr(y.d)}</td><td class="sub">${dPct(y.d, y.v0) || '–'}</td>${rev ? `<td>${dTr(y.ed)}</td><td>${trU(y.tgt)}</td><td>${y.ach === null ? '–' : achHtml(y.ach)}</td><td>${y.v1 !== null && y.tgt ? dTr(y.v1 - y.tgt) : '–'}</td>` : ''}</tr>`).join('')}
+      <tr class="tot"><td class="l stick">Tổng</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}</td><td class="sub">${dPct(T.d, T.prev) || '–'}</td>${rev ? `<td>${dTr(T.ed)}</td><td>${trU(T.tgt)}</td><td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td>${T.cur !== null && T.tgt ? dTr(T.cur - T.tgt) : '–'}</td>` : ''}</tr></tbody></table></div>`;
+  // Account đổi số nhiều nhất (RFFM / admin)
+  const ACC = rev && H && tA ? (() => { const g = new Map(); teamRows.forEach(r => { const kk = r.mc || r.cust_code; if (!g.has(kk)) g.set(kk, []); g.get(kk).push(r); });
+    return [...g].map(([mc, rs]) => ({mc, name: bvName(rs[0].mn || rs[0].cust_name), reps: [...new Set(rs.map(r => r.rep_name))], brands: [...new Set(rs.filter(r => Math.abs(num(r.fcv)) > 0).map(r => titleW(r.brand)))], d: edOf(rs), fcv: rs.reduce((t, r) => t + num(r.fcv), 0), tgt: rs.reduce((t, r) => t + num(r.tgt), 0),
+      note: rs.map(r => norm(r.f.note) || (r.f.reason ? r.f.reason : '')).filter(Boolean)[0] || ''})).filter(a => Math.abs(a.d) >= 5e5); })() : null;
+  WKM.ACC = ACC;
+  const accT = (l, ttl) => `<div><h4>${ttl}</h4>${l.length ? `<div class="tw"><table class="t nosort"><thead><tr><th class="l stick">Account</th><th class="l">MR</th><th>Δ sửa số</th><th>FC hiện tại</th><th>Target</th><th class="l">Lý do / Note MR</th></tr></thead><tbody>${l.map(a => `<tr class="clk" data-bv="${esc(a.mc)}"><td class="l stick">${esc(a.name)}<div class="sub">${esc(a.brands.join(', '))}</div></td><td class="l">${esc(a.reps.join(', '))}</td><td>${dTr(a.d)}</td><td>${trU(a.fcv)}</td><td>${trU(a.tgt)}</td><td class="l nt">${esc(a.note.slice(0, 80))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="sub">Không có.</div>'}</div>`;
+  const accBlock = ACC ? `<div class="wkacc">${accT(ACC.filter(a => a.d < 0).sort((p, q) => p.d - q.d).slice(0, 10), 'Giảm nhiều nhất')}${accT(ACC.filter(a => a.d > 0).sort((p, q) => q.d - p.d).slice(0, 5), 'Tăng nhiều nhất')}</div>
+      <div class="sub" style="margin-top:6px">Δ account chỉ gồm phần sửa số box (× giá hiện tại). Phần sales mới / giá không tách tới account. Bấm dòng để mở chi tiết account.</div>` : `<div class="sub">${!pIn ? 'Tuần đầu quý, chưa có mốc tuần trước để so.' : 'Chưa có lịch sử sửa FC để tính.'}</div>`;
+  const mob = MOBILE(), det = (id, title, body, openDef) => `<details class="card wkdet" data-wkdet="${id}" ${(lsGet('fcapp_wkdet_' + id) ?? openDef) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
+  const rb = (thisC && thisC.rb) || (prevC && prevC.rb);
+  el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span>
+        <button class="btn sm" id="wk-copy" data-tip="Tin nhắn gửi nhóm Zalo: nộp đúng giờ / trễ / chưa nộp, FC team và thay đổi so với tuần trước">${ico('copy')} Copy Zalo</button>
+        <button class="btn sm" id="wk-slide" data-tip="Bảng MR (tr VND) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy slide</button>
+        ${rev ? `<button class="btn sm" id="wk-xl">${ico('download')} Excel</button>` : ''}</div>
+      <div class="sub" style="margin-bottom:8px" data-tip="Đúng giờ = Submit trong 6 ngày trước hạn. Trễ = Submit trong 24 giờ sau hạn. Quá 24 giờ = không nộp. Số FC của tuần chốt lúc 17:00 ngày hạn; tuần sau so với mốc đó.">Hạn nộp <b>${esc(c.label)}</b> · FC chốt <b>17:00</b> cùng ngày, tuần sau so với mốc này.${rb ? ' <span class="muted">Số chốt tuần này / tuần trước dựng lại từ lịch sử sửa FC (chưa có bản lưu lúc 17:00).</span>' : ''}</div>
+      <div class="flt wkd">${chipsW}</div>
+      ${kpis}${names}
+      <div class="flt wkfl" style="margin:8px 0">${fchips}</div>
+      ${mob ? cards : table}
+      <div class="sub" style="margin-top:6px">Đơn vị: tr VND. ${closed ? `Số chốt lúc 17:00 ${DOW_S[vnP(due).dow]} ${vnDm(due)}.` : 'Tuần đang mở: so số hiện tại với mốc tuần trước.'} Bấm ▸ ở tên MR để xem brand${rev ? ' và account' : ''} đổi số.</div></div>
+    ${det('brand', `Δ theo brand · ${esc(prevLbl)} → ${esc(curLbl)}`, brandT, !mob)}
+    ${rev ? det('acc', 'Account đổi số nhiều nhất', accBlock, !mob) : ''}
+    ${rev && !NEXTQ() ? `<div id="wk-tr">${trendCard()}</div>` : ''}`;
+  if (rev && !NEXTQ()){ const sel = teamRows; trendMount(sel, agg(sel)); }
   $$('[data-wkt]', el).forEach(b => b.onclick = () => { VIEW.wkTeam = b.dataset.wkt; VIEW.wkDue = null; wkMount(el, o); });
-  $$('[data-wkd]', el).forEach(b => b.onclick = () => { VIEW.wkDue = +b.dataset.wkd; wkMount(el, o); });
+  $$('[data-wkd]', el).forEach(b => b.onclick = () => { VIEW.wkDue = +b.dataset.wkd; VIEW.wkSort = null; wkMount(el, o); });
+  $$('[data-wkf]', el).forEach(b => b.onclick = () => { VIEW.wkF = b.dataset.wkf; wkMount(el, o); });
+  $$('[data-wks]', el).forEach(b => b.onclick = () => { const kk = b.dataset.wks; VIEW.wkSort = {k: kk, d: so.k === kk ? -so.d : (kk === 'rep' || kk === 'st' || kk === 'd' || kk === 'dp' || kk === 'ed' || kk === 'ach' ? 1 : -1)}; wkMount(el, o); });
+  $$('.wkxt', el).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const r = b.closest('[data-wkr]').dataset.wkr; VIEW.wkOpen ||= new Set(); VIEW.wkOpen.has(r) ? VIEW.wkOpen.delete(r) : VIEW.wkOpen.add(r); wkMount(el, o); });
+  $$('[data-wkdet]', el).forEach(d => d.ontoggle = () => lsSet('fcapp_wkdet_' + d.dataset.wkdet, d.open));
   const ban = $('#wkban'); if (ban) ban.innerHTML = wkBannerHtml();
-  $('#wk-copy', el).onclick = () => copyText(wkText(B, di, rows));
-  $('#wk-xl', el).onclick = () => mbExcel(`FC ${qLbl} theo MR × brand · ${teamName(team)}`).catch(err => toast('Lỗi xuất Excel: ' + err.message));
-  $('#wk-snap', el) && ($('#wk-snap', el).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const n = await saveSnaps(missSnap); toast(`Đã ghi số cho ${n} MR`); wkMount(el, o); } catch(err){ toast('Lỗi: ' + err.message); b.disabled = false; } });
+  $('#wk-copy', el).onclick = () => copyText(wkText2());
+  $('#wk-slide', el).onclick = () => copyTsv([['MR', 'Nộp tuần', `${prevLbl} (tr)`, `${curLbl} (tr)`, 'Δ (tr)', 'Δ %', '%Ach', 'Gap (tr)'],
+    ...list.map(x => [x.rep, wkStTxt(x.s), x.prev === null ? '' : trN(x.prev), x.cur === null ? '' : trN(x.cur), x.d === null ? '' : trN(x.d), x.prev ? pctN(x.d / x.prev) : '', pctN(x.ach), x.cur !== null && x.tgt ? trN(x.cur - x.tgt) : '']),
+    ['Tổng team', `${nOk}/${M.length} đúng giờ`, T.prev === null ? '' : trN(T.prev), T.cur === null ? '' : trN(T.cur), T.d === null ? '' : trN(T.d), T.prev ? pctN(T.d / T.prev) : '', pctN(T.ach), T.cur !== null && T.tgt ? trN(T.cur - T.tgt) : '']]);
+  $('#wk-xl', el) && ($('#wk-xl', el).onclick = e => wkExcel(e.currentTarget).catch(err => toast('Lỗi xuất Excel: ' + err.message)));
+}
+const wkStTxt = s => !s ? '' : s.st === 'ok' ? `Đúng giờ ${vnHm(s.t)} ${DOW_S[vnP(s.t).dow]}` : s.st === 'late' ? `Trễ ${durTxt(s.min)}` : s.st === 'plock' ? 'Kỳ khoá' : s.st === 'open' ? 'Chưa nộp' : s.st === 'miss' ? 'Chưa nộp' : 'Không nộp';
+// Tin nhắn Zalo
+function wkText2(){
+  const W = WKM; if (!W) return ''; const {B, due, pDue, open, closed, M, T, c} = W, g = ks => M.filter(x => ks.includes(x.s.st));
+  const ok = g(['ok']), late = g(['late']).sort((a, b) => b.s.min - a.s.min), miss = g(['miss', 'none', 'open']);
+  const L = [`📋 FC tuần ${teamName(B.team)} · ${closed ? `chốt 17:00 ${DOW_S[vnP(due).dow]} ${vnDm(due)}` : `hạn ${c.short} ${vnDm(due)} (chưa tới hạn)`}`,
+    `Nộp: ${ok.length}/${M.length} đúng giờ${open ? '' : ` · ${late.length} trễ`} · ${miss.length} chưa nộp`];
+  if (late.length) L.push('⏰ Trễ: ' + late.map(x => `${x.rep} (+${durTxt(x.s.min)})`).join(', '));
+  if (miss.length) L.push((open ? '⏳ Chưa nộp: ' : '❌ Chưa nộp: ') + miss.map(x => x.rep).join(', ') + (open ? '' : ' (FC tính theo số đang lưu)'));
+  if (open){ L.push(`Còn ${durTxt(Math.max(0, Math.round((due - Date.now()) / 6e4)))} tới hạn.`); return L.join('\n'); }
+  if (T.cur !== null) L.push(`💰 FC ${P[4].label}: ${big(T.cur)}${T.ach !== null ? ` · ${pct1(T.ach)} target · gap ${dTxt(T.cur - T.tgt)}` : ''}`);
+  if (T.d !== null && pDue) L.push(`📈 So với chốt ${vnDm(pDue)}: ${dTxt(T.d)} (${dPct(T.d, T.prev)})${T.ed !== null ? ` · MR sửa số ${dTxt(T.ed)} · sales/khác ${dTxt(T.d - T.ed)}` : ''}`);
+  const dn = M.filter(x => x.d !== null && x.d <= -1e6).sort((a, b) => a.d - b.d).slice(0, 4), up = M.filter(x => x.d !== null && x.d >= 1e6).sort((a, b) => b.d - a.d).slice(0, 3);
+  if (dn.length) L.push('🔻 Giảm nhiều: ' + dn.map(x => `${x.rep} ${dTxt(x.d)}${x.top && x.top.d < 0 ? ` (${titleW(x.top.b)} ${dTxt(x.top.d)})` : ''}`).join(' · '));
+  if (up.length) L.push('🔺 Tăng: ' + up.map(x => `${x.rep} ${dTxt(x.d)}`).join(' · '));
+  const nx = B.dues.find(d => d > due); if (nx) L.push(`Hạn tuần tới: ${c.short} ${vnDm(nx)}`);
+  return L.join('\n');
+}
+// Excel tuần: MR · MR × brand · Account
+async function wkExcel(btn){
+  const W = WKM; if (!W) return; const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo…';
+  try { const ExcelJS = await getExcelJS(), wb = new ExcelJS.Workbook(), TR = '#,##0;[Red]-#,##0;"-"', P1 = '0.0%;[Red]-0.0%;"-"';
+    const sh = (name, head, rows, fm) => { const ws = wb.addWorksheet(name, {views: [{state: 'frozen', ySplit: 1}]}); const h = ws.addRow(head); h.font = {bold: true, color: {argb: 'FFFFFFFF'}}; h.eachCell(c => c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF1F3864'}});
+      rows.forEach(r => ws.addRow(r)); (fm || []).forEach(([col, f]) => ws.getColumn(col).numFmt = f); ws.columns.forEach((c, i) => c.width = i === 0 ? 30 : 16); };
+    const tr = v => v === null || v === undefined ? null : Math.round(v / 1e6 * 10) / 10;
+    sh('MR', ['MR', 'Nộp tuần', 'Giờ nộp', `${W.prevLbl} (tr)`, `${W.curLbl} (tr)`, 'Δ (tr)', 'Δ %', 'Sửa số (tr)', 'Target (tr)', '%Ach', 'Quý: đúng', 'Quý: trễ', 'Quý: không nộp'],
+      W.list.map(x => [x.rep, wkStTxt(x.s), x.s.t ? vnWhen(x.s.t) : '', tr(x.prev), tr(x.cur), tr(x.d), x.dp, tr(x.ed), tr(x.tgt), x.ach, x.q.ok, x.q.late, x.q.miss]).concat([['Tổng team', '', '', tr(W.T.prev), tr(W.T.cur), tr(W.T.d), W.T.dp, tr(W.T.ed), tr(W.T.tgt), W.T.ach]]),
+      [[4, TR], [5, TR], [6, TR], [7, P1], [8, TR], [9, TR], [10, P1]]);
+    sh('MR x brand', ['MR', 'Brand', `${W.prevLbl} (tr)`, `${W.curLbl} (tr)`, 'Δ (tr)'], W.M.flatMap(x => x.bs.map(y => [x.rep, titleW(y.b), tr(y.v0), tr(y.v1), tr(y.d)])), [[3, TR], [4, TR], [5, TR]]);
+    sh('Brand', ['Brand', `${W.prevLbl} (tr)`, `${W.curLbl} (tr)`, 'Δ (tr)', 'Sửa số (tr)', 'Target (tr)', '%Ach'], (W.BR || []).map(y => [titleW(y.b), tr(y.v0), tr(y.v1), tr(y.d), tr(y.ed), tr(y.tgt), y.ach]), [[2, TR], [3, TR], [4, TR], [5, TR], [6, TR], [7, P1]]);
+    if (W.ACC) sh('Account', ['Account', 'MR', 'Brand', 'Δ sửa số (tr)', 'FC hiện tại (tr)', 'Target (tr)', 'Note'], [...W.ACC].sort((p, q) => p.d - q.d).map(a => [a.name, a.reps.join(', '), a.brands.join(', '), tr(a.d), tr(a.fcv), tr(a.tgt), a.note]), [[4, TR], [5, TR], [6, TR]]);
+    const buf = await wb.xlsx.writeBuffer(), name = `FC_tuan_${W.B.team}_${vnDayIso(W.due)}.xlsx`; downloadBlob(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name); toast('Đã xuất ' + name);
+  } finally { btn.disabled = false; btn.textContent = txt; }
 }
 // CFO / RFFM / admin đang mở app lúc tới hạn: tự làm mới 1 phút sau hạn để có danh sách trễ
 let WK_TIMER = null;
@@ -5749,6 +5900,12 @@ function ovTodo(c){
   const it = notifItems(), {byRep, sel} = c;
   const need = sel.filter(r => r.needReason).length;
   if (need) it.push({k: 'rs', ic: 'alert', btn: 'Xem account cần kiểm tra', t: `${need} dòng lệch nhiều chưa có lý do`, d: 'FC lệch TB 2Q, MR chưa chọn lý do.', go: () => { VIEW.dTab = 'risk'; VIEW.rkLv = 'all'; VIEW.rkSig = ''; VIEW.rkTopic = ''; VIEW.rkQ = ''; viewDashTeam(); scrollTo({top: 0}); }});
+  if (!APPR()){   // 4.53: RFFM / admin chỉ cần biết ai chưa nộp / trễ FC tuần
+    if (canWk()) try { for (const t of vTeams().filter(x => TEAMS.includes(x))){ const B = wkBook(t), now = Date.now(), go = () => { VIEW.dTab = 'wk'; VIEW.wkTeam = t; VIEW.wkDue = null; VIEW.wkF = 'bad'; viewDashTeam(); scrollTo({top: 0}); };
+      if (B.open && B.open - now < DAY){ const i = B.dues.indexOf(B.open), n = B.reps.filter(x => x.w[i] && x.w[i].st !== 'ok').length; if (n) it.push({k: 'wk', ic: 'clock', btn: 'Xem FC tuần', t: `${teamName(t)}: ${n}/${B.reps.length} MR chưa nộp FC tuần`, d: `Hạn ${B.cfg.short} ${vnDm(B.open)} · còn ${durTxt(Math.max(0, Math.round((B.open - now) / 6e4)))}`, go}); }
+      if (B.last && now - B.last <= 3 * DAY){ const i = B.dues.indexOf(B.last), l = B.reps.filter(x => x.w[i] && x.w[i].st === 'late').length, m = B.reps.filter(x => x.w[i] && ['miss', 'none'].includes(x.w[i].st)).length;
+        if (l + m) it.push({k: 'wk', ic: 'bell', btn: 'Xem FC tuần', t: `${teamName(t)} hạn ${vnDm(B.last)}: ${l} trễ · ${m} chưa nộp`, d: `${B.reps.length - l - m}/${B.reps.length} MR đúng giờ. Xem FC tuần để có danh sách và Copy Zalo.`, go}); } } } catch(e){ console.warn(e); }
+    return it; }
   if (!it.some(x => x.k === 'wk')){ const dr = byRep.filter(x => x.st === 'draft' || x.st === 'returned').length;
     if (dr) it.push({k: 'sub', ic: 'clock', btn: 'Xem danh sách', t: `Còn ${dr} MR chưa submit FC ${P[4].label}`, d: 'Trạng thái FC quý (chưa submit hoặc bị trả lại). Hạn nộp FC tuần xem ở FC tuần.', go: () => { VIEW.dTab = 'mr'; VIEW.mrF = 'draft'; viewDashTeam(); scrollTo({top: 0}); }}); }   // 4.51 (R5): mở đúng danh sách đã đếm
   const ed = byRep.filter(x => (x.st === 'submitted' || x.st === 'approved') && editedAfter(x.rep)).length;
@@ -5791,7 +5948,7 @@ function ovHeroHtml(c){
       <div class="ovchips"><a href="#" data-go="mr">By MR</a>${tabsOn.includes('bv') ? '<a href="#" data-go="bv">Account</a>' : ''}<a href="#" data-go="risk" data-lv="hm">Rủi ro</a>${tabsOn.includes('tq') ? '<a href="#" data-go="tq">Tender quota</a>' : ''}${tabsOn.includes('nl') ? '<a href="#" data-go="nl">New launch</a>' : ''}</div>
     </section>
     <section class="card ovc ovact"><div class="ovh"><h2>Hoạt động gần đây</h2><span class="grow"></span><span class="sub">7 ngày</span></div><div id="ov-act"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>
-    ${trendCard()}
+    ${isReviewer() ? '' : trendCard()}
   </div>`;
 }
 let OV_ACT = null;
@@ -5906,7 +6063,7 @@ function dashOV(c){
   c.el.innerHTML = `${ovHeroHtml(c)}
     ${fyTableHtml()}
     <div class="att">
-      ${isReviewer() && !NEXTQ() ? third : ''}<div class="kpi k-risk"><div class="l">Account rủi ro cao</div><div class="v">${hi.length} <span class="u">account</span></div><div class="d">gap vs target ${big(hi.reduce((t, o) => t + o.short, 0))} · thêm ${hm.length - hi.length} account mức trung bình</div>
+      ${APPR() && isReviewer() && !NEXTQ() ? third : ''}<div class="kpi k-risk"><div class="l">Account rủi ro cao</div><div class="v">${hi.length} <span class="u">account</span></div><div class="d">gap vs target ${big(hi.reduce((t, o) => t + o.short, 0))} · thêm ${hm.length - hi.length} account mức trung bình</div>
         <ol>${hi.slice(0, 3).map(o => `<li>${lnk(o)}<span class="${o.short >= RISK.mat ? 'gap neg' : 'muted'}">${esc(whyText(o))}</span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="risk" data-lv="hi" data-sig="">Xem danh sách →</a></div>
       <div class="kpi"><div class="l">MR dưới target</div><div class="v">${nBelow} <span class="u">MR dưới 90% target</span></div><div class="d">xếp theo gap ở từng account, không bù trừ account vượt</div>
         <ol>${mrs.slice(0, 3).map(x => `<li><a href="#" data-go="risk" data-rep="${esc(x.rep)}" data-lv="hm" data-sig="">${esc(x.rep)}</a><span>${x.ach === null || x.ach === undefined || !x.filled ? 'chưa nhập FC' : pct1(x.ach)} · <span class="gap neg">gap −${big(x.short)}</span></span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="mr">Xem theo MR →</a></div>
@@ -5942,26 +6099,27 @@ function dashMR(c){
   const t = agg(base), YL = ytdLbl(), yT = ytdAgg(base), yR = new Map(byRep.map(x => [x.rep, ytdAgg(base.filter(r => r.rep_name === x.rep))]));
   // 4.51 (R1/R11/R7): By MR = hàng chờ duyệt: trạng thái + lọc + nút Duyệt / Trả lại, sort theo cột, Δ FC vs chốt tuần trước; điện thoại dùng thẻ
   const MRF = {all: ['Tất cả', () => true], pending: ['Chờ duyệt', x => x.st === 'submitted'], draft: ['Chưa submit / trả lại', x => x.st === 'draft' || x.st === 'returned'], approved: ['Đã duyệt', x => x.st === 'approved']};
+  const AP = APPR(); if (!AP) VIEW.mrF = 'all';   // 4.53: By MR chỉ còn số hiện tại vs target (nộp FC tuần, Δ ở tab FC tuần)
   if (!MRF[VIEW.mrF]) VIEW.mrF = 'all';
   const dW = x => { const tm = teamOfRep(x.rep), days = [...new Set((D.wkHist || []).filter(h => h.team === tm && h.period === PK).map(h => h.day))].sort(), last = days[days.length - 1];
     const v = last ? wkhVal(tm, last, new Set([x.rep])) : null; return v ? {d: x.fcv - v.v, day: last} : null; };
-  byRep.forEach(x => { x.dw = dW(x); x.iss = x.st === 'submitted' ? reviewIssues(x.rep) : []; });
+  byRep.forEach(x => { x.dw = AP ? dW(x) : null; x.iss = AP && x.st === 'submitted' ? reviewIssues(x.rep) : []; });
   const SK = {rep: x => x.rep, st: x => ({submitted: 0, returned: 1, draft: 2, approved: 3})[x.st], tgt: x => x.tgt, fcv: x => x.fcv, ach: x => x.ach ?? -1, achQ: x => x.achQ ?? -1, gLy: x => x.gLy ?? -9, gQ: x => x.gQ ?? -9, dw: x => x.dw ? x.dw.d : -1e15, gap: x => x.gap ?? 0, fill: x => x.n ? x.filled / x.n : 0};
-  const so = VIEW.mrSort || {k: 'st', d: 1}; const key = SK[so.k] || SK.st;
+  const so = VIEW.mrSort && (AP || VIEW.mrSort.k !== 'st') ? VIEW.mrSort : AP ? {k: 'st', d: 1} : {k: 'achQ', d: 1}; const key = SK[so.k] || SK.st;
   const rows = byRep.filter(MRF[VIEW.mrF][1]).sort((a, b) => { const x = key(a), y = key(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * so.d || b.fcv - a.fcv; });
   const th = (k, lbl, cls = '', tip = '') => `<th class="${cls} srt" aria-sort="${so.k === k ? (so.d > 0 ? 'ascending' : 'descending') : 'none'}"${tip ? ` data-tip="${esc(tip)}"` : ''}><button type="button" class="thb" data-mrs="${k}">${lbl}${so.k === k ? (so.d > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
   const stPill = x => `<span class="stp ${x.st}">${({submitted: 'Chờ duyệt', approved: 'Đã duyệt', returned: isReopen(D.subs[x.rep]) ? 'Mở lại' : 'Trả lại', draft: 'Chưa submit'})[x.st]}</span>${x.iss.length ? ` <span class="warn" data-tip="${esc(x.iss.join(' · '))}">cần sửa</span>` : ''}`;
   const acts = x => isReviewer() && x.st === 'submitted' ? `<button class="btn sm ok" data-rv="approved" data-rep="${esc(x.rep)}"${x.iss.length ? ` aria-disabled="true" data-tip="${esc('Chưa duyệt được: ' + x.iss.join(' · '))}"` : ''}>${ico('check')} Duyệt</button>${D.settings.locked ? '' : `<button class="btn sm" data-rv="returned" data-rep="${esc(x.rep)}">Trả lại</button>`}` : '';
   const dwH = x => x.dw ? `<span class="${x.dw.d > 0 ? 'good' : x.dw.d < 0 ? 'bad' : 'muted'}-t" data-tip="So với FC chốt 17:00 ${ddmm(x.dw.day)}">${x.dw.d > 0 ? '+' : x.dw.d < 0 ? '−' : ''}${trU(Math.abs(x.dw.d))}</span>` : '<span class="muted">–</span>';
   const chips = Object.entries(MRF).map(([k, [l, f]]) => { const n = byRep.filter(f).length; return `<button class="fchip${VIEW.mrF === k ? ' on' : ''}${k === 'pending' && n ? ' hot' : ''}" data-mrf="${k}">${l}${k === 'all' ? '' : ` <span class="wkn">${n}</span>`}</button>`; }).join('');
-  const table = `<div class="tw mrw"><table class="t nosort mrt"><thead><tr>${th('rep', 'MR', 'l stick')}${th('st', 'Trạng thái', 'l')}${th('tgt', 'Target')}${th('fcv', 'FC')}${th('ach', '%Ach FC', 'h-ach')}${th('achQ', '%Ach QTD', 'h-ach', 'Màu so với phasing: % sales quý thường đạt tới ngày dữ liệu')}${th('gLy', 'Gr vs LYSP', 'h-gr', `FC ${P[4].label} vs sales ${P[0].label}`)}${th('gQ', `Gr vs ${P[3].label}`, 'h-gr')}${th('dw', 'Δ vs chốt tuần', '', 'FC hiện tại so với FC chốt 17:00 ngày hạn FC tuần gần nhất')}<th data-tip="${esc(YL.tip)}">${YL.fc}</th><th class="h-gr" data-tip="${esc(YL.tip)}">${YL.gr}</th>${th('fill', 'Nhập FC', '', 'Dòng đã nhập FC / tổng dòng · dòng lệch nhiều chưa có lý do')}${isReviewer() ? '<th class="l">Duyệt</th>' : ''}</tr></thead>
-      <tbody>${rows.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td><td class="l">${stPill(x)}</td><td>${trU(x.tgt)}</td><td>${trU(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td><td>${dwH(x)}</td><td>${yR.get(x.rep).filled ? trU(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td>${isReviewer() ? `<td class="l nw">${acts(x)}</td>` : ''}</tr>`).join('') || `<tr><td class="l" colspan="13"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
-      <tr class="tot"><td class="l stick">Tổng team</td><td></td><td>${trU(t.tgt)}</td><td>${trU(t.fcv)}</td><td>${achHtml(t.ach)}</td><td>${achQHtml(t.achQ)}</td><td>${grHtml(t.gLy)}</td><td>${grHtml(t.gQ)}</td><td></td><td>${yT.filled ? trU(yT.fy) : '–'}</td><td>${grHtml(yT.g)}</td><td>${t.filled}/${t.n}</td>${isReviewer() ? '<td></td>' : ''}</tr></tbody></table></div>`;
-  const cards = `<div class="mrcards">${rows.map(x => `<div class="mrc"><div class="mrh"><a href="#" data-open="${esc(x.rep)}"><b>${esc(x.rep)}</b></a>${stPill(x)}</div>
-      <div class="mrk"><div><span class="sub">FC</span><b>${trU(x.fcv)}</b></div><div><span class="sub">%Ach</span><b>${achHtml(x.ach)}</b></div><div><span class="sub">Gr LYSP</span><b>${grHtml(x.gLy)}</b></div><div><span class="sub">Δ tuần</span><b>${dwH(x)}</b></div></div>
+  const table = `<div class="tw mrw"><table class="t nosort mrt"><thead><tr>${th('rep', 'MR', 'l stick')}${AP ? th('st', 'Trạng thái', 'l') : ''}${th('tgt', 'Target')}${th('fcv', 'FC')}${th('ach', '%Ach FC', 'h-ach')}${th('achQ', '%Ach QTD', 'h-ach', 'Màu so với phasing: % sales quý thường đạt tới ngày dữ liệu')}${th('gLy', 'Gr vs LYSP', 'h-gr', `FC ${P[4].label} vs sales ${P[0].label}`)}${th('gQ', `Gr vs ${P[3].label}`, 'h-gr')}${AP ? th('dw', 'Δ vs chốt tuần', '', 'FC hiện tại so với FC chốt 17:00 ngày hạn FC tuần gần nhất') : ''}<th data-tip="${esc(YL.tip)}">${YL.fc}</th><th class="h-gr" data-tip="${esc(YL.tip)}">${YL.gr}</th>${th('fill', 'Nhập FC', '', 'Dòng đã nhập FC / tổng dòng · dòng lệch nhiều chưa có lý do')}${AP && isReviewer() ? '<th class="l">Duyệt</th>' : ''}</tr></thead>
+      <tbody>${rows.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td>${AP ? `<td class="l">${stPill(x)}</td>` : ''}<td>${trU(x.tgt)}</td><td>${trU(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td>${AP ? `<td>${dwH(x)}</td>` : ''}<td>${yR.get(x.rep).filled ? trU(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td>${AP && isReviewer() ? `<td class="l nw">${acts(x)}</td>` : ''}</tr>`).join('') || `<tr><td class="l" colspan="13"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
+      <tr class="tot"><td class="l stick">Tổng team</td>${AP ? '<td></td>' : ''}<td>${trU(t.tgt)}</td><td>${trU(t.fcv)}</td><td>${achHtml(t.ach)}</td><td>${achQHtml(t.achQ)}</td><td>${grHtml(t.gLy)}</td><td>${grHtml(t.gQ)}</td>${AP ? '<td></td>' : ''}<td>${yT.filled ? trU(yT.fy) : '–'}</td><td>${grHtml(yT.g)}</td><td>${t.filled}/${t.n}</td>${AP && isReviewer() ? '<td></td>' : ''}</tr></tbody></table></div>`;
+  const cards = `<div class="mrcards">${rows.map(x => `<div class="mrc"><div class="mrh"><a href="#" data-open="${esc(x.rep)}"><b>${esc(x.rep)}</b></a>${AP ? stPill(x) : ''}</div>
+      <div class="mrk"><div><span class="sub">FC</span><b>${trU(x.fcv)}</b></div><div><span class="sub">%Ach</span><b>${achHtml(x.ach)}</b></div><div><span class="sub">Gr LYSP</span><b>${grHtml(x.gLy)}</b></div>${AP ? `<div><span class="sub">Δ tuần</span><b>${dwH(x)}</b></div>` : `<div><span class="sub">%Ach QTD</span><b>${achQHtml(x.achQ)}</b></div>`}</div>
       <div class="sub">Nhập ${x.filled}/${x.n} dòng${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</div>${acts(x) ? `<div class="mra">${acts(x)}</div>` : ''}</div>`).join('') || '<div class="sub">Không có MR ở nhóm này.</div>'}</div>`;
-  c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3><span class="story" style="margin:0"><b>${cnt('submitted')}</b> chờ duyệt · ${cnt('approved')} đã duyệt · ${cnt('draft') + cnt('returned')} chưa submit / trả lại</span><span class="grow"></span><button class="btn sm" id="mr-copy" data-tip="Copy bảng (MR · FC · Target · %Ach · Gr) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy cho slide</button>${canWk() ? '<a href="#" data-go="wk" class="sub">FC tuần →</a>' : ''}</div>
-      <div class="fcchips" style="margin-bottom:8px">${chips}</div>
+  c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3>${AP ? `<span class="story" style="margin:0"><b>${cnt('submitted')}</b> chờ duyệt · ${cnt('approved')} đã duyệt · ${cnt('draft') + cnt('returned')} chưa submit / trả lại</span>` : `<span class="story" style="margin:0">Số hiện tại so với target · ${byRep.filter(x => x.ach !== null && x.ach < .9).length} MR dưới 90%</span>`}<span class="grow"></span><button class="btn sm" id="mr-copy" data-tip="Copy bảng (MR · FC · Target · %Ach · Gr) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy cho slide</button>${canWk() ? '<a href="#" data-go="wk" class="sub">FC tuần →</a>' : ''}</div>
+      ${AP ? `<div class="fcchips" style="margin-bottom:8px">${chips}</div>` : ''}
       ${MOBILE() ? cards : table}
       <div class="sub" style="margin-top:6px">Đơn vị: tr VND · rê chuột lên số để xem VND đủ. Bấm tiêu đề cột để sắp xếp.</div></div>
     <div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">By MR × brand</h3><span class="grow"></span><button class="btn sm" id="mb-xl">${ico('download')} Tải Excel</button></div>
@@ -5969,7 +6127,7 @@ function dashMR(c){
   $('#mb-xl').onclick = () => mbExcel(`FC ${P[4].label} theo MR × brand · ${VIEW.team === 'ALL' ? 'HCM' : teamName(VIEW.team)}`).catch(err => toast('Lỗi xuất Excel: ' + err.message));
   c.el.querySelectorAll('[data-mrf]').forEach(b => b.onclick = () => { VIEW.mrF = b.dataset.mrf; dashMR(c); });
   c.el.querySelectorAll('[data-mrs]').forEach(b => b.onclick = () => { const k = b.dataset.mrs; VIEW.mrSort = {k, d: so.k === k ? -so.d : (k === 'rep' || k === 'st' ? 1 : -1)}; dashMR(c); });
-  $('#mr-copy').onclick = () => copyTsv([['MR', 'Trạng thái', 'Target (tr)', 'FC (tr)', '%Ach FC', 'Gr vs LYSP', `Gr vs ${P[3].label}`], ...rows.map(x => [x.rep, STATUS[x.st] ? STATUS[x.st][0] : x.st, trN(x.tgt), trN(x.fcv), pctN(x.ach), pctN(x.gLy), pctN(x.gQ)]), ['Tổng team', '', trN(t.tgt), trN(t.fcv), pctN(t.ach), pctN(t.gLy), pctN(t.gQ)]]);
+  $('#mr-copy').onclick = () => copyTsv(!AP ? [['MR', 'Target (tr)', 'FC (tr)', '%Ach FC', '%Ach QTD', 'Gr vs LYSP', `Gr vs ${P[3].label}`], ...rows.map(x => [x.rep, trN(x.tgt), trN(x.fcv), pctN(x.ach), pctN(x.achQ), pctN(x.gLy), pctN(x.gQ)]), ['Tổng team', trN(t.tgt), trN(t.fcv), pctN(t.ach), pctN(t.achQ), pctN(t.gLy), pctN(t.gQ)]] : [['MR', 'Trạng thái', 'Target (tr)', 'FC (tr)', '%Ach FC', 'Gr vs LYSP', `Gr vs ${P[3].label}`], ...rows.map(x => [x.rep, STATUS[x.st] ? STATUS[x.st][0] : x.st, trN(x.tgt), trN(x.fcv), pctN(x.ach), pctN(x.gLy), pctN(x.gQ)]), ['Tổng team', '', trN(t.tgt), trN(t.fcv), pctN(t.ach), pctN(t.gLy), pctN(t.gQ)]]);
 }
 // 4.51 (R10): copy bảng dạng TSV, dán vào PowerPoint / Excel ra bảng ngay
 const trN = v => nf0.format(Math.round((num(v) || 0) / 1e6));
