@@ -1548,6 +1548,26 @@ i.ch-Tender{background:#2f4f8f}i.ch-Selfpay{background:#0e8a7d}i.ch-Clinic{backg
 .nlcmv .legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12.5px}.nlcmv .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .nlcmg .tw{min-width:0}.nlcmt{width:100%}
 .seg2{display:inline-flex;gap:4px}
+
+/* 4.51 (D14): bảng → thẻ trên điện thoại */
+@media (max-width:760px){
+  table.t.mcardt thead{display:none}
+  table.t.mcardt,table.t.mcardt tbody,table.t.mcardt tr{display:block;width:100%}
+  table.t.mcardt tr{border:1px solid var(--line);border-radius:16px;margin:0 0 8px;padding:8px 12px;background:#fff}
+  table.t.mcardt tr.tot,table.t.mcardt tr.fysub,table.t.mcardt tr.dgrp{background:#f3f6fb}
+  table.t.mcardt tr.dsub{margin-left:14px;width:calc(100% - 14px)}
+  table.t.mcardt td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:3px 0;white-space:normal;text-align:right;position:static!important;background:none!important;box-shadow:none!important}
+  table.t.mcardt td[data-l]::before{content:attr(data-l);color:var(--ink2);font-weight:500;font-size:12.5px;text-align:left;flex:0 1 auto}
+  table.t.mcardt td.stick,table.t.mcardt td:first-child:not([data-l]){display:block;text-align:left;font-weight:600;font-size:15px;padding-bottom:4px;max-width:none}
+  table.t.mcardt td:empty,table.t.mcardt td.bvi,table.t.mcardt td.mhide{display:none}
+  .tw:has(> table.t.mcardt){border:0;background:none!important;max-height:none;overflow:visible}
+}
+
+/* 4.51 (D12): Overview MR cùng mẫu card + tile với RFFM / admin */
+.kwrap .kgroup{margin-bottom:10px}.kwrap .kgroup:last-child{margin-bottom:0}.kwrap .kpi{border:0;border-radius:18px;box-shadow:none}
+.kwrap .ovh{margin-bottom:10px}
+@media (min-width:761px){.att.mra{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:761px) and (max-width:1320px){#fc-body .t{font-size:12px}#fc-body .t td.stick{min-width:140px}#fc-body .t td.stick .chip{font-size:10.5px}}   /* 4.51 (R17): Cả team không cuộn ngang ở 1280 */
 </style>
 </head>
 <body>
@@ -1808,7 +1828,19 @@ function a11yPass(root = document){
   for (const th of root.querySelectorAll('table.t:not(.nosort) thead th')){ if (!th.hasAttribute('tabindex')) th.tabIndex = 0; th.setAttribute('aria-sort', th.dataset.sort === 'asc' ? 'ascending' : th.dataset.sort ? 'descending' : 'none'); }
   for (const b of root.querySelectorAll('#refresh[aria-label]')){ const t = b.textContent.trim(); if (t && !b.getAttribute('aria-label').includes(t)) b.setAttribute('aria-label', 'Làm mới · ' + t); }
 }
-let A11Y_T = 0; new MutationObserver(() => { clearTimeout(A11Y_T); A11Y_T = setTimeout(() => a11yPass(), 120); }).observe(document.documentElement, {childList: true, subtree: true});
+/* 4.51 (D14 / R7): điện thoại: bảng Brand / Channel / Account / POA / MR × brand hiện dạng thẻ (mỗi dòng 1 thẻ, nhãn cột đứng trước số) */
+const MCARD_SEL = 'table.t.dimt, table.t.bvt, table.t.sgt, table.t.poat, table.t.mbt, table.t.fyt, table.t.nlbt, table.t.wkt, table.t.inct.nosort';
+function mcardify(root = document){ const on = MOBILE();
+  for (const t of root.querySelectorAll(MCARD_SEL)){ if (!on){ t.classList.remove('mcardt'); continue; } if (t.dataset.mc === '1' && t.classList.contains('mcardt')) continue;
+    const hr = t.querySelector('thead tr:last-child'); if (!hr) continue; const hs = [...hr.children].map(th => (th.innerText || th.textContent || '').replace(/\s+/g, ' ').trim());
+    const span = []; let k = 0; for (const th of hr.children){ const n = +th.getAttribute('colspan') || 1; for (let j = 0; j < n; j++) span[k++] = hs[[...hr.children].indexOf(th)]; }
+    const occ = [];   // rowspan: cột còn bị ô của dòng trên chiếm
+    for (const tr of t.querySelectorAll('tbody tr')){ let c = 0; for (const td of tr.children){ while (occ[c] > 0) c++; const n = +td.getAttribute('colspan') || 1, rs = +td.getAttribute('rowspan') || 1;
+        if (span[c] === '#') td.classList.add('mhide'); else if (!td.dataset.l && span[c] && !td.classList.contains('stick')) td.dataset.l = span[c]; if (rs > 1) for (let j = 0; j < n; j++) occ[c + j] = rs; c += n; }
+      for (let j = 0; j < occ.length; j++) if (occ[j] > 0) occ[j]--; }
+    t.classList.add('mcardt'); t.dataset.mc = '1'; } }
+addEventListener('resize', () => { clearTimeout(A11Y_T); A11Y_T = setTimeout(() => mcardify(), 150); });
+let A11Y_T = 0; new MutationObserver(() => { clearTimeout(A11Y_T); A11Y_T = setTimeout(() => { a11yPass(); mcardify(); }, 120); }).observe(document.documentElement, {childList: true, subtree: true});
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target; if (!t || !t.matches) return;
   if (t.matches('[role=button]:not(button):not(a)') || t.matches('table.t:not(.nosort) thead th')){ e.preventDefault(); t.click(); } });
 /* 4.51 (W4): hộp thoại chuẩn: role dialog + aria-modal + nhãn theo tiêu đề, focus vào hộp, Tab không chạy ra ngoài, Esc đóng
@@ -2826,7 +2858,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.51';
+const APP_VER = '4.52';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6599,7 +6631,8 @@ function viewDash(){
   const nLsM = MT.some(x => x[0] === 'ls') ? lstLateN() : 0;
   const nWkM = canWk() ? wkBadgeN(true) : 0;
   const T = MT.some(x => x[0] === VIEW.mTab) ? VIEW.mTab : 'ov';
-  const body = T === 'ov' ? `${kpiBlocks(a, {ytd: ytdAgg(sel), tgtNote: `${accs.length} account · ${a.n} dòng account × SKU`, third: mine})}
+  const body = T === 'ov' ? `<section class="card ovc kwrap"><div class="ovh"><h2>Tổng quan ${P[4].label}</h2></div>${kpiBlocks(a, {ytd: ytdAgg(sel), tgtNote: `${accs.length} account · ${a.n} dòng account × SKU`, third: mine})}</section>`   // 4.51 (D12): cùng mẫu card + tile với Overview RFFM / admin
+    + `
     <div class="att mra">
       ${todo('k-risk', 'Account dưới target', under, 'account', `gap tổng ${big(under.reduce((t, o) => t + o.short, 0))}`, o => `<span class="gap neg">−${big(o.short)}</span>`, 'Không có')}
       ${todo('', 'FC cao hơn TB 2Q', opt, 'account', `cao hơn ${big(opt.reduce((t, o) => t + o.over, 0))}`, o => `+${big(o.over)}`, 'Không có')}

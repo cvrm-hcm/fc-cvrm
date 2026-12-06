@@ -2,6 +2,11 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.52 — rà soát đợt 3
+- Điện thoại: bảng By brand / By channel / By type BV / By account / POA / Forecast brand / FC tuần hiện dạng thẻ (mỗi dòng 1 thẻ, nhãn cột trước số).
+- Dashboard MR: Overview cùng mẫu card + tile với RFFM / admin, 3 thẻ việc chia đều hàng.
+- FC Input Cả team không cuộn ngang ở 1440.
+
 ## 4.51 — FC New launch theo kênh × tháng + rà soát đợt 2
 - New launch: thẻ "Theo kênh × tháng" (Tender / Self-pay / Clinic × Oct–Dec, tách SKU, đổi Box / tr VND) ở Dashboard → New launch và FC Input → New launch (MR, Cả team, admin).
 - Duyệt FC: Duyệt kiểm lại số hiện tại (ô trống, lý do, ratio, MR sửa sau submit), hộp duyệt có tóm tắt FC / %Ach / gap, "Duyệt & mở MR tiếp", lý do trả lại mẫu, "Mở lại để cập nhật" tách khỏi "Trả lại", hiện tên người duyệt.
