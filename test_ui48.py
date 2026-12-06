@@ -24,7 +24,7 @@ async def main():
           return {y: Math.round(i.getBoundingClientRect().top + scrollY), sw: tw.scrollWidth, cw: tw.clientWidth, strip: !!document.querySelector('#fc-kpi .kstrip'), cards: document.querySelectorAll('#fc-kpi .kgrid').length,
             th: [...document.querySelectorAll('#fc-body thead tr:first-child th')].filter(t => getComputedStyle(t).display !== 'none').map(t => t.innerText.split('\\n')[0])}; })()""")
         check('desktop: ô nhập đầu tiên trong màn hình đầu (y < 520)', g['y'] < 520, f"y={g['y']}")
-        check('desktop 1440: bảng không cuộn ngang, thấy cột Note', g['sw'] <= g['cw'] + 1 and 'Note' in g['th'], f"{g['sw']}/{g['cw']}")
+        check('desktop 1440: bảng không cuộn ngang, thấy cột Note', g['sw'] <= g['cw'] + 1 and any('Note' in x for x in g['th']), f"{g['sw']}/{g['cw']}")
         check('mặc định: dải KPI, không có thẻ lớn; ẩn 3 quý cũ', g['strip'] and g['cards'] == 0 and "Q4'25" not in g['th'] and "Q3'26" in g['th'], ' | '.join(g['th'][:6]))
         # Hiện 3 quý cũ, nhớ sau khi tải lại
         await pg.click('#f-hist'); await pg.wait_for_timeout(200)

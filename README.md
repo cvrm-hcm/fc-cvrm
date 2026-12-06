@@ -2,6 +2,17 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.50 — rà soát giao diện + 4 quyết định nghiệp vụ
+- Đơn vị tiền: số tổng ghi tỷ (≥ 1 tỷ) / tr, bảng chi tiết ghi tr, VND đủ chỉ ở tooltip / Excel / Thưởng.
+- Ô bắt buộc nhập: SKU có target > 0 hoặc có sales 2 quý (bỏ ngưỡng 20 tr).
+- Địa bàn chung: partner chưa nhập tháng đó thì không bật hộp ở từng ô, vẫn tính lệch (ô trống = 0) và chặn lúc Submit. Nút trong hộp ghi rõ hậu quả.
+- Sang quý mới: FC quý sau đã duyệt trước khi sang quý tự về chờ duyệt (migration_v27, không tính là nộp FC tuần).
+- Bảng FC Input không cuộn ngang 1280–1440: gộp cột "Lý do · Note".
+- Lỗi lưu: dải đỏ cố định + nút Thử lại, tự thử lại khi có mạng, không cho Submit khi còn dòng chưa lưu.
+- Submit bị chặn vì ô trống: cuộn tới ô cam đầu tiên. Hộp ratio: không bị toast đè, ghi "dòng x/n", đóng bàn phím trước khi mở.
+- Điện thoại: FC Input gọn (ô nhập vào màn hình đầu), xoay ngang ô nhập 16px. iPad / 761–1180: header 1 dòng.
+- Design system: --ink3 đậm hơn (AA), --mid / --bad theo token, số KPI 2 cấp, Listing thang navy, Risk không đè chữ, Tender gọn cột, sidebar căn thẳng. DESIGN.md cập nhật.
+
 ## 4.49.2
 - Thanh tab đáy (điện thoại): vòng tròn tab đang mở đặt lại đúng vị trí khi nút giữa (Thêm BV / Submit) hiện ra, không còn che icon.
 - Nhãn nút giữa không xuống dòng.

@@ -823,7 +823,7 @@ button.kpi{font:inherit;text-align:left;cursor:pointer;color:inherit}button.kpi:
 .lsbar{display:flex;height:30px;border-radius:var(--r2);overflow:hidden;background:var(--line2);gap:2px}
 .lsbar button{border:0;padding:0 6px;font:inherit;font-size:var(--fs2);font-weight:700;cursor:pointer;min-width:26px;white-space:nowrap;overflow:hidden}
 .lsbar button.on{box-shadow:inset 0 0 0 2px var(--hdr-ink)}
-.b-n0{background:#dfe4ec;color:#4a5566}.b-st{background:#c9dbf5;color:#1b3f78}.b-wt{background:#7fa3dc;color:#fff}.b-pr{background:#f2c45a;color:#5a3b00}.b-ok{background:#34a853;color:#fff}.b-no{background:#e8837b;color:#fff}
+.b-n0{background:#dfe4ec;color:#4a5566}.b-st{background:#c9d8ee;color:#1b3f78}.b-wt{background:#8fb0e3;color:#10284f}.b-pr{background:#3d5f99;color:#fff}.b-ok{background:#1f7a45;color:#fff}.b-no{background:#c9524a;color:#fff}   /* 4.50 (D07): thang navy, đạt = --good, từ chối = đỏ dịu
 .lsleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs1);color:var(--ink2);margin-top:2px}.lsleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 table.lst td{vertical-align:top;padding-top:8px;padding-bottom:8px}table.lst td.stick{min-width:230px;max-width:300px;white-space:normal}
 table.lst td.lsc{min-width:190px}table.lst tr.lsg td{background:var(--surface);font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
@@ -1377,6 +1377,102 @@ main.tabin>*:nth-child(2){animation-delay:.03s}main.tabin>*:nth-child(3){animati
 .nqban{display:flex;align-items:center;gap:12px;background:#fdf1e4;color:#4a2e0b;border-radius:16px;padding:12px 16px;margin-bottom:14px}
 .nqban>.i{flex:none;color:#b46a1f}.nqban span{flex:1}.nqban .btn{flex:none}
 @media (max-width:760px){.nqban{flex-wrap:wrap}.nqban .btn{width:100%}.top .pqsel{border:0;background:transparent;padding:0}}
+
+/* ===== 4.50: rà soát giao diện (Designer / web / MR / RFFM) ===== */
+.t td.rsnt{white-space:normal}td.rsnt select.rs{display:block;margin-bottom:4px}td.rsnt .rsn:empty{display:none}td.rsnt .prs{margin-bottom:4px}
+@media (min-width:761px) and (max-width:1320px){#fc-body .t td,#fc-body .t th{padding-left:4px;padding-right:4px}#fc-body .t td.stick{min-width:148px}#fc-body .t input.box{width:54px}#fc-body .t td.rsnt{min-width:128px}#fc-body select.rs{width:124px;max-width:124px}#fc-body .t input.note{width:116px}}
+.fchead .stchips{display:inline-flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-end;flex:0 1 320px;min-width:0}
+/* D01/W1: bảng FC vừa khung 1280–1480, không cuộn ngang: Lý do / Note hẹp lại, tiêu đề Gr 2 dòng */
+@media (min-width:761px) and (max-width:1480px){
+  #fc-body select.rs{max-width:132px;width:132px}
+  #fc-body .t input.note{width:120px}
+  #fc-body .t th.h-gr,#fc-body .t th.h-ach{white-space:normal;line-height:1.25;min-width:0}
+  #fc-body .t td.stick{min-width:160px;max-width:230px}
+  #fc-body .t td.rsnt{min-width:138px;max-width:170px}
+}
+
+/* D16: FC Input trên điện thoại gọn để ô nhập đầu tiên vào màn hình đầu: Target / Growth đã có ở thanh Subtotal → vào "Chi tiết";
+   nút Chi tiết nằm trong ô Việc cần xử lý; Đề xuất / Đã add thành nút icon cùng hàng ô tìm */
+@media (max-width:760px){
+  .kstrip .kc.ktg,.kstrip .kc.kgw{display:none}
+  .kstrip{position:relative}
+  .kstrip .kc.kto{padding-right:96px;min-height:52px}
+  .kstrip .kmore{position:absolute;right:12px;bottom:10px;grid-column:auto}
+  .fbar{flex-wrap:nowrap}
+  .fbar #f-q{min-width:0;flex:1 1 120px!important}
+  .fbar #f-b{flex:0 1 118px;min-width:0}
+  .fbar #propose,.fbar #added{flex:none;width:44px;height:44px;padding:0;justify-content:center}
+}
+
+/* D02: dải lỗi lưu */
+#savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:95;display:flex;align-items:center;gap:10px;max-width:min(640px,calc(100% - 24px));
+  background:#fdecea;color:#7d1f1f;border:1px solid #f1b5ae;border-radius:16px;padding:10px 12px 10px 14px;box-shadow:0 10px 28px rgba(125,31,31,.18);font-size:13.5px}
+#savebar>.i{flex:none;color:#b3261e}#savebar span{flex:1;min-width:0}#savebar .btn{flex:none}
+@media (max-width:760px){#savebar{bottom:calc(84px + env(safe-area-inset-bottom));width:calc(100% - 20px)} body.tbh #savebar{bottom:calc(12px + env(safe-area-inset-bottom))}
+  .fbar .save-ind{display:none}}
+
+/* D04: Risk — % và "FC +…" xuống dòng dưới số, không đè cột bên cạnh */
+.rki .n4>span{display:flex;flex-direction:column;align-items:flex-end;min-width:0;line-height:1.35}
+.rki .n4>span small{white-space:nowrap}
+
+/* W2/W3/M12: điện thoại / máy tính bảng xoay ngang (cảm ứng, màn thấp): ô nhập 16px (iOS không tự phóng to), ô to hơn,
+   bảng không cuộn lồng trong khung, menu trái chừa chỗ tai thỏ */
+@media (pointer:coarse) and (max-height:520px) and (min-width:761px){
+  input,select,textarea{font-size:16px!important}
+  .tw{max-height:none!important}
+  #fc-body .t input.box{width:64px;height:36px}
+  #fc-body select.rs,#fc-body .t input.note{height:36px}
+  .btn,.fchip{min-height:40px}
+  .side{padding-left:max(6px, env(safe-area-inset-left))}
+  .smain{margin-left:calc(88px + env(safe-area-inset-left))}
+  .top{padding-right:max(14px, env(safe-area-inset-right))}
+}
+
+/* D08/W5: chữ phụ đủ tương phản AA (5.3:1 trên trắng, 4.7:1 trên nền trang). D07: --mid / --bad theo token */
+:root{--ink3:#5f6b84;--bad:#b3261e;--mid:#c98a12}
+/* D09: sidebar — nhãn căn trái thẳng hàng, badge cùng dòng với nhãn */
+@media (min-width:1181px){.side .tab{justify-content:flex-start;text-align:left}.side .tab .tl{flex:1;justify-content:flex-start;flex-wrap:nowrap;white-space:nowrap}.side .tab .tl .n{margin-left:6px;position:static}}
+/* D10: 761–1180 (iPad, điện thoại ngang): header 1 dòng — ô tìm thu thành nút kính lúp, ẩn tên cạnh avatar */
+@media (min-width:761px) and (max-width:1180px){
+  .gsb{display:inline-flex}.top:not(.so) .gsearch{display:none}.top.so .gsearch{flex:1 1 260px}
+  .umenu summary .me{display:none}
+  .top{flex-wrap:nowrap}.top .chips{min-width:0;flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.top .chips::-webkit-scrollbar{display:none}
+  .top.so{flex-wrap:wrap}
+}
+/* D11: Dashboard — card không bị kéo cao bằng nhau */
+#view .grid2{align-items:start}
+/* D13: Tender — ẩn 2 cột phụ dưới 1480px (xem trong chi tiết gói), tiêu đề cột xuống dòng */
+@media (max-width:1480px){.tqt .tqx{display:none}}
+.tqt th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.tqk .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* D14: bảng trên điện thoại — cột đầu cố định + bóng mờ mép phải báo còn cột */
+@media (max-width:760px){
+  .tw{background:linear-gradient(to left, #fff 40%, rgba(255,255,255,0)) right center/28px 100% no-repeat local, linear-gradient(to left, rgba(27,49,87,.16), rgba(27,49,87,0)) right center/12px 100% no-repeat scroll, #fff}
+  .poat th{vertical-align:top}
+}
+/* D18: nút cao 36, nút nhỏ 30; select lý do cao bằng ô nhập */
+.btn{min-height:36px}.btn.sm{min-height:30px}
+#fc-body select.rs{min-height:30px}
+/* D19: Việc cần xử lý — nền peach theo spec, đỏ chỉ cho số */
+.kstrip .kc.kto{background:#fdf1e4;border-radius:18px}
+.kstrip .kc.kto .kl{color:#4a2e0b}
+.kstrip .kc.kto .kt.bad{color:#8a3a12}
+.kstrip .kc.kto .kt .i{color:#b3261e}
+/* D21: pill trạng thái tối thiểu 12px */
+.chip{font-size:max(12px, var(--fs1))}
+/* D22: form Admin — lưới 2 cột cố định, nút chọn file kiểu pill */
+input[type=file]{max-width:100%;font-size:13px}
+input[type=file]::file-selector-button{border:1px solid #c9d3e3;background:#fff;border-radius:999px;padding:7px 14px;margin-right:10px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--acc)}
+
+/* D06: số KPI 2 cấp — tile 30/600 (điện thoại 20), dải gọn / thẻ việc 22/600; hero growth giữ 48 */
+.kpi .v,.kgrid .kpi .v,.ovt .v,.inctile.main .v{font-size:30px;font-weight:600;letter-spacing:-.6px}
+.att .kpi .v,.bvf .v,.inctile .v,.bvd-k .kpi .v{font-size:22px;font-weight:600;letter-spacing:-.3px}
+.inctile.main .v{font-size:30px}
+@media (max-width:760px){.kpi .v,.kgrid .kpi .v,.ovt .v,.inctile.main .v{font-size:20px;letter-spacing:-.3px}.att .kpi .v,.bvf .v,.inctile .v,.bvd-k .kpi .v{font-size:18px}}
+.card>h3,.card .ovh h2,.ovc h2{font-size:22px;font-weight:600;letter-spacing:-.3px}
+@media (max-width:760px){.card>h3,.card .ovh h2,.ovc h2{font-size:18px}}
+@media (min-width:761px){.kstrip .kc{padding:12px 16px}}
 </style>
 </head>
 <body>
@@ -1405,9 +1501,14 @@ const trU = v => { const s = tr(v); return s === '–' ? s : `<span data-vnd="${
 // Ô bảng ghi tr nhưng rà chuột thấy số VND đầy đủ (bản 4.23)
 const trc = v => { const s = tr(v); return s === '–' ? s : `<span data-vnd="${Math.round(v)}">${s}</span>`; };
 const trT = v => { const s = tr(v); return s === '–' ? s : s + 'tr'; };
-// Số tiền đầy đủ VND (bản 4.23, user yêu cầu bỏ "tỷ"): 1,852,345,000
+// Số tiền đầy đủ VND: 1,852,345,000 (chỉ dùng trong tooltip, Excel, thưởng)
 const vnd = v => nf0.format(Math.round(num(v)) || 0);
-const big = v => !v ? '0' : vnd(v);
+/* 4.50 (user 06/12 chốt đơn vị): số tổng ghi tỷ (≥ 1 tỷ, 1 số lẻ), dưới 1 tỷ ghi tr; bảng chi tiết ghi tr; VND đủ chỉ ở tooltip / Excel.
+   big = chữ thường (dùng được trong tooltip, chuỗi copy); bigU = HTML có đơn vị nhỏ + rê chuột thấy VND đủ (tile, số lớn). */
+const big = v => { const x = num(v) || 0, a = Math.abs(x); if (a < 5e4) return '0';
+  return a >= 1e9 ? (a >= 1e11 ? nf0 : nf1).format(x / 1e9) + ' tỷ' : (a >= 1e8 ? nf0 : nf1).format(x / 1e6) + ' tr'; };
+const bigU = v => { const t = big(v); if (t === '0') return '0'; const i = t.lastIndexOf(' ');
+  return `<span class="kvn" data-tip="${vnd(v)} VND">${t.slice(0, i)}<small class="ku">${t.slice(i + 1)}</small></span>`; };
 const pct = v => { if (v === null || v === undefined || !isFinite(v)) return '–'; const x = Math.round(v * 100); return nf0.format(x === 0 ? 0 : x) + '%'; };
 const pct1 = v => { if (v === null || v === undefined || !isFinite(v)) return '–'; const x = Math.round(v * 1000) / 10; return nf1.format(x === 0 ? 0 : x) + '%'; };   // %Ach: 1 số thập phân (bản 4.23)
 const ratio = (a, b) => b ? a / b : null;
@@ -1560,9 +1661,9 @@ function kpiBlocks(a, o){
   const asof = vTeams().some(t => TC[t] && TC[t].raw) ? ASOF_DM : 'nay';   // ngày dữ liệu của team đang xem (Cả 2 team: ngày sớm hơn)
   const fcD = a.filled ? `Act. ${big(a.act[4])} + FC remain ${big(Math.max(0, a.fcv - a.act[4]))}<br>${gapText(a.gap)}${o.fcNote ? ' · ' + o.fcNote : ''}` : `chưa nhập FC${o.fcNote ? ' · ' + o.fcNote : ''}`;
   return `<div class="kgroup"><div class="kcap a">${IC.ach}Achievement ${P[4].label}</div><div class="kgrid c3">
-      ${valCard(`Target ${P[4].label}`, big(a.tgt), o.tgtNote)}
-      ${achCard(`FC ${P[4].label}`, big(a.fcv), a.ach, fcD, {tip: `FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`})}
-      ${achCard(`${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}`, big(a.act[4]), a.achQ, `<span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}`, {cls: paceClass(a.achQ), marker: PACE, markerTip: paceTip(), tip: SEAS ? '%Ach QTD so với phasing (vạch đen): % sales quý thường đạt tới ngày dữ liệu, không so với 100%' : '%Ach QTD so với phasing theo thời gian (vạch đen), không so với 100%'})}
+      ${valCard(`Target ${P[4].label}`, bigU(a.tgt), o.tgtNote)}
+      ${achCard(`FC ${P[4].label}`, bigU(a.fcv), a.ach, fcD, {tip: `FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`})}
+      ${achCard(`${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}`, bigU(a.act[4]), a.achQ, `<span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}`, {cls: paceClass(a.achQ), marker: PACE, markerTip: paceTip(), tip: SEAS ? '%Ach QTD so với phasing (vạch đen): % sales quý thường đạt tới ngày dữ liệu, không so với 100%' : '%Ach QTD so với phasing theo thời gian (vạch đen), không so với 100%'})}
     </div></div>
     <div class="kgroup"><div class="kcap g">${IC.gr}Growth ${P[4].label} (FC)</div><div class="kgrid ${o.ytd ? 'c4 kytd' : 'c3'}">
       ${grCard(`Gr vs LYSP · ${P[0].label}`, a.gLy, `${big(a.act[0])} → ${big(a.fcv)}`)}
@@ -1900,6 +2001,7 @@ class DemoStore {
     this.persist(); return n; }
   async submit(period, rep){ (this.db.subs[period] ||= {})[rep] = {status: 'submitted', submitted_at: nowIso(), submitted_by: this.user, reviewed_by: null, reviewed_at: null, review_note: null}; this.logWk(period, rep, 'submitted'); this.persist(); }
   async review(period, rep, status, note){ const t = (this.db.subs[period] ||= {}); t[rep] = {...(t[rep] || {}), status, review_note: note || null, reviewed_by: this.user, reviewed_at: nowIso()}; this.logWk(period, rep, status); this.persist(); }
+  async requeueApproved(period){ const t = this.db.subs[period] || {}; let n = 0; for (const k in t) if (t[k].status === 'approved'){ t[k] = {...t[k], status: 'submitted', reviewed_by: null, reviewed_at: null, review_note: REQ_NOTE}; n++; } this.persist(); return n; }
   async saveSettings(s){ const was = !!this.db.settings.locked; this.db.settings = {...this.db.settings, ...s}; if (s.locked !== undefined && !!s.locked !== was) this.logWk(pkey(this.db.settings.year, this.db.settings.quarter), '', s.locked ? 'locked' : 'unlocked'); this.persist(); }
   // Nạp theo team: chỉ thay dữ liệu của team đó
   // 4.33: rà soát raw — đơn trùng / nghi trùng (giữ trạng thái kiểm tra theo sig)
@@ -2026,6 +2128,7 @@ class CloudStore {
   async rollFC(period, list){ let n = 0; for (let i = 0; i < list.length; i += 300){ const {data, error} = await this.sb.rpc('fc_auto_roll', {p_period: period, p_rows: list.slice(i, i + 300)}); if (error) throw error; n += num(data); } return n; }
   async submit(period, rep){ const {error} = await this.sb.from('submissions').upsert({period, rep_name: rep, status: 'submitted', review_note: null}); if (error) throw error; }
   async review(period, rep, status, note){ const {data, error} = await this.sb.from('submissions').update({status, review_note: note || null}).eq('period', period).eq('rep_name', rep).select(); if (error) throw error; if (!data || !data.length) throw new Error('Không có quyền hoặc MR chưa submit'); }
+  async requeueApproved(period){ if (!(D.dbv >= 27)) return 0; const {data, error} = await this.sb.rpc('fc_requeue_approved', {p_period: period}); if (error) throw error; return data || 0; }
   async saveSettings(s){ const {error} = (s.year && s.quarter) ? await this.sb.from('settings').upsert({id: 1, ...s}) : await this.sb.from('settings').update(s).eq('id', 1); if (error) throw error; }
   async wipe(table, col){ const {error} = await this.sb.from(table).delete().not(col, 'is', null); if (error) throw error; }
   // Nạp theo team: chỉ xoá / thay dữ liệu của team đó
@@ -2239,7 +2342,7 @@ function derive(r){
   r.qflag = quotaFlag(r); if (r.qflag) r.flag = r.flag ? r.flag + ' · ' + r.qflag : r.qflag;   // bản 4.14: FC vượt quota thầu còn lại → bắt lý do
   r.needReason = !!r.flag && !rsOK(r) && !peerRs(r).length;   // bản 4.18: địa bàn chung, 1 MR có lý do là đủ
   // 4.47: dòng có target / sales 2 quý: MỌI tháng chưa chốt phải có số (không có đơn thì nhập 0) — ô trống là chưa nhập, không cho submit
-  r.openEmpty = mst.map((st, i) => st !== 'closed' && !has(raw[i])); r.reqFill = !r.nl && (r.baseV >= RULE.min || r.tgt >= RULE.min);
+  r.openEmpty = mst.map((st, i) => st !== 'closed' && !has(raw[i])); r.reqFill = !r.nl && (r.baseV > 0 || r.tgt > 0);   // 4.50 (user chốt): có target hoặc có sales 2 quý là bắt buộc nhập, không xét ngưỡng 20 tr
   r.unfilledHist = r.reqFill && r.openEmpty.some(Boolean);
   return r;
 }
@@ -2310,7 +2413,7 @@ function unitCalc(u){
   const ok = u.some(rsOK) || u.some(r => peerRs(r).length);
   for (const r of u){ r.mu = m; r.mlead = r === lead; const own = rsOK(r) || peerRs(r).length > 0;
     r.flag = [r.mlead ? m.flag : '', r.qflag].filter(Boolean).join(' · '); r.needReason = (r.mlead && !!m.flag && !ok) || (!!r.qflag && !own);   // cờ quota theo từng mã, không theo merge
-    r.reqFill = r.mlead && (m.baseV >= RULE.min || m.tgt >= RULE.min); r.unfilledHist = r.reqFill && [0, 1, 2].some(i => u.every(x => x.openEmpty[i])); }   // merge: mỗi tháng chưa chốt ít nhất 1 mã có số
+    r.reqFill = r.mlead && (m.baseV > 0 || m.tgt > 0); r.unfilledHist = r.reqFill && [0, 1, 2].some(i => u.every(x => x.openEmpty[i])); }   // merge: mỗi tháng chưa chốt ít nhất 1 mã có số
   return m;
 }
 // Số hiển thị ở dòng SKU: dòng trong merge code thì %Ach / Gr / target tính theo tổng các mã, chỉ hiện ở dòng dẫn (mLead)
@@ -2340,7 +2443,7 @@ function paintRow(r, editable = true){
   const gly = $(`[data-gly="${r.id}"]`); if (gly) gly.innerHTML = grCell(r, 0);
   const gq = $(`[data-gq="${r.id}"]`); if (gq) gq.innerHTML = grCell(r, 3);
   const rs = $(`[data-rs="${r.id}"]`);
-  if (rs){ const sel = $('select', rs); if (sel && (r.flag || r.f.reason) && (!PEER.has(peerKey(r)) || rs.contains(document.activeElement))) sel.classList.toggle('need', r.needReason); else rs.innerHTML = reasonCell(r, editable && !(sel && sel.disabled), MOBILE()); }
+  if (rs){ const sel = $('select', rs); if (sel && (r.flag || r.f.reason) && (!PEER.has(peerKey(r)) || rs.contains(document.activeElement))) sel.classList.toggle('need', r.needReason); else rs.innerHTML = reasonCell(r, editable && !(sel && sel.disabled), rs.tagName !== 'TD' || MOBILE()); }
 }
 // MR chỉ thấy số của mình: lọc dữ liệu đã tải theo đúng quy tắc quyền đọc trên database (bản 4).
 // DB đã chạy migration_v4 thì server chỉ trả về đúng phần này; ở demo hoặc DB chưa nâng cấp thì lọc tại đây.
@@ -2590,7 +2693,7 @@ async function refreshData(auto = false, quiet = false){
   try {
     await flushSaves();
     if (SAVE_ERR && !auto && !await confirmBox('Có ô FC chưa lưu được (lỗi mạng). Làm mới bây giờ sẽ mất các số đó.<br><span class="sub">Bấm Hủy để nhập lại ô bị lỗi trước.</span>')) return;
-    const nd = await STORE.loadAll(); D = nd; LOADED_AT = new Date(); SAVE_ERR = false; if (!auto) CHG_SIG = null;
+    const nd = await STORE.loadAll(); D = nd; LOADED_AT = new Date(); ERR_IDS.clear(); saveBar(); if (!auto) CHG_SIG = null;
     const me = D.members.find(m => lc(m.email) === lc(ME.email));
     if (!me){ await STORE.signOut(); return renderLogin('Email này không còn trong danh sách team. Liên hệ admin.'); }
     ME = me; build(); render(); scrollTo(0, y);
@@ -2601,7 +2704,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.49.2';
+const APP_VER = '4.50';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -2839,21 +2942,21 @@ function fcKpiHtml(rep){
     nEmpty ? `<a href="#" class="kt bad" data-k="empty" data-tip="SKU có target / sales 2 quý gần nhất: mọi tháng chưa chốt phải có số (không có đơn thì nhập 0) trước khi submit">${nEmpty} dòng còn ô trống</a>` : '',
     nRt ? `<a href="#" class="kt bad" data-k="ratio" data-tip="Địa bàn chung: số của bạn và partner không khớp ratio (quá ±${RATIO_TOL} box). Bấm để xử lý từng dòng">${ico('alert')} ${nRt} dòng lệch ratio địa bàn chung</a>` : ''].filter(Boolean);
   return `<div class="kstrip">
-    <div class="kc"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
+    <div class="kc ktg"><div class="kl">Target ${P[4].label}</div><div class="kv">${kvTr(a.tgt)}</div><div class="kd">${tgtNote}</div></div>
     <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${kvTr(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
     <div class="kc"><div class="kl">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}</div><div class="kv">${kvTr(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
-    <div class="kc"><div class="kl">Growth FC</div><div class="kv">${grHtml(a.gLy)}<span class="ks">vs LYSP</span></div><div class="kd">${grHtml(a.gQ)} vs ${P[3].label}</div></div>
+    <div class="kc kgw"><div class="kl">Growth FC</div><div class="kv">${grHtml(a.gLy)}<span class="ks">vs LYSP</span></div><div class="kd">${grHtml(a.gQ)} vs ${P[3].label}</div></div>
     <div class="kc kto"><div class="kl">Việc cần xử lý</div>${todo.length ? todo.map(x => `<div>${x}</div>`).join('') : '<div class="kv"><span class="gr up">' + ico('check') + ' Không có</span></div>'}</div>
     ${more}</div>`;
 }
 let kpiTimer;
-const kvTr = v => `<span class="kvn" data-tip="${big(v)} VND">${nf0.format(Math.round((v || 0) / 1e6))}<small class="ku">tr</small></span>`;   // 4.42: tile FC Input ghi tr như bảng, số đủ ở tooltip
+const kvTr = v => bigU(v);   // 4.50: tile theo quy tắc đơn vị chung (≥ 1 tỷ ghi tỷ)   // 4.42: tile FC Input ghi tr như bảng, số đủ ở tooltip
 function monthStrip(a){
   return `<div class="months">${MS.map((m, i) => { const st = MST[i], act = a.actM[i], fc = a.fcvM[i], rem = Math.max(0, fc - act);
     const h = `<div class="h"><b>${mlabel(D.settings.year, m)}</b><span>${st === 'closed' ? 'đã chốt' : st === 'current' ? 'đang chạy' : 'chưa tới'}</span></div>`;
-    if (st === 'closed') return `<div class="mon">${h}<div class="v">${big(act)}</div><div class="sub">Act. · FC khoá = Act.</div></div>`;
-    if (st === 'current'){ const p = fc ? Math.min(1, act / fc) : 0; return `<div class="mon">${h}<div class="v">${big(fc)}</div><div class="bar2 two"><i style="width:${p * 100}%"></i></div><div class="sub">Act. ${big(act)} (đến ${ASOF_DM}) + FC từ ${NEXT_DM} ${big(rem)}</div></div>`; }
-    return `<div class="mon">${h}<div class="v">${big(fc)}</div><div class="sub">FC cả tháng</div></div>`; }).join('')}</div>`;
+    if (st === 'closed') return `<div class="mon">${h}<div class="v">${bigU(act)}</div><div class="sub">Act. · FC khoá = Act.</div></div>`;
+    if (st === 'current'){ const p = fc ? Math.min(1, act / fc) : 0; return `<div class="mon">${h}<div class="v">${bigU(fc)}</div><div class="bar2 two"><i style="width:${p * 100}%"></i></div><div class="sub">Act. ${big(act)} (đến ${ASOF_DM}) + FC từ ${NEXT_DM} ${big(rem)}</div></div>`; }
+    return `<div class="mon">${h}<div class="v">${bigU(fc)}</div><div class="sub">FC cả tháng</div></div>`; }).join('')}</div>`;
 }
 /* Subtotal theo bộ lọc ở đầu bảng: desktop là dòng dính ngay dưới tiêu đề, mobile là thanh dính đầu danh sách. Gõ FC là số tự cập nhật. */
 let FC_VIEW = {rows: [], nAcc: 0};
@@ -2862,7 +2965,7 @@ const q4 = (arr, cls = '') => arr.slice(0, 4).map((x, i) => `<td class="${cls}${
 function stotRow(a, nAcc){ const mn = MS.map(m => mlabel(D.settings.year, m));
   return `<td class="l stick">Subtotal <span class="sub">· ${nAcc} account</span></td>${q4(a.act)}<td>${trU(a.act[4])}</td><td>${trU(a.tgt)}</td><td class="grp"></td>`
     + a.fcvM.map((x, i) => `<td data-tip="${esc(`${mn[i]}: ${MST[i] === 'closed' ? 'Act.' : MST[i] === 'current' ? `Act. + FC từ ${NEXT_DM}` : 'FC'} (tr VND)`)}">${trU(x)}</td>`).join('')
-    + `<td>${trU(a.fcv)}</td><td>${achHtml(a.ach)}</td><td>${grHtml(a.gLy)}</td><td>${grHtml(a.gQ)}</td><td class="l">${a.need ? `<span class="warn">${a.need} cần lý do</span>` : ''}</td><td class="l sub">đã nhập ${a.filled}/${a.n} dòng</td>`; }
+    + `<td>${trU(a.fcv)}</td><td>${achHtml(a.ach)}</td><td>${grHtml(a.gLy)}</td><td>${grHtml(a.gQ)}</td><td class="l sub rsnt">${a.need ? `<span class="warn">${a.need} cần lý do</span> · ` : ''}đã nhập ${a.filled}/${a.n} dòng</td>`; }
 function stotBar(a, nAcc){ return `<b>Subtotal</b><span class="sub">${nAcc} account</span><span>Target <b>${big(a.tgt)}</b></span><span>FC <b>${big(a.fcv)}</b></span>${achHtml(a.ach)}<span>Gr LYSP ${grHtml(a.gLy)}</span>${a.need ? `<span class="warn">${a.need} cần lý do</span>` : ''}`; }
 function fixStot(tb){ if (tb && tb.tHead && tb.tHead.rows[0]) tb.style.setProperty('--hh', tb.tHead.rows[0].getBoundingClientRect().height + 'px'); }
 addEventListener('resize', () => { const tb = $('#fc-body table.t'); if (tb) fixStot(tb); });
@@ -3032,17 +3135,17 @@ function viewFC(){
   if (VIEW.fcHist === undefined) VIEW.fcHist = !!lsGet('fcapp_hist'); if (VIEW.fcKpiOpen === undefined) VIEW.fcKpiOpen = !!lsGet('fcapp_kpi');
   const histBtn = `<button class="btn" id="f-hist" aria-pressed="${!!VIEW.fcHist}" data-tip="Cột sales ${P[0].label}, ${P[1].label}, ${P[2].label}">${VIEW.fcHist ? 'Ẩn' : 'Hiện'} ${P[0].label}–${P[2].label}</button>`;
   const fabFC = mob && acts.length === 1 && /id="submit"/.test(acts[0]);   // 4.43: điện thoại — Submit thành nút tròn giữa thanh tab
-  const saveInd = `<span class="save-ind" id="saveind">${teamEdit ? (shared ? 'Nhập box cả account · tự chia theo ratio' : 'Nhập box tổng · tự chia theo ratio') : team ? 'Chỉ xem · cộng cả team' : editable ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
+  const saveInd = `<span class="save-ind" id="saveind">${teamEdit ? (shared ? 'Nhập box cả account · tự chia theo ratio' : 'Nhập box tổng · tự chia theo ratio') : team ? 'Chỉ xem · cộng cả team' : editable ? (mob ? 'Nhập box · tự lưu' : '') : 'Chỉ xem'}</span>`;   // 4.50: desktop không ghi chữ hướng dẫn thường trực (đã có ở Cách nhập), chỉ hiện trạng thái lưu
   v.innerHTML = `
     <div class="bar filters fchead">${canSeeAll() ? `<label class="fl wide">MR <select id="f-rep"><option value="${TEAM}" ${team ? 'selected' : ''}>Cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === rep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>` : ''}
-      <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${modeSw}${shToggle(shared, shN)}<span class="grow"></span>${shared ? '' : team ? teamChip : statusChip(rep) + ' ' + wkMineChip(rep)} ${mob ? '' : acts.join(' ')}</div>
+      <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${modeSw}${shToggle(shared, shN)}<span class="grow"></span>${shared ? '' : team ? teamChip : `<span class="stchips">${statusChip(rep)}${wkMineChip(rep)}</span>`} ${mob ? '' : acts.join(' ')}</div>
     ${notes}
     <div id="fc-kpi">${fcKpiHtml(rep)}</div>
-    <div class="bar filters fbar"><input type="search" id="f-q" placeholder="${team ? 'Tìm account / mã KH / SKU / MR' : 'Tìm account / mã KH / SKU'}" value="${esc(VIEW.fcSearch)}" style="flex:1 1 180px">
+    <div class="bar filters fbar"><input type="search" id="f-q" placeholder="${team ? 'Tìm account, SKU, MR' : 'Tìm account, SKU'}" aria-label="Lọc theo account / mã KH / SKU${team ? ' / MR' : ''}" value="${esc(VIEW.fcSearch)}" style="flex:1 1 180px">
       ${team ? `<select id="f-terr"><option value="">Địa bàn: cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === VIEW.fcTerr ? 'selected' : ''}>Địa bàn ${esc(r)}</option>`).join('')}</select>` : ''}
       <select id="f-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.fcBrand ? 'selected' : ''}>${b}</option>`).join('')}</select>
       <select id="f-flt" data-tip="${esc(`Mặc định ẩn dòng không có sales 4 quý gần nhất + QTD, không có target (merge code: target tính ở dòng có sales), FC = 0 hoặc chỉ có Note. Chọn Tất cả dòng để hiện.`)}">${[['active', 'Dòng có sales / target / FC'], ...(nTodo || F === 'todo' ? [['todo', `Cần làm (${nTodo})`]] : []), ['all', `Tất cả dòng${nQuiet ? ` (+${nQuiet} dòng trống)` : ''}`], ['need', `Cần chọn lý do (${nNeed})`], ['empty', `Chưa nhập, có lịch sử (${nEmpty})`], ['flag', `FC lệch TB 2Q (${nFlag})`], ...(nAuto || F === 'auto' ? [['auto', `Tự dời theo sales (${nAuto})`]] : []), ...(nSelf || F === 'self' ? [['self', `Địa bàn tự add (${nSelf})`]] : [])].map(([k, l]) => `<option value="${k}" ${k === F ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      ${!team && ((isOwner && ME.role === 'MR' && !D.settings.locked) || isAdmin()) ? '<button class="btn" id="propose">' + ico('plus') + ' Đề xuất<span class="dt"> account/SKU</span></button>' : ''}${!team && addedOn() ? '<button class="btn" id="added" data-tip="Xem lại account đã add new / đề xuất, gỡ dòng điền nhầm">' + ico('list') + '<span class="dt"> Đã add</span></button>' : ''}
+      ${!team && ((isOwner && ME.role === 'MR' && !D.settings.locked) || isAdmin()) ? '<button class="btn" id="propose" aria-label="Đề xuất account/SKU">' + ico('plus') + '<span class="dt"> Đề xuất account/SKU</span></button>' : ''}${!team && addedOn() ? '<button class="btn" id="added" aria-label="Account đã add / đề xuất" data-tip="Xem lại account đã add new / đề xuất, gỡ dòng điền nhầm">' + ico('list') + '<span class="dt"> Đã add</span></button>' : ''}
       ${mob ? '' : histBtn}<span class="grow"></span>${mob && acts.length === 1 && !fabFC ? '' : saveInd}</div>
     ${mob ? `<div class="fcchips" role="group" aria-label="Lọc nhanh">${[['todo', 'Cần làm', nTodo], ['empty', 'Chưa nhập', nEmpty], ['need', 'Cần lý do', nNeed], ['flag', 'Lệch TB 2Q', nFlag], ['active', 'Dòng có số', null], ['all', 'Tất cả', null]].filter(([k, , n]) => n === null || n > 0 || F === k).map(([k, l, n]) => `<button class="fchip${F === k ? ' on' : ''}${k === 'todo' && n ? ' hot' : ''}" data-fq="${k}" aria-pressed="${F === k}">${l}${n !== null ? ` <b>${n}</b>` : ''}</button>`).join('')}</div>` : ''}
     <div id="fc-body"></div>${mob && acts.length ? `<div class="mact${fabFC ? ' fabbed' : ''}">${acts.length === 1 ? saveInd + '<span class="grow"></span>' : ''}${acts.join(' ')}</div>` : ''}
@@ -3095,7 +3198,7 @@ function viewFC(){
   const a0 = agg(rows), stot = `<tr class="stot">${stotRow(a0, FC_VIEW.nAcc)}</tr>`, sbar = `<div class="mstot">${stotBar(a0, FC_VIEW.nAcc)}</div>`;
   const head = `<tr><th class="l stick" data-tip="${SZ_TIP}">Account / SKU ↓</th>${P.slice(0, 4).map((p, i) => `<th class="${i < 3 ? 'ho' : ''}">${p.label}</th>`).join('')}<th>QTD</th><th>Target</th><th class="grp" data-tip="TB box/tháng 2 quý gần nhất">TB 2Q<br>/tháng</th>
       ${mn.map((x, i) => `<th class="${MST[i] === 'closed' ? 'closed' : ''}" data-tip="${esc(mTip(i))}">${mHead(i)}</th>`).join('')}
-      <th>FC</th><th class="h-ach">%Ach</th><th class="h-gr" data-tip="FC vs ${P[0].label}">Gr vs LYSP</th><th class="h-gr">Gr vs ${P[3].label}</th><th class="l">Lý do</th><th class="l">Note</th></tr>`;
+      <th>FC</th><th class="h-ach">%Ach</th><th class="h-gr" data-tip="FC vs ${P[0].label}">Gr vs LYSP</th><th class="h-gr">Gr vs ${P[3].label}</th><th class="l rsh">Lý do · Note</th></tr>`;
   const accCells = g => `<td data-ag="fcv">${trU(g.fcv)}</td><td data-ag="ach">${achHtml(g.ach)}</td><td data-ag="gly">${accGr(g, 0)}</td><td data-ag="gq">${accGr(g, 3)}</td>`;
   if (!rows.length) body.innerHTML = `<div class="card sub">Không có dòng nào${F !== 'all' || q || VIEW.fcBrand || (team && VIEW.fcTerr) ? ' theo bộ lọc này' : ''}.</div>`;
   else if (team){
@@ -3119,9 +3222,9 @@ function viewFC(){
     const cardHtml = x => `<div class="acc${x.multi ? ' mgc' : ''}" ${x.multi ? `data-mgk="${esc(x.mc)}"` : `data-agk="${esc(x.codes[0].ls[0].cust_code)}"`}><div class="acc-h"><span>${x.multi ? `${esc(x.mn)}<br><span class="sub">target ${trU(x.a.tgt)}</span>` : accLbl(x.codes[0], x)}</span><span style="text-align:right"><span data-ag="fcv">${trU(x.a.fcv)}</span><br><span data-ag="ach">${achHtml(x.a.ach)}</span></span></div>
       ${x.codes.map(c => x.multi ? `<div class="mcode" data-agk="${esc(c.ls[0].cust_code)}"><div class="mcode-h"><span>${accLbl(c, x)}</span><span data-ag="fcv">${trU(c.g.fcv)}</span></div>${c.ls.map(lineCard).join('')}</div>` : c.ls.map(lineCard).join('')).join('')}</div>`;
     const lineRow = o => `<tr data-tl="${esc(o.key)}"${o.tu ? ` class="${o.tlead ? 'mlead' : 'msub'}"` : ''}><td class="l stick">&nbsp;&nbsp;${o.tu || o.rows[0].mg ? '&nbsp;&nbsp;' : ''}${esc(o.sku)}${tqChip(o)}<div class="mrs sub">${teamMRs(o)}</div><div data-tf="flag">${teamFlag(o)}${teamAuto(o)}</div></td>${q4(o.act, 'act')}<td class="act">${trU(o.act[4])}</td>${tTd(o)}<td class="grp muted">${o.base || '–'}</td>
-          ${[0, 1, 2].map(i => `<td class="in">${tIn(o, i)}</td>`).join('')}<td data-tf="fcv">${trU(o.fcv)}</td><td data-tf="ach"${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>${achLine(o)}</td><td data-tf="gly">${grLine(o, 0)}</td><td data-tf="gq">${grLine(o, 3)}</td><td class="l rsn" data-tf="rs">${teamRs(o)}</td><td class="l nt${noteEdit ? ' in' : ''}">${teamNoteCell(o, noteEdit)}</td></tr>`;
-    const accHtml = x => (x.multi ? `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick">${mgLbl(x)}</td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>` : '')
-      + x.codes.map(c => `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.ls[0].cust_code)}"><td class="l stick">${accLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td><td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td><td></td></tr>` + c.ls.map(lineRow).join('')).join('');
+          ${[0, 1, 2].map(i => `<td class="in">${tIn(o, i)}</td>`).join('')}<td data-tf="fcv">${trU(o.fcv)}</td><td data-tf="ach"${o.tu ? ` data-tip="${esc(tTip(o))}"` : ''}>${achLine(o)}</td><td data-tf="gly">${grLine(o, 0)}</td><td data-tf="gq">${grLine(o, 3)}</td><td class="l nt rsnt${noteEdit ? ' in' : ''}"><div class="rsn" data-tf="rs">${teamRs(o)}</div>${teamNoteCell(o, noteEdit)}</td></tr>`;
+    const accHtml = x => (x.multi ? `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick">${mgLbl(x)}</td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td></tr>` : '')
+      + x.codes.map(c => `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.ls[0].cust_code)}"><td class="l stick">${accLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td><td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td></tr>` + c.ls.map(lineRow).join('')).join('');
     // Vẽ trước TEAM_N account lớn nhất (theo target); "Xem thêm" nối tiếp vào bảng, không vẽ lại, không mất vị trí cuộn. Subtotal vẫn tính mọi dòng theo bộ lọc.
     const sig = [VIEW.fcTerr, VIEW.fcBrand, VIEW.fcFlt, VIEW.fcSearch].join('|'); if (VIEW.fcTeamSig !== sig){ VIEW.fcTeamSig = sig; VIEW.fcTeamN = TEAM_N; }
     const mob = MOBILE(), n0 = Math.min(accs.length, VIEW.fcTeamN);
@@ -3146,17 +3249,17 @@ function viewFC(){
     const codeLbl = (c, x) => `<span data-tip="Mã KH ${esc(c.rs[0].cust_code)}">${esc(c.rs[0].cust_name)}</span> ${chChip(c.rs[0].channel, x.multi)}`;
     const skuRow = (r, deep) => `<tr data-rid="${r.id}"${r.mu ? ` class="${r.mlead ? 'mlead' : 'msub'}"` : ''}><td class="l stick">&nbsp;&nbsp;${deep ? '&nbsp;&nbsp;' : ''}${skuLbl(r)}<div class="flag" data-flag="${r.id}">${r.flag ? ico('alert') + ' ' + esc(r.flag) : ''}</div>${autoMk(r)}</td>${q4(r.act, 'act')}<td class="act">${trU(r.act[4])}</td>${tgtTd(r)}<td class="grp muted">${r.base || '–'}</td>
             ${[0, 1, 2].map(i => `<td class="in">${inp(r, i)}</td>`).join('')}<td data-fcv="${r.id}">${trU(r.fcv)}</td><td data-ach="${r.id}"${r.mu ? ` data-tip="${esc(MTIP(r))}"` : ''}>${achRow(r)}</td><td data-gly="${r.id}">${grCell(r, 0)}</td><td data-gq="${r.id}">${grCell(r, 3)}</td>
-            <td class="l" data-rs="${r.id}">${reasonCell(r, editable, false)}</td><td class="in l">${noteInp(r)}${rowPeerNotes(r)}</td></tr>`;
+            <td class="in l rsnt"><div data-rs="${r.id}">${reasonCell(r, editable, true)}</div>${noteInp(r)}${rowPeerNotes(r)}</td></tr>`;
     if (MOBILE()) body.innerHTML = sbar + `<div class="mcards">${groups.map(x => x.multi
       ? `<div class="acc mgc${accShut(x.mc, x.codes.flatMap(c => c.rs)) ? ' shut' : ''}" data-mgk="${esc(x.mc)}"><div class="acc-h"><span class="acn"><b>${esc(x.mn)}</b><span class="sub">${x.codes.length} mã · target ${trU(x.a.tgt)}</span></span><span class="acr"><span data-ag="st">${accPill(x.codes.flatMap(c => c.rs))}</span><span><b data-ag="fcv">${trU(x.a.fcv)}</b> <span data-ag="ach">${achHtml(x.a.ach)}</span></span></span>${accTg(x.mc, x.codes.flatMap(c => c.rs))}</div>
         ${x.codes.map(c => `<div class="mcode" data-agk="${esc(c.k)}"><div class="mcode-h"><span>↳ ${codeLbl(c, x)}</span><span data-ag="fcv">${trU(c.g.fcv)}</span></div>${c.rs.map(skuCard).join('')}</div>`).join('')}</div>`
       : x.codes.map(c => `<div class="acc${accShut(c.k, c.rs) ? ' shut' : ''}" data-agk="${esc(c.k)}"><div class="acc-h"><span class="acn"><b>${esc(c.rs[0].cust_name)}</b><span class="sub">${esc(c.rs[0].channel || '')}${c.rs[0].channel ? ' · ' : ''}${c.rs.length} SKU</span></span><span class="acr"><span data-ag="st">${accPill(c.rs)}</span><span><b data-ag="fcv">${trU(c.g.fcv)}</b> <span data-ag="ach">${achHtml(c.g.ach)}</span></span></span>${accTg(c.k, c.rs)}</div>${c.rs.map(skuCard).join('')}</div>`).join('')).join('')}</div>`;
     else { let html = '';
       for (const x of groups){
-        if (x.multi) html += `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick"><b>${esc(x.mn)}</b></td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td><td></td></tr>`;
+        if (x.multi) html += `<tr class="mg" data-mgk="${esc(x.mc)}"><td class="l stick"><b>${esc(x.mn)}</b></td>${q4(x.a.act)}<td>${trU(x.a.act[4])}</td><td data-tip="Target của merge code (account Bayer)">${trU(x.a.tgt)}</td><td class="grp"></td><td colspan="3"></td>${accCells(x.a)}<td></td></tr>`;
         for (const c of x.codes){
           html += `<tr class="acc${x.multi ? ' mcode' : ''}" data-agk="${esc(c.k)}"><td class="l stick">${x.multi ? '<span class="mgi">↳</span>' : ''}${codeLbl(c, x)}</td>${q4(c.g.act)}<td>${trU(c.g.act[4])}</td><td>${x.multi ? '' : trU(c.g.tgt)}</td>
-            <td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td><td></td></tr>`;
+            <td class="grp"></td><td colspan="3"></td>${x.multi ? `<td data-ag="fcv">${trU(c.g.fcv)}</td><td></td><td data-ag="gly">${accGr(c.g, 0)}</td><td data-ag="gq">${accGr(c.g, 3)}</td>` : accCells(c.g)}<td></td></tr>`;
           for (const r of c.rs) html += skuRow(r, x.multi);
         }
       }
@@ -3230,7 +3333,7 @@ function onTeamNote(el){
   const ind = $('#saveind'); if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đang lưu…'; }
   clearTimeout(tnTimers[key]);
   tnFlush[key] = async () => { delete tnTimers[key]; delete tnFlush[key]; const p = STORE.saveNote(PK, cust_code, sku, note); pending.add(p);
-    try { await p; SAVE_ERR = false; if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đã lưu ' + hm(new Date()); } } catch(e){ SAVE_ERR = true; if (ind){ ind.className = 'save-ind err'; ind.textContent = 'Lỗi lưu: ' + e.message; } } finally { pending.delete(p); } };
+    try { await p; SAVE_ERR = ERR_IDS.size > 0; if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đã lưu ' + hm(new Date()); } } catch(e){ SAVE_ERR = true; if (ind){ ind.className = 'save-ind err'; ind.textContent = 'Lỗi lưu: ' + e.message; } } finally { pending.delete(p); } };
   tnTimers[key] = setTimeout(tnFlush[key], 700);
 }
 // Ô trên = box giá thường, ô dưới = box trade → lưu m = tổng 2 ô (tháng đang chạy cộng thêm đơn đã lên), t = box trade (cộng trade đã lên)
@@ -3278,7 +3381,8 @@ function onFCInput(e){
 /* 4.46: Địa bàn chung không được lệch ratio. Số của từng MR ở account × SKU × tháng (chưa chốt) phải ≈ (số cả account) × ratio, cho phép ±2 box
    (ratio lẻ: 100 chia 3 = 33 / 33 / 34). Nhập lệch → bắt chọn 1 trong 2: (1) Hủy: đưa số của mình về đúng ratio theo số partner đang có,
    (2) Đổi số cả team theo số của mình. Không có lựa chọn giữ lệch; còn dòng lệch thì không Submit được. Partner chưa nhập tháng đó: chưa tính lệch. */
-const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null;   // 4.47: ô trống tính là 0
+const REQ_NOTE = 'Sang quý mới: FC quý sau đã duyệt trước đó chuyển về chờ duyệt lại';
+const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null, RATIO_HINT = false;   // 4.47: ô trống tính là 0
 function ratioPeers(r){
   if (!RP_CACHE || RP_CACHE.a !== ALLROWS || RP_CACHE.c !== CO_ROWS){ const m = new Map(); for (const x of ALLROWS.concat(CO_ROWS || [])){ if (x.nl || x.status === 'proposed' || !(num(x.ratio) > 0)) continue; const k = x.cust_code + '|' + x.sku; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } RP_CACHE = {a: ALLROWS, c: CO_ROWS, m}; }
   return (RP_CACHE.m.get(r.cust_code + '|' + r.sku) || []).filter(x => x.id !== r.id && x.rep_name !== r.rep_name);
@@ -3300,18 +3404,21 @@ function fcSetMonth(x, f, val){ fcDirty(x.id, f); const chg = fcVal(x.f[f]) !== 
   clearTimeout(saveTimers[x.id]); saveTimers[x.id] = setTimeout(() => doSave(x.id), 300); }
 async function ratioCheck(id, f){
   const r = ALLROWS.find(x => x.id === id); if (!r || RATIO_OPEN) return true; const st = ratioState(r, +f[1] - 1); if (!st) return true;
-  RATIO_OPEN = true; try { return await ratioDialog(r, st); } finally { RATIO_OPEN = false; }
+  // 4.50 (user chốt): partner chưa nhập tháng này → không bật hộp ở từng ô; ô trống vẫn tính là 0 nên vẫn chặn lúc Submit
+  if (st.offs.some(x => !fcHas(x.p, st.f))){ if (!RATIO_HINT){ RATIO_HINT = true; toast(`Địa bàn chung: ${st.offs.filter(x => !fcHas(x.p, st.f)).map(x => x.p.rep_name).join(', ')} chưa nhập tháng này. Khớp ratio sẽ được kiểm lúc Submit.`, 4500); } return true; }
+  const back = document.activeElement; RATIO_OPEN = true; try { return await ratioDialog(r, st); } finally { RATIO_OPEN = false; if (back && back.isConnected && back.focus) back.focus({preventScroll: true}); }   // 4.50 (M6): trả focus về ô
 }
-async function ratioDialog(r, st){
+async function ratioDialog(r, st, pos){
+  const ae = document.activeElement; if (ae && ae.blur) ae.blur();   // 4.50 (M6): đóng bàn phím trước khi mở hộp
   const ml = mlabel(D.settings.year, MS[st.i]), ed = st.offs.every(x => canEditRow(x.p)), lock = st.offs.filter(x => !canEditRow(x.p));
   const ln = x => `<li><b>${esc(x.p.rep_name)}</b> (ratio ${rto(x.p.ratio)}): đang <b>${x.cur} box</b> · theo số của bạn phải ≈ ${x.exp} box</li>`;
-  const bg = modal(`<h3 style="margin-top:0">${ico('alert')} Số địa bàn chung lệch ratio</h3>
+  const bg = modal(`<h3 style="margin-top:0">${ico('alert')} Số địa bàn chung lệch ratio${pos ? ` <span class="sub" style="font-weight:500">· dòng ${pos}</span>` : ''}</h3>
     <div class="sub" style="margin-bottom:8px">${esc(bvName(r.cust_name))} · ${esc(r.sku)} · ${ml}</div>
     <div>${esc(r.rep_name)} (ratio ${rto(r.ratio)}) đang <b>${Math.round(r.boxM[st.i])} box</b> → cả account ≈ <b>${Math.round(st.T)} box</b>. Partner đang tính cả account ≈ <b>${Math.round(st.Tp)} box</b>.</div>
     <ul class="rtl">${st.offs.map(ln).join('')}</ul>
-    <div class="sub">Số các MR cùng địa bàn phải khớp ratio (cho phép ±${RATIO_TOL} box do ratio lẻ). Chọn 1 trong 2:</div>
+    <div class="sub">Số các MR cùng địa bàn phải khớp ratio (cho phép ±${RATIO_TOL} box do ratio lẻ; partner chưa nhập tính là 0). Chọn 1 trong 2:</div>
     ${lock.length ? `<div class="note warn" style="margin-top:8px">FC của ${lock.map(x => esc(x.p.rep_name)).join(', ')} đã duyệt / khoá: chỉ chọn được theo số partner.</div>` : ''}
-    <div class="acts rtacts"><button class="btn" data-a="0">Hủy · theo số partner: ${st.back} box</button>${ed ? `<button class="btn pri" data-a="1">Đổi số cả team theo ${Math.round(r.boxM[st.i])} box</button>` : ''}</div>`);
+    <div class="acts rtacts"><button class="btn" data-a="0">Theo số partner · của bạn thành ${st.back} box</button>${ed ? `<button class="btn pri" data-a="1">Giữ ${Math.round(r.boxM[st.i])} box · đổi số partner theo ratio</button>` : ''}</div>`);
   bg.classList.add('rtbg');
   const pick = await new Promise(res => bg.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b){ bg.remove(); res(b.dataset.a); } }));   // bấm ra ngoài không đóng: bắt chọn
   if (pick === '1'){ for (const x of st.offs) fcSetMonth(x.p, st.f, x.exp); toast(`Đã đổi số ${ml} của ${st.offs.map(x => x.p.rep_name).join(', ')} theo ratio`, 3500); }
@@ -3320,8 +3427,20 @@ async function ratioDialog(r, st){
   return true;
 }
 // Lần lượt xử lý mọi dòng lệch của 1 nhóm dòng (nút ở Việc cần xử lý, và trước khi Submit)
-async function ratioFixAll(rows){ if (RATIO_OPEN) return; RATIO_OPEN = true; try { let l, n = 0; while ((l = ratioOffList(rows)).length && n++ < 200){ const {r, i} = l[0]; await ratioDialog(r, ratioState(r, i)); } } finally { RATIO_OPEN = false; } }
-const pending = new Set(); let SAVE_ERR = false;
+async function ratioFixAll(rows){ if (RATIO_OPEN) return; RATIO_OPEN = true; try { let l, n = 0; const n0 = ratioOffList(rows).length; while ((l = ratioOffList(rows)).length && n++ < 200){ const {r, i} = l[0]; await ratioDialog(r, ratioState(r, i), `${Math.min(n, n0)}/${Math.max(n0, n)}`); } } finally { RATIO_OPEN = false; } }
+const pending = new Set(); let SAVE_ERR = false; const ERR_IDS = new Set();
+/* 4.50 (D02/M1/M2): lỗi lưu luôn nhìn thấy: dải đỏ cố định (trên thanh tab ở điện thoại, đáy màn hình ở máy tính) + nút Thử lưu lại;
+   chỉ hết lỗi khi chính các ô lỗi lưu được (ô khác lưu thành công không xoá lỗi); có mạng lại thì tự thử lại. */
+function saveBar(msg){
+  let b = $('#savebar'); SAVE_ERR = ERR_IDS.size > 0;
+  if (!SAVE_ERR){ if (b) b.remove(); document.body.classList.remove('saveerr'); return; }
+  if (!b){ b = document.createElement('div'); b.id = 'savebar'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  document.body.classList.add('saveerr');
+  b.innerHTML = `${ico('alert')}<span><b>${ERR_IDS.size} dòng chưa lưu được</b>${msg ? ` · ${esc(msg)}` : ''}. Kiểm tra mạng rồi bấm Thử lại, đừng tải lại trang.</span><button class="btn sm" id="sb-retry">Thử lại</button>`;
+  $('#sb-retry', b).onclick = () => retrySaves();
+}
+function retrySaves(){ for (const id of [...ERR_IDS]){ if (!DIRTY.has(id)) fcDirty(id, 'm1'); doSave(id); } }
+addEventListener('online', () => { if (ERR_IDS.size) retrySaves(); });
 /* 4.44: chỉ lưu đúng ô vừa sửa (tháng / lý do / ghi chú), không ghi đè các ô người khác (admin, MR cùng địa bàn) vừa sửa trên máy khác */
 const DIRTY = new Map();
 function fcDirty(id, f){ if (!DIRTY.has(id)) DIRTY.set(id, new Set()); DIRTY.get(id).add(f); }
@@ -3331,8 +3450,8 @@ async function doSave(id){
   const ds = DIRTY.get(id); DIRTY.delete(id); const fields = ds && ds.size ? [...ds].filter(k => k in all) : null;
   const p = STORE.saveFC(PK, id, all, fields); pending.add(p);
   const ind = $('#saveind');
-  try { await p; SAVE_ERR = false; if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đã lưu ' + hm(new Date()); } snapQueue(r); }
-  catch(e){ SAVE_ERR = true; if (ds) ds.forEach(k => fcDirty(id, k)); if (ind){ ind.className = 'save-ind err'; ind.textContent = 'Lỗi lưu: ' + e.message; } }
+  try { await p; ERR_IDS.delete(id); saveBar(); if (ind){ ind.className = 'save-ind' + (SAVE_ERR ? ' err' : ''); ind.textContent = SAVE_ERR ? `Còn ${ERR_IDS.size} dòng chưa lưu` : 'Đã lưu ' + hm(new Date()); } snapQueue(r); }
+  catch(e){ ERR_IDS.add(id); if (ds) ds.forEach(k => fcDirty(id, k)); saveBar(e.message); if (ind){ ind.className = 'save-ind err'; ind.textContent = 'Lỗi lưu: ' + e.message; } }
   finally { pending.delete(p); }
 }
 /* Bản 4.23: số FC theo brand (fc_snap) ghi lại vài giây sau mỗi lần lưu, không đợi Submit → CFO / RFFM / admin thấy số mới nhất.
@@ -3358,13 +3477,14 @@ function flushBumps(){
 }
 async function flushSaves(){ if (BUMP_Q.size) flushBumps(); if (snapTimer && SNAP_Q.size){ clearTimeout(snapTimer); snapTimer = null; const reps = [...SNAP_Q]; SNAP_Q.clear(); saveSnaps(reps).catch(e => console.warn('fc_snap', e)); }
   for (const id of Object.keys(saveTimers)){ clearTimeout(saveTimers[id]); await doSave(Number(id)); } for (const k of Object.keys(tnFlush)){ clearTimeout(tnTimers[k]); await tnFlush[k](); } await Promise.all([...pending]); }
-addEventListener('beforeunload', e => { if (Object.keys(saveTimers).length || Object.keys(tnFlush).length){ e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (Object.keys(saveTimers).length || Object.keys(tnFlush).length || ERR_IDS.size){ e.preventDefault(); e.returnValue = ''; } });
 
 async function submitFlow(rep){
   await flushSaves(); const rows = ROWS.filter(r => r.rep_name === rep);
+  if (ERR_IDS.size){ saveBar(); return toast(`Còn ${ERR_IDS.size} dòng chưa lưu được lên server. Bấm Thử lại ở dải đỏ, lưu xong mới submit`, 5000); }   // 4.50: không submit khi còn số chưa lưu
   const empty = rows.filter(r => r.unfilledHist);
-  if (empty.length){ VIEW.fcFlt = 'empty'; viewFC(); return toast(`Còn ${empty.length} dòng có ô trống (ô viền cam). SKU có target / sales phải nhập đủ các tháng, không có đơn thì nhập 0, rồi mới submit`, 5000); }
-  if (ratioOffList(rows).length){ toast(`Còn ${ratioOffList(rows).length} dòng địa bàn chung lệch ratio: chọn cách xử lý từng dòng trước khi submit`, 4000); await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46: sau ô trống, trước lý do
+  if (empty.length){ VIEW.fcFlt = 'empty'; viewFC(); setTimeout(() => { const i = $('#fc-body input.box[data-req]:placeholder-shown:not(:disabled)'); if (i){ i.scrollIntoView({block: 'center'}); i.focus({preventScroll: true}); } }, 60); return toast(`Còn ${empty.length} dòng có ô trống (ô viền cam). SKU có target / sales phải nhập đủ các tháng, không có đơn thì nhập 0, rồi mới submit`, 5000); }
+  if (ratioOffList(rows).length){ await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46: sau ô trống, trước lý do
   const need = rows.filter(r => r.needReason);   // 4.47: thứ tự chặn: ô trống → lệch ratio → lý do (số đủ và đúng ratio rồi mới tính lệch TB 2Q)
   if (need.length){ VIEW.fcFlt = 'need'; viewFC(); return toast(`Còn ${need.length} dòng cần chọn lý do trước khi submit`, 4000); }
   const ag = agg(rows);
@@ -4408,7 +4528,7 @@ function nlView(c){
   const addBtn = id => canAcc && skus.length ? `<button class="btn${id === 'nl-add2' ? ' pri' : ''}" id="${id}">${ico('plus')} Thêm BV / phòng khám</button>` : '';
   v.innerHTML = `
     <div class="bar filters fchead">${canSeeAll() ? `<label class="fl wide">MR <select id="f-rep"><option value="${TEAM}" ${team ? 'selected' : ''}>Cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === rep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>` : ''}
-      <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${c.modeSw}${shSw}<span class="grow"></span>${shared ? '' : team ? teamChip : statusChip(rep) + ' ' + wkMineChip(rep)} ${mob ? '' : acts.join(' ')}</div>
+      <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${c.modeSw}${shSw}<span class="grow"></span>${shared ? '' : team ? teamChip : `<span class="stchips">${statusChip(rep)}${wkMineChip(rep)}</span>`} ${mob ? '' : acts.join(' ')}</div>
     ${notes}
     <div id="nl-kpi">${nlStripHtml(all)}</div>
     <div class="bar filters fbar nlbar"><input type="search" id="nl-q" placeholder="Tìm BV, mã KH${tm ? ', MR' : ''}" value="${esc(VIEW.nlQ || '')}" style="flex:1 1 180px">
@@ -5112,7 +5232,7 @@ function mbBrandOrder(list){
   return {bs, brands: [...bs].filter(([, s]) => mbHas(s)).sort((x, y) => y[1].tgt - x[1].tgt || y[1].fcv - x[1].fcv).map(x => x[0])};
 }
 function mbCells(g){
-  const f = g.filled, m = '<span class="muted">–</span>', v = x => x ? vnd(x) : m;
+  const f = g.filled, m = '<span class="muted">–</span>', v = x => x ? trU(x) : m;
   return `<td>${v(g.tgt)}</td><td>${v(g.qtd)}</td><td class="c">${g.tgt > 0 && g.qtd ? achQHtml(g.qtd / g.tgt) : m}</td>`
     + `<td class="mbf">${f ? v(g.fcv) : m}</td><td class="c">${f && g.tgt > 0 ? achHtml(g.fcv / g.tgt) : m}</td>`
     + `<td class="c">${f ? grHtml(growth(g.fcv, g.ly)) : m}</td><td class="c">${f ? grHtml(growth(g.fcv, g.lq)) : m}</td>`
@@ -5137,7 +5257,7 @@ function mbTableHtml(list, o = {}){
   const head = `<tr><th class="l stick">MR · Brand</th><th>Target</th><th>Act. QTD</th><th>%Ach QTD</th><th>FC ${P[4].label}</th><th>%Ach FC</th><th>Gr vs LYSP</th><th>Gr vs ${P[3].label}</th>${(L => `<th data-tip="${esc(L.tip)}">${L.fc}</th><th data-tip="${esc(L.tip)}">${L.gr}</th>`)(ytdLbl())}</tr>`;
   const body = list.map(x => group(x.rep, `${x.repHtml || esc(x.rep)}${wk && x.wkHtml ? `<span class="mt mbwk">${x.wkHtml}</span>` : ''}`, x.cells, x.tot, VIEW.dRep && VIEW.dRep === x.rep ? 'hl' : '')).join('')
     + group('Tổng team', '<b>Tổng team</b>', bs, mbSum(list.map(x => x.tot).filter(Boolean)), 'mbt-tot', true);
-  return `<div class="tw"><table class="t mbl"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="sub" style="margin-top:6px">Đơn vị: VND. Act. QTD tính đến ${esc(ASOF_DM || 'nay')}.</div>`;
+  return `<div class="tw"><table class="t mbl"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="sub" style="margin-top:6px">Đơn vị: tr VND. Act. QTD tính đến ${esc(ASOF_DM || 'nay')}.</div>`;
 }
 // Tải Excel bảng MR × brand (CFO lấy số): sheet MR × brand (dòng phẳng, lọc được) + sheet Brand (SUMIFS), %Ach / Gr là công thức
 async function mbExcel(title){
@@ -5305,7 +5425,7 @@ function viewDashTeam(){
   v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2><span class="grow"></span>
       <label class="fl wide">MR <select id="d-rep"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
       ${T === 'nl' || T === 'wk' || T === 'ls' ? '' : `<label class="fl">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fl">Channel <select id="d-c"><option value="">Tất cả channel</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label>`}
+      <label class="fl">Channel <select id="d-c"><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label>`}
       <button class="btn" id="d-exp">${ico('download')} <span class="dt">Xuất </span>Excel</button></div>
     <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}${k === 'ls' && nLs ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLs}</span>` : ''}</button>`).join('')}</div>
     <div id="dt"></div>`;
@@ -5497,7 +5617,7 @@ function dashOV(c){
       <div class="kpi k-risk"><div class="l">Account rủi ro cao</div><div class="v">${hi.length} <span class="u">account</span></div><div class="d">gap vs target ${big(hi.reduce((t, o) => t + o.short, 0))} · thêm ${hm.length - hi.length} account mức trung bình</div>
         <ol>${hi.slice(0, 3).map(o => `<li>${lnk(o)}<span class="${o.short >= RISK.mat ? 'gap neg' : 'muted'}">${esc(whyText(o))}</span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="risk" data-lv="hi" data-sig="">Xem danh sách →</a></div>
       <div class="kpi"><div class="l">MR dưới target</div><div class="v">${nBelow} <span class="u">MR dưới 90% target</span></div><div class="d">xếp theo gap ở từng account, không bù trừ account vượt</div>
-        <ol>${mrs.slice(0, 3).map(x => `<li><a href="#" data-go="risk" data-rep="${esc(x.rep)}" data-lv="hm" data-sig="">${esc(x.rep)}</a><span>${pct1(x.ach)} · <span class="gap neg">−${big(x.short)}</span></span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="mr">Xem theo MR →</a></div>
+        <ol>${mrs.slice(0, 3).map(x => `<li><a href="#" data-go="risk" data-rep="${esc(x.rep)}" data-lv="hm" data-sig="">${esc(x.rep)}</a><span>${x.ach === null || x.ach === undefined || !x.filled ? 'chưa nhập FC' : pct1(x.ach)} · <span class="gap neg">gap −${big(x.short)}</span></span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="mr">Xem theo MR →</a></div>
       <div class="kpi"><div class="l">FC cần kiểm tra</div><div class="v">${opt.length} <span class="u">account FC &gt; TB 2Q</span></div><div class="d">FC cao hơn TB 2Q ${big(opt.reduce((t, o) => t + o.over, 0))}</div>
         <ol>${opt.slice(0, 3).map(o => `<li>${lnk(o)}<span>+${big(o.over)}</span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="risk" data-lv="all" data-sig="opt">Xem danh sách →</a></div>
       <div class="kpi"><div class="l">Issue từ Note MR</div><div class="v">${nNote} <span class="u">account có Note</span></div><div class="d">nhóm theo lý do và từ khoá trong Note</div>
@@ -5529,9 +5649,9 @@ function dashMR(c){
   // By MR × brand (bản 4.19): mỗi brand FC (tr) · %Ach · Gr LYSP · Gr quý trước + cột Nộp tuần (gộp bảng heatmap cũ)
   c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3><span class="grow"></span>${canWk() ? '<a href="#" data-go="wk" class="sub">Trạng thái nộp: FC tuần →</a>' : ''}</div>
       <div class="tw"><table class="t"><thead><tr><th class="l stick">MR</th><th>Target</th><th>FC</th><th class="h-ach">%Ach FC</th><th class="h-ach" data-tip="Màu so với phasing: % sales quý thường đạt tới ngày dữ liệu">%Ach QTD</th><th class="h-gr" data-tip="FC ${P[4].label} vs sales ${P[0].label}">Gr vs LYSP</th><th class="h-gr" data-tip="FC ${P[4].label} vs sales ${P[3].label}">Gr vs ${P[3].label}</th><th data-tip="${esc(YL.tip)}">${YL.fc}</th><th class="h-gr" data-tip="${esc(YL.tip)}">${YL.gr}</th><th data-tip="Dòng đã nhập FC / tổng dòng · dòng lệch nhiều chưa có lý do">Nhập FC</th></tr></thead>
-      <tbody>${byRep.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td><td>${big(x.tgt)}</td><td>${big(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td><td>${yR.get(x.rep).filled ? big(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td></tr>`).join('')}
-      <tr class="tot"><td class="l stick">Tổng team</td><td>${big(t.tgt)}</td><td>${big(t.fcv)}</td><td>${achHtml(t.ach)}</td><td>${achQHtml(t.achQ)}</td><td>${grHtml(t.gLy)}</td><td>${grHtml(t.gQ)}</td><td>${yT.filled ? big(yT.fy) : '–'}</td><td>${grHtml(yT.g)}</td><td>${t.filled}/${t.n}</td></tr></tbody></table></div>
-      <div class="sub" style="margin-top:6px">Đơn vị: VND.</div></div>
+      <tbody>${byRep.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td><td>${trU(x.tgt)}</td><td>${trU(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td><td>${yR.get(x.rep).filled ? trU(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td></tr>`).join('')}
+      <tr class="tot"><td class="l stick">Tổng team</td><td>${trU(t.tgt)}</td><td>${trU(t.fcv)}</td><td>${achHtml(t.ach)}</td><td>${achQHtml(t.achQ)}</td><td>${grHtml(t.gLy)}</td><td>${grHtml(t.gQ)}</td><td>${yT.filled ? trU(yT.fy) : '–'}</td><td>${grHtml(yT.g)}</td><td>${t.filled}/${t.n}</td></tr></tbody></table></div>
+      <div class="sub" style="margin-top:6px">Đơn vị: tr VND · rê chuột lên số để xem VND đủ.</div></div>
     <div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">By MR × brand</h3><span class="grow"></span><button class="btn sm" id="mb-xl">${ico('download')} Tải Excel</button></div>
       ${mbTableHtml(mbLive(byRep, base), {wk: false})}</div>`;   // 4.38.3: By MR chỉ số FC mới nhất, trạng thái nộp xem ở FC tuần
   $('#mb-xl').onclick = () => mbExcel(`FC ${P[4].label} theo MR × brand · ${VIEW.team === 'ALL' ? 'HCM' : teamName(VIEW.team)}`).catch(err => toast('Lỗi xuất Excel: ' + err.message));
@@ -5802,8 +5922,8 @@ function tqPanelHtml(units, F){
   const remBox = units.reduce((t, u) => t + u.o.rem, 0), remV = units.reduce((t, u) => t + u.o.rem * (priceOf(u.o.sku, 'Tender') || 0), 0);
   const k = (key, l, v, d, cls = '') => `<button type="button" class="kpi tqk ${cls} ${F === key ? 'on' : ''}" data-tqf="${key}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></button>`;
   return `<div class="tqkg">${k('all', 'Gói đang theo dõi', units.filter(u => u.o.act.length).length + ' <span class="u">mã × SKU</span>', `Remaining Quota ${tqN(remBox)} box · ~${big(remV)}`)}
-    ${k('out', 'Out of quota / hết hạn', cnt('out') + cnt('noq'), '', 'bad')}${k('fast', 'Hết trước hạn (RR > 1)', cnt('fast'), '', 'mid')}
-    ${k('exp', 'Hết hạn thầu ≤ 90 ngày', cnt('exp'), '')}${k('slow', 'RR < 0.8', cnt('slow'), '')}
+    ${k('out', 'Out of quota / hết hạn', cnt('out') + cnt('noq'), '', 'bad')}${k('fast', 'RR > 1 · hết trước hạn', cnt('fast'), '', 'mid')}
+    ${k('exp', 'Hết hạn ≤ 90 ngày', cnt('exp'), '')}${k('slow', 'RR < 0.8', cnt('slow'), '')}
     ${k('over', 'FC vượt quota', overN, '', overN ? 'bad' : '')}${k('up', '◇ Upcoming Quota', upN.length, `${tqN(upN.reduce((t, u) => t + u.o.upAll, 0))} box`)}</div>`;
 }
 function tqTableHtml(units, F, opt = {}){
@@ -5811,12 +5931,12 @@ function tqTableHtml(units, F, opt = {}){
   const l = units.filter(pass).filter(u => !opt.q || lc(u.o.name + ' ' + u.o.code + ' ' + u.o.sku + ' ' + u.mg).includes(lc(opt.q)));
   const S = {risk: (a, b) => TQ_ORD.indexOf(a.o.st) - TQ_ORD.indexOf(b.o.st) || (b.over - a.over) || a.o.rem - b.o.rem, rem: (a, b) => b.o.rem - a.o.rem, end: (a, b) => (a.o.en || 9e15) - (b.o.en || 9e15), name: (a, b) => String(a.o.name).localeCompare(String(b.o.name)) || a.o.sku.localeCompare(b.o.sku)};
   l.sort(S[opt.sort] || S.risk); const shown = l.slice(0, opt.n || 40), Q = P[4].label;
-  return `<div class="tw"><table class="t tqt"><thead><tr><th class="l stick">Account · SKU</th><th>Winning Quota</th><th>Hết hạn</th><th>Remaining Quota</th><th data-tip="% quota đã dùng / % thời gian đã qua">RR</th><th data-tip="Box/tháng đã dùng trung bình từ ngày bắt đầu gói thầu">Đã dùng TB /th</th><th data-tip="Box/tháng cần dùng để utilize hết Remaining Quota trước hạn thầu (RR = 1)">Cần dùng /th</th><th data-tip="Ngày hết quota nếu giữ tốc độ đã dùng TB">Est. hết quota</th>
+  return `<div class="tw"><table class="t tqt"><thead><tr><th class="l stick">Account · SKU</th><th>Winning Quota</th><th>Hết hạn</th><th>Remaining Quota</th><th data-tip="% quota đã dùng / % thời gian đã qua">RR</th><th class="tqx" data-tip="Box/tháng đã dùng trung bình từ ngày bắt đầu gói thầu">Đã dùng TB /th</th><th data-tip="Box/tháng cần dùng để utilize hết Remaining Quota trước hạn thầu (RR = 1)">Cần dùng /th</th><th class="tqx" data-tip="Ngày hết quota nếu giữ tốc độ đã dùng TB">Est. hết quota</th>
     <th data-tip="Box FC các tháng còn mở của ${Q} (tháng đang chạy: phần sau ngày dữ liệu)">FC remain ${Q}</th><th data-tip="RR cuối ${Q} nếu FC về đủ">RR sau FC</th><th data-tip="Upcoming Quota MR nhập (thầu mới, MSBS 30%, gia hạn)">◇ Upcoming</th><th class="l">Trạng thái</th>${opt.rep ? '<th class="l">MR</th>' : ''}</tr></thead><tbody>
     ${shown.map(u => { const o = u.o, has = o.pk.length > 0;
       return `<tr class="clk" data-tq="${esc(o.k)}"><td class="l stick"><div class="tqa" data-tip="Mã KH ${esc(o.code)}">${esc(bvName(o.name || u.mg || o.code))}</div><div class="tqsk" data-tip="${esc(o.sku)}">${esc(skuShort(o.sku))}${o.pk.length > 1 ? ` · ${o.pk.length} gói` : ''}</div></td>
         <td>${has ? tqN(o.quota) : '–'}</td><td>${o.en ? dmy(o.en) : '–'}</td><td><b>${has ? tqN(o.rem) : '–'}</b></td><td class="${o.rr > 1 ? 'tqhot' : o.rr !== null && o.rr < 0.8 ? 'tqlow' : ''}">${has && o.act.length ? tqRR(o.rr) : '–'}</td>
-        <td>${o.pace ? tqN(o.pace) : '–'}</td><td>${o.act.length && o.rem > 0 ? tqN(o.need) : '–'}</td><td>${!has ? '–' : o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu'}</td>
+        <td class="tqx">${o.pace ? tqN(o.pace) : '–'}</td><td>${o.act.length && o.rem > 0 ? tqN(o.need) : '–'}</td><td class="tqx">${!has ? '–' : o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu'}</td>
         <td${u.over ? ' class="tqhot" data-tip="FC vượt Remaining Quota + ◇ Upcoming (theo ratio)"' : ''}>${u.rs.length ? tqN(u.open) : '–'}</td><td>${u.rs.length && has ? tqRR(u.rrFc) : '–'}</td>
         <td>${o.upE.length ? `<span class="tqu">◇ +${tqN(o.upAll)}</span><div class="sub">từ ${tqMy(o.upE[0].eff)}</div>` : '–'}</td><td class="l">${has ? tqStChip(o.st) : '<span class="tqs up">Chỉ có Upcoming</span>'}${u.over ? ' <span class="tqs bad">FC vượt</span>' : ''}</td>${opt.rep ? `<td class="l sub wr">${esc(u.reps.join(', '))}</td>` : ''}</tr>`; }).join('') || `<tr><td class="l sub" colspan="13">Không có gói thầu nào${F !== 'all' ? ' theo bộ lọc này' : ''}.</td></tr>`}</tbody></table></div>
     <div class="bar" style="margin:8px 0 0"><span class="sub">${shown.length}/${l.length} mã × SKU · box · số liệu ${dmy(TQ_ASOF)}</span>${l.length > shown.length ? '<button class="btn sm" data-tqmore>Xem thêm</button>' : ''}</div>`;
@@ -5888,7 +6008,7 @@ function dashSeg(c){
   const keys = [...V.keys, ''].filter(k => units.some(o => o.seg === k)), cur = keys.includes(VIEW.sgKey) ? VIEW.sgKey : keys[0] ?? '', us = units.filter(o => o.seg === cur);
   if (!segSorts(mode).includes(VIEW.sgSort)) VIEW.sgSort = 'fcv';
   const card = k => { const xs = units.filter(o => o.seg === k), g = agg(xs.flatMap(o => o.rows)), top = [...xs].sort((x, y) => y.fcv - x.fcv).slice(0, 2), pr = pareto(xs);
-    return `<button type="button" class="kpi sgk ${k === cur ? 'on' : ''}" data-sgk="${esc(k)}"><div class="l">${esc(sgName(mode, k))}</div><div class="v">${big(g.fcv)} <span class="u">FC · %Contri ${pct(g.fcv / tot)}</span></div>
+    return `<button type="button" class="kpi sgk ${k === cur ? 'on' : ''}" data-sgk="${esc(k)}"><div class="l">${esc(sgName(mode, k))}</div><div class="v">${bigU(g.fcv)} <span class="u">FC · %Contri ${pct(g.fcv / tot)}</span></div>
       <div class="d">${xs.length} account${V.tgt && g.tgt ? ` · %Ach ${pct1(g.ach)}` : ''} · Gr LYSP ${grHtml(g.gLy)} · Gr ${P[3].label} ${grHtml(g.gQ)}</div><div class="d">${pr.n}/${pr.of} account = 80% FC · top: ${top.map(o => esc(bvName(o.name))).join(', ')}</div></button>`; };
   const pr = pareto(us);
   c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:10px"><h3 style="margin:0">Top account theo ${V.lab}</h3><span class="grow"></span>
@@ -5924,7 +6044,7 @@ function bvDetail(code, opt){
   const rows = ROWS.filter(r => (r.mc || r.cust_code) === code && fil(r)); const o = accAnalysis(rows)[0]; if (!o) return; const multi = o.codes.size > 1;
   const mini = (l, v, d) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
   const bg = modal(`<div class="bvd-h"><button class="bvback" data-a="close" aria-label="Quay lại">${ico('back')}</button><div class="bvt0"><h3 style="margin:0" data-tip="Mã KH ${esc([...o.codes].join(', '))}">${esc(bvName(o.name))}</h3><div class="sub">${esc(typeLabel(accType(o)))} · ${esc([...o.chs].sort(chSort).map(chLabel).join(', ') || 'chưa gán kênh')} · MR: ${esc([...o.reps].join(', '))}${fB || fC ? ` · đang lọc ${esc([fB, fC].filter(Boolean).join(', '))}` : ''}</div></div><div class="acts" style="margin:0">${lvChip(o.level)}<button class="btn sm" data-a="close">Đóng</button></div></div>
-    <div class="bvd-k">${mini(`Target ${P[4].label}`, big(o.tgt))}${mini(`FC ${P[4].label}`, big(o.fcv), o.tgt ? achHtml(o.ach) : 'không có target')}${mini('Act. QTD', big(o.qtd), `đến ${ASOF_DM}`)}${mini('TB 2Q', big(o.pace), o.vsPace !== null ? `FC ${o.vsPace >= 0 ? 'cao' : 'thấp'} hơn TB 2Q ${pct(Math.abs(o.vsPace))}` : o.base < RISK.mat ? 'ít sales 2Q gần nhất' : '')}${mini(`LYSP · ${P[0].label}`, big(o.ly), `Gr ${grHtml(o.gLy)}`)}${((L, y) => mini(L.fc, y.filled ? big(y.fy) : '–', `${L.gr} ${grHtml(y.g)}`))(ytdLbl(), ytdAgg(o.rows))}</div>
+    <div class="bvd-k">${mini(`Target ${P[4].label}`, bigU(o.tgt))}${mini(`FC ${P[4].label}`, bigU(o.fcv), o.tgt ? achHtml(o.ach) : 'không có target')}${mini('Act. QTD', bigU(o.qtd), `đến ${ASOF_DM}`)}${mini('TB 2Q', bigU(o.pace), o.vsPace !== null ? `FC ${o.vsPace >= 0 ? 'cao' : 'thấp'} hơn TB 2Q ${pct(Math.abs(o.vsPace))}` : o.base < RISK.mat ? 'ít sales 2Q gần nhất' : '')}${mini(`LYSP · ${P[0].label}`, bigU(o.ly), `Gr ${grHtml(o.gLy)}`)}${((L, y) => mini(L.fc, y.filled ? big(y.fy) : '–', `${L.gr} ${grHtml(y.g)}`))(ytdLbl(), ytdAgg(o.rows))}</div>
     ${o.sig.length ? `<div class="bvd-s">${sigHtml(o)}${topicHtml(o)}</div>` : ''}
     <div class="grid2"><div><h4>Sales by quarter</h4><div class="legend"><span><i style="background:var(--s1)"></i>Act.</span><span><i style="background:var(--s2)"></i>FC remain</span><span><i class="tick"></i>Target</span></div>${qChartHtml(o, 170)}</div>
       <div><h4>Note MR</h4>${o.notes.length ? `<div class="nt full">${notesHtml(o, 99)}</div>` : '<div class="sub">MR chưa có Note cho account này.</div>'}</div></div>
@@ -6208,7 +6328,7 @@ function viewDash(){
   v.innerHTML = `
     <div class="bar filters"><h2 style="margin:0">Dashboard của tôi · ${P[4].label}</h2><span class="grow"></span>
       <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Channel <select id="d-c"><option value="">Tất cả channel</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
+      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Channel <select id="d-c"><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
     <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}${k === 'ls' && nLsM ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLsM}</span>` : ''}</button>`).join('')}</div>
     <div id="dt">${body}</div>`;
   $$('[data-mt]').forEach(b => b.onclick = () => { VIEW.mTab = b.dataset.mt; viewDash(); });
@@ -6844,6 +6964,7 @@ function viewAdmin(){
       try {
         if ((ns.year !== +s.year || ns.quarter !== +s.quarter) && ALLROWS.some(r => r.filled) && !D.archive.some(x => x.period === PK) && await confirmBox(`Lưu bản chốt FC ${P[4].label} trước khi chuyển kỳ? (khuyến nghị, để đo FC accuracy)`)){ const n = await snapshot(); toast(`Đã chốt ${n} dòng FC ${P[4].label}`); }
         await STORE.saveSettings(ns);
+        { const [ny, nq] = nextYQ(s.year, s.quarter); if (ns.year === ny && ns.quarter === nq){ const n = await STORE.requeueApproved(pkey(ny, nq)); if (n) toast(`${n} MR có FC ${qlabel(ny, nq)} đã duyệt trước khi sang quý: chuyển về chờ duyệt lại`, 5000); } }   // 4.50 (user chốt)
         for (const el of $$('[data-rg]')){ const t = el.dataset.rg, v = el.value.trim(); if (v && v !== (teamInfo(t).team_filter || '')) await STORE.saveTeam(t, {team_filter: v}); }
         toast('Đã lưu'); await reload(); } catch(e){ toast('Lỗi: ' + e.message); } };
     $('#u-ad') && ($('#u-ad').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; const L = $('#l-ad'); L.textContent = 'Đang xử lý…';

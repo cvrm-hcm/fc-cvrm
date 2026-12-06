@@ -8,7 +8,7 @@ Mọi màn hình, mọi chart, mọi bảng phải theo file này. Thêm compone
 - Một màu nhấn duy nhất: navy. Đỏ chỉ dùng cho số âm / quá hạn, không dùng làm màu trang trí.
 - Số là nhân vật chính: số lớn, đơn vị nhỏ màu nhạt bên cạnh, chú thích nhỏ bên dưới.
 - Icon nét mảnh đặt trong vòng tròn. Nút, chip, thẻ lọc đều là viên thuốc (pill).
-- Bảng là "tile trắng trong card": header chữ xám, không tô màu cột, dòng ngăn bằng đường mảnh.
+- Bảng là "tile trắng trong card": header đổ nền lavender (xem §5 Bảng), không tô màu riêng từng nhóm cột, dòng ngăn bằng đường mảnh.
 - Chart dùng chung 3 màu dữ liệu + 1 màu target. Không dùng cam / xanh dương đậm cũ.
 
 ## 2. Token
@@ -21,14 +21,14 @@ Mọi màn hình, mọi chart, mọi bảng phải theo file này. Thêm compone
 | `--line2` | `#eef1f6` | đường ngăn dòng |
 | `--ink` | `#16223a` | chữ chính, số |
 | `--ink2` | `#4a5f86` | nhãn, chữ phụ |
-| `--ink3` | `#8792a8` | chú thích, header bảng |
+| `--ink3` | `#5f6b84` | chú thích, chữ phụ nhỏ (4.50: đậm hơn để đạt tương phản AA 5.3:1 trên trắng) |
 | `--acc` | `#284a84` | màu nhấn duy nhất (nav active, nút chính, cột đang chọn) |
 | `--c-act` | `#1b3157` | dữ liệu chính: sales thực tế, FC (bar ngang) |
 | `--c-fc` | `#8fb0e3` | FC còn lại / dự kiến |
 | `--c-ly` | `#c9d8ee` | cùng kỳ / quá khứ |
 | `--c-tgt` | `#d6479a` | target (vạch hồng) |
 | `--good` | `#1f7a45` | tăng / đạt |
-| `--mid` | `#9a5b00` | gần đạt |
+| `--mid` | `#c98a12` | gần đạt (thanh, chấm); chữ gần đạt dùng `--mid-ink #6f4700` |
 | `--bad` | `#b3261e` | giảm / không đạt / quá hạn |
 | Peach | bg `#fdf1e4`, nút `#f6c58f`, chữ `#4a2e0b` | card việc cần xử lý loại cảnh báo |
 | Lavender | bg `#e9f0fb`, nút `#8fb0e3`, chữ `#10284f` | card việc cần xử lý loại thông tin |
@@ -42,17 +42,26 @@ Bóng: chỉ popup/modal `0 16px 48px rgba(27,49,87,.18)`. Card không bóng.
 | Tiêu đề card | 22px / 600, letter-spacing -0.3 |
 | Tiêu đề trang (h2) | 24px / 600 |
 | Tiêu đề khối trong card | 16px / 600 |
-| Số lớn trong tile | 32px / 600, -0.8, kèm đơn vị 14px `--ink2` |
-| Số hero | 48px / 700 |
+| Số lớn trong tile (cấp 1: tile tổng quan, KPI Tender / Listing / Risk / FC tuần) | 30px / 600, -0.6, kèm đơn vị 14px `--ink2`; điện thoại 20px |
+| Số cấp 2 (dải KPI FC Input, thẻ việc cần xử lý, bộ lọc số) | 22px / 600; điện thoại 18px |
+| Số hero (growth tổng quan) | 48px / 700 |
+Chỉ 2 cấp số + hero. Không đặt cỡ số riêng cho từng tab.
 | Nhãn tile | 14px / 400 `--ink2` |
 | Thân | 14px |
-| Header bảng | 12px / 500 `--ink3` |
+| Header bảng | 12px / 600 `#34476b` trên nền lavender (§5) |
 | Chú thích | 12.5px `--ink3` |
 Số luôn `tabular-nums`.
 
+## 3b. Đơn vị tiền (4.50, user chốt 06/12/2026)
+- Số tổng (tile, hero, dòng mô tả, chuỗi copy gửi Zalo / họp): ≥ 1 tỷ ghi **tỷ** 1 số lẻ (47.4 tỷ), dưới 1 tỷ ghi **tr** (538 tr). Hàm `big` (chữ) / `bigU` (HTML, đơn vị nhỏ, rê chuột thấy VND đủ).
+- Bảng chi tiết: **tr** cho mọi ô (`trU`), ghi "Đơn vị: tr VND" dưới bảng.
+- VND đầy đủ chỉ ở tooltip, Excel, màn Thưởng (số tiền thưởng).
+- Không trộn 2 kiểu trong cùng 1 khối.
+
 ## 4. Khung
 - **Sidebar (≥1181px)**: tên app 19/700. Mỗi mục = vòng tròn icon 42px nền trắng viền `--line` + nhãn 15px `--ink2`. Active: vòng tròn tô `--acc`, icon trắng, nhãn `--acc` 600. Không tô cả hàng. Badge đỏ nhỏ cạnh nhãn. Cuối sidebar: thẻ Hạn FC tuần (tile trắng).
-- **761–1180px**: sidebar 88px, chỉ vòng tròn + nhãn nhỏ dưới.
+- **761–1180px**: sidebar 88px, chỉ vòng tròn + nhãn nhỏ dưới. Header 1 dòng: ô tìm thu thành nút kính lúp, ẩn tên / vai trò cạnh avatar.
+- **Sidebar ≥1181px**: nhãn căn trái thẳng hàng, badge cùng dòng sau nhãn.
 - **Header**: nền trong suốt. Chip kỳ/team = pill viền `--line` nền trắng. Ô tìm = icon kính lúp + chữ, nền trắng pill. Bên phải: nút tròn 40px viền (làm mới), chuông tròn có chấm đỏ, avatar tròn 40 + tên 14/600 + vai trò 12 `--ink3` + mũi tên xuống.
 - **Điện thoại (≤760px)**: thanh tab đáy trắng, icon 22 + nhãn 11; active = icon trong vòng tròn `--acc` 30px.
 
@@ -69,6 +78,8 @@ Số luôn `tabular-nums`.
 
 **Chip / tab con / bộ lọc**: pill. Thường: chữ `--ink2`, nền trong. Active: nền trắng, viền 1.5px `--acc`, chữ `--acc` 600. Trên nền trắng của card thì thường = nền `--tile`.
 
+**Ô "Việc cần xử lý" ở FC Input**: tile nền peach `#fdf1e4`, nhãn `#4a2e0b`, dòng việc màu `#8a3a12`, icon cảnh báo đỏ. Trên điện thoại nút Chi tiết nằm trong ô này.
+
 **Card việc cần xử lý** (giống "News & Updates"): nền peach hoặc lavender, radius 20, icon trong vòng tròn trắng 40px, tiêu đề 15/600, mô tả 13px, nút mềm full-width dưới cùng.
 
 **Hoạt động gần đây**: avatar tròn 40 chữ tắt nền `--tile`, tên 15/600, vai trò 12 `--ink3`, thời gian phải `--ink3`, mô tả 14. Ngăn bằng `--line2`.
@@ -81,7 +92,17 @@ Số luôn `tabular-nums`.
 
 **Thông báo / banner**: radius 16, không viền, nền peach (cảnh báo) hoặc lavender (thông tin).
 
-**Modal / popup**: nền trắng, radius 24, bóng popup.
+**Modal / popup**: nền trắng, radius 24, bóng popup. Không bật toast đè lên modal; số thứ tự (dòng 1/12) ghi trong tiêu đề modal.
+
+**Lỗi lưu**: dải cố định nền `#fdecea`, viền `#f1b5ae`, chữ `#7d1f1f`, radius 16, nút Thử lại. Máy tính: đáy màn hình; điện thoại: ngay trên thanh tab. Giữ đến khi lưu lại được.
+
+**Trạng thái listing** (thang navy theo tiến độ): chưa bắt đầu `#dfe4ec` · bắt đầu `--c-ly` · chờ `--c-fc` · đang xử lý `#3d5f99` chữ trắng · đã listing `--good` · từ chối `#c9524a`.
+
+**Phân nhóm BV (New launch)**: Gov `#2f4f8f` · Priv `#0e8a7d` · Clinic `#8a5cc4` (nền nhạt cùng tông). Chỉ dùng ở tab New launch.
+
+**Nút**: cao 36 (`.btn`), nút nhỏ trong bảng 30 (`.btn.sm`). Pill trạng thái chữ tối thiểu 12px.
+
+**Bảng FC Input (máy tính)**: Lý do và Note chung 1 cột "Lý do · Note" (select trên, Note dưới); 1280–1480 tiêu đề Gr xuống 2 dòng; bảng không cuộn ngang ở 1280–1440.
 
 ## 6. Chart
 - **Cột dọc** (theo tháng / theo quý): cột rộng 26–30, bo trên tròn 999, khe giữa cột 6–10. Act = `--c-act`, FC còn lại = `--c-fc` xếp chồng trên Act, cùng kỳ = `--c-ly` đứng cạnh. Target = vạch ngang hồng `--c-tgt` 2px, nhãn hồng. Nhãn trục = pill nhỏ; kỳ hiện tại = pill tô `--acc` chữ trắng, cột kỳ hiện tại có nền gradient nhạt `--tile` phía sau. Không kẻ lưới, chỉ 1 đường đáy `--line`.
@@ -93,7 +114,8 @@ Số luôn `tabular-nums`.
 ## 6b. Điện thoại (≤760px) — theo mẫu SellRecord
 Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sách card. Chi tiết mở trang riêng.
 - **Header 1 hàng**: tên app trái; phải là nút tròn kính lúp (bấm mới hiện ô tìm), chuông, avatar. Dòng phụ nhỏ bên dưới: kỳ · team · ngày sales (chữ trơn, ngăn bằng chấm). Nút Làm mới nằm trong menu avatar.
-- **Lưới KPI 2×2**: các ô cao bằng nhau, nhãn nhỏ, số 19px + đơn vị, 1 dòng ngữ cảnh. Ô "Việc cần xử lý" chiếm cả hàng.
+- **Lưới KPI**: FC + Act. QTD 2 ô cạnh nhau, số 20px + đơn vị, 1 dòng ngữ cảnh; Target / Growth vào "Chi tiết" (đã có ở thanh Subtotal). Ô "Việc cần xử lý" chiếm cả hàng, nút Chi tiết nằm trong ô. Bảng trên điện thoại có bóng mờ mép phải khi còn cột.
+- **Điện thoại xoay ngang / màn cảm ứng thấp (≤520px cao)**: ô nhập 16px, nút ≥40px, bảng không cuộn lồng trong khung, menu trái chừa tai thỏ.
 - **Chip lọc cuộn ngang**: Cần làm (nền peach khi > 0) · Chưa nhập · Cần lý do · Lệch TB 2Q · Dòng có số · Tất cả. Không dùng select xếp chồng.
 - **Card danh sách**: tên đậm 15px + dòng phụ xám; bên phải pill trạng thái (đỏ cần lý do / cam chưa nhập / xanh đã nhập) + số FC + %Ach; nút tròn mũi tên để thu gọn. Account đã xong tự thu gọn khi có > 3 account.
 - **Pill trạng thái**: chấm / nền nhạt + chữ ngắn. Chi tiết dài (giờ, "có sửa sau submit") ẩn trên điện thoại, chỉ còn "· đã sửa".
@@ -103,5 +125,6 @@ Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sá
 - **Line chart** (FC qua các tuần): đường `--acc` 2.5px, chấm trắng viền, điểm cuối tô đặc + bong bóng giá trị; target vạch hồng đứt; lưới đứt rất mờ.
 
 ## 7. Kiểm tra trước khi deploy
-- Chụp desktop 1440 + điện thoại 390 (is_mobile) cho: Dashboard (mọi sub-tab), FC Input (MR, admin), Listing, Tools, Admin, popup chi tiết account.
+- `test_ui48.py` phải xanh (bảng FC không cuộn ngang 1280–1440, ô nhập đầu tiên trong màn hình đầu).
+- Chụp desktop 1440 + 1024 + điện thoại 390 và 844×390 (is_mobile) cho: Dashboard (mọi sub-tab), FC Input (MR, admin), Listing, Tools, Admin, popup chi tiết account.
 - Header bảng cùng 1 nền lavender. Không còn: header tô màu khác nhau theo nhóm cột, cột cam/xanh dương cũ, dòng Total nền xanh lá, viền trái màu ở thẻ, nút vuông góc, hàng nav tô cả khối.

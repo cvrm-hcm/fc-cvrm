@@ -24,9 +24,9 @@ async def main():
             sel = f'#fc-body input.box[data-id="{info["id"]}"][data-f="m3"]'
             await pg.evaluate(f"(() => {{ const p = CO_ROWS.find(x => x.id === {info['pid']}); p.f = {{...p.f, m3: null}}; derive(p); }})()")
             await pg.fill(sel, '90'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(500)
-            ck(await pg.locator('.rtbg').count() == 1, 'partner chưa nhập tháng đó = 0 → vẫn tính lệch, bắt chọn')
-            if await pg.locator('.rtbg').count(): await pg.click('.rtbg [data-a="0"]'); await pg.wait_for_timeout(400)
-            ck(await pg.evaluate(f"ROWS.find(x => x.id === {info['id']}).f.m3") == 0, 'Hủy theo partner (đang 0) → số của mình về 0')
+            # 4.50 (user chốt): partner chưa nhập → không bật hộp ở từng ô, nhưng vẫn tính lệch (ô trống = 0) để chặn lúc Submit
+            ck(await pg.locator('.rtbg').count() == 0 and await pg.evaluate(f"ratioOffList(ROWS.filter(x => x.id === {info['id']})).length") >= 1, '4.50: partner chưa nhập → không bật hộp, vẫn tính lệch để chặn Submit')
+            ck(await pg.evaluate(f"ROWS.find(x => x.id === {info['id']}).f.m3") in (90, '90'), 'số của mình giữ nguyên (90)')
             await pg.evaluate(f"(() => {{ const p = CO_ROWS.find(x => x.id === {info['pid']}); p.f = {{...p.f, m3: 30}}; derive(p); }})()")
             await pg.fill(sel, '100'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(1200)
             modal = await pg.locator('.rtbg').count()
@@ -44,7 +44,7 @@ async def main():
             ck(await pg.locator('.rtbg').count() == 0, 'lệch ≤ 2 box (ratio lẻ) → không hỏi')
             await pg.fill(sel, '160'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(600)
             ck(await pg.locator('.rtbg').count() == 1, 'lệch > 2 box → hỏi lại')
-            ck(await pg.locator('.rtbg [data-a]').count() == 2 and 'Hủy' in await pg.inner_text('.rtbg'), 'chỉ 2 lựa chọn: Hủy (theo partner) / Đổi số cả team')
+            ck(await pg.locator('.rtbg [data-a]').count() == 2 and 'Theo số partner' in await pg.inner_text('.rtbg'), 'chỉ 2 lựa chọn: Theo số partner / Giữ số mình, đổi partner')
             await pg.mouse.click(5, 5); await pg.wait_for_timeout(200)
             ck(await pg.locator('.rtbg').count() == 1, 'bấm ra ngoài không đóng được (bắt chọn)')
             await pg.click('.rtbg [data-a="0"]'); await pg.wait_for_timeout(500)
