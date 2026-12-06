@@ -4,13 +4,14 @@ from playwright.async_api import async_playwright
 XLSX = '/home/claude/app/node_modules/xlsx/dist/xlsx.full.min.js'
 async def route(r):
     u = r.request.url
-    if 'xlsx.full.min.js' in u: await r.fulfill(path=XLSX, content_type='application/javascript')
+    if 'xlsx.full.min.js' in u: await r.fulfill(path=XLSX, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'})
     elif u.startswith('file://'): await r.continue_()
     else: await r.abort()
 async def login(pg, email, clear=True):
     await pg.goto('file:///home/claude/app/index.html'); await pg.wait_for_selector('#lg-u')
     if clear: await pg.evaluate('localStorage.clear()'); await pg.reload(); await pg.wait_for_selector('#lg-u')
-    await pg.select_option('#lg-u', email); await pg.click('#lg-go'); await pg.wait_for_selector('#view .kstrip, #view .kgroup')
+    await pg.select_option('#lg-u', email); await pg.click('#lg-go'); await pg.wait_for_selector('#view .kstrip, #view .kgroup, #view .ovx')
+    await pg.evaluate("if (ME && ME.role === 'RFFM' && VIEW.tab === 'dash'){ VIEW.tab = 'fc'; render(); } null"); await pg.wait_for_selector('#view .kstrip, #view .kgroup')   # 4.51: RFFM vào Overview, test cũ cần FC Input
 async def main():
     ok = True
     def check(name, cond, extra=''):
@@ -33,7 +34,7 @@ async def main():
         # Chi tiết KPI
         await pg.click('#fc-kpi [data-k="more"]'); await pg.wait_for_timeout(150)
         check('bấm Chi tiết: hiện thẻ KPI + 3 tháng', await pg.locator('#fc-kpi .kgrid').count() == 2 and await pg.locator('#fc-kpi .months').count() == 1)
-        await pg.reload(); await pg.wait_for_selector('#view .kstrip, #view .kgroup'); await pg.wait_for_timeout(200)
+        await pg.reload(); await pg.wait_for_selector('#view .kstrip, #view .kgroup, #view .ovx'); await pg.wait_for_timeout(200)
         keep = await pg.evaluate("({hist: !document.querySelector('#fc-body table.t').classList.contains('nohist'), open: !!document.querySelector('#fc-kpi .kgrid')})")
         check('nhớ lựa chọn (quý cũ, chi tiết) trên máy', keep['hist'] and keep['open'], json.dumps(keep))
         await pg.click('#fc-kpi [data-k="more"]'); await pg.click('#f-hist'); await pg.wait_for_timeout(150)

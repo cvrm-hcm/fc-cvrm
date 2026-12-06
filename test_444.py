@@ -44,7 +44,7 @@ async def main():
             ck(await pg.locator('.rtbg').count() == 0, 'lệch ≤ 2 box (ratio lẻ) → không hỏi')
             await pg.fill(sel, '160'); await pg.dispatch_event(sel, 'change'); await pg.wait_for_timeout(600)
             ck(await pg.locator('.rtbg').count() == 1, 'lệch > 2 box → hỏi lại')
-            ck(await pg.locator('.rtbg [data-a]').count() == 2 and 'Theo số partner' in await pg.inner_text('.rtbg'), 'chỉ 2 lựa chọn: Theo số partner / Giữ số mình, đổi partner')
+            ck(await pg.locator('.rtbg [data-a]').count() == 2 and 'Theo số' in await pg.inner_text('.rtbg'), 'chỉ 2 lựa chọn: Theo số partner / Giữ số mình, đổi partner')
             await pg.mouse.click(5, 5); await pg.wait_for_timeout(200)
             ck(await pg.locator('.rtbg').count() == 1, 'bấm ra ngoài không đóng được (bắt chọn)')
             await pg.click('.rtbg [data-a="0"]'); await pg.wait_for_timeout(500)

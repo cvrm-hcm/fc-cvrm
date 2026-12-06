@@ -2,6 +2,14 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.51 — FC New launch theo kênh × tháng + rà soát đợt 2
+- New launch: thẻ "Theo kênh × tháng" (Tender / Self-pay / Clinic × Oct–Dec, tách SKU, đổi Box / tr VND) ở Dashboard → New launch và FC Input → New launch (MR, Cả team, admin).
+- Duyệt FC: Duyệt kiểm lại số hiện tại (ô trống, lý do, ratio, MR sửa sau submit), hộp duyệt có tóm tắt FC / %Ach / gap, "Duyệt & mở MR tiếp", lý do trả lại mẫu, "Mở lại để cập nhật" tách khỏi "Trả lại", hiện tên người duyệt.
+- RFFM: mở app vào Overview, chuông "n MR chờ duyệt", By MR có trạng thái + lọc + sắp xếp + Δ vs chốt tuần + nút Duyệt, thẻ trên điện thoại, độ phủ FC dưới số tổng, Copy cho slide, sheet Summary trong Excel, tìm tên MR → mở FC.
+- MR: số lưu lỗi giữ trong máy và tự lưu lại (20 giây, khi có mạng, khi mở lại app); chỉ xét lý do khi dòng đủ tháng; hộp ratio nói theo số trên ô, áp 1 lần cho cả account, số tham chiếu = partner đã duyệt / nhập gần nhất; chuông khi admin / partner sửa số; Enter đi Nov → Dec → SKU kế trên điện thoại; thưởng dạng thẻ trên điện thoại, H2 không còn %Ach ảo; Listing: "Đã listing" mặc định ngày hôm nay.
+- FC tuần chỉ đếm submit của quý đang xem. Kỳ khoá thì không trả lại. FC đã duyệt không còn nút Submit lại. Admin sửa FC đã duyệt phải xác nhận, MR / RFFM thấy ghi chú.
+- Web: hộp thoại chuẩn (Esc, giữ focus), nhãn cho ô chọn, dòng bấm được dùng được bằng bàn phím, Mapping phân trang 50 dòng, thư viện CDN ghim phiên bản + SRI, SheetJS 0.20.3, CSP, service worker (mất mạng vẫn mở được app).
+
 ## 4.50 — rà soát giao diện + 4 quyết định nghiệp vụ
 - Đơn vị tiền: số tổng ghi tỷ (≥ 1 tỷ) / tr, bảng chi tiết ghi tr, VND đủ chỉ ở tooltip / Excel / Thưởng.
 - Ô bắt buộc nhập: SKU có target > 0 hoặc có sales 2 quý (bỏ ngưỡng 20 tr).

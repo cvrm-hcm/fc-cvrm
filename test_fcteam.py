@@ -4,12 +4,12 @@ from playwright.async_api import async_playwright
 XLSX = '/home/claude/app/node_modules/xlsx/dist/xlsx.full.min.js'
 async def route(r):
     u = r.request.url
-    if 'xlsx.full.min.js' in u: await r.fulfill(path=XLSX, content_type='application/javascript')
+    if 'xlsx.full.min.js' in u: await r.fulfill(path=XLSX, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'})
     elif u.startswith('file://'): await r.continue_()
     else: await r.abort()
 async def login(pg, email):
     if await pg.locator('#logout').count(): await pg.evaluate("document.querySelector('#logout').click()")
-    await pg.wait_for_selector('#lg-u'); await pg.select_option('#lg-u', email); await pg.click('#lg-go'); await pg.wait_for_selector('#view .kstrip, #view .kgroup')
+    await pg.wait_for_selector('#lg-u'); await pg.select_option('#lg-u', email); await pg.click('#lg-go'); await pg.wait_for_selector('#view .kstrip, #view .kgroup, #view .ovx'); await pg.evaluate("if (ME.role === 'RFFM' && VIEW.tab === 'dash'){ VIEW.tab = 'fc'; render(); } null"); await pg.wait_for_selector('#view .kstrip, #view .kgroup')
 STOT = "() => [...document.querySelectorAll('#fc-body tr.stot td')].map(td => td.innerText.replace(/\\s+/g, ' ').trim())"
 async def main():
     ok = True

@@ -104,6 +104,16 @@ Số luôn `tabular-nums`.
 
 **Bảng FC Input (máy tính)**: Lý do và Note chung 1 cột "Lý do · Note" (select trên, Note dưới); 1280–1480 tiêu đề Gr xuống 2 dòng; bảng không cuộn ngang ở 1280–1440.
 
+**Hộp duyệt FC (4.51)**: tiêu đề "Duyệt FC … của MR?", lưới 3×2 ô tile (FC, Target, %Ach, Gap, Gr vs LYSP, Đã nhập), dòng xác nhận đã kiểm, nút Hủy · Duyệt & mở MR tiếp · Duyệt. Còn việc chưa xong thì không có nút Duyệt, chỉ có danh sách việc + Trả lại kèm danh sách.
+
+**Trạng thái MR (pill)**: Chờ duyệt nền peach `#fdf1e4` chữ `#8a3a12` · Đã duyệt `#e3f3ea` / `#1f7a45` · Trả lại `#fdecea` / `#a12a22` · Chưa submit `#eef1f6` / `#4a5566`. Trong ô chọn MR dùng ký hiệu ● chờ duyệt / ✓ đã duyệt / ↩ trả lại.
+
+**Bảng By MR**: tiêu đề cột là nút sắp xếp (▲▼ + aria-sort), hàng chip lọc trạng thái phía trên, nút Duyệt / Trả lại cuối dòng. Điện thoại: thẻ từng MR (tên + pill, 4 số, nút to).
+
+**Kênh New launch**: Tender `#2f4f8f` · Self-pay `#0e8a7d` · Clinic `#8a5cc4` · chưa gán `#b8c0cf`. Thẻ "Theo kênh × tháng": cột chồng theo tháng bên trái, bảng kênh → SKU bên phải, nút đổi Box / tr VND.
+
+**Hộp thoại**: role dialog, Esc đóng (trừ hộp bắt chọn), Tab không ra ngoài, đóng thì trả focus.
+
 ## 6. Chart
 - **Cột dọc** (theo tháng / theo quý): cột rộng 26–30, bo trên tròn 999, khe giữa cột 6–10. Act = `--c-act`, FC còn lại = `--c-fc` xếp chồng trên Act, cùng kỳ = `--c-ly` đứng cạnh. Target = vạch ngang hồng `--c-tgt` 2px, nhãn hồng. Nhãn trục = pill nhỏ; kỳ hiện tại = pill tô `--acc` chữ trắng, cột kỳ hiện tại có nền gradient nhạt `--tile` phía sau. Không kẻ lưới, chỉ 1 đường đáy `--line`.
 - **Bar ngang** (theo brand / MR / kênh): nhãn căn phải bên trái, giá trị nhỏ phía trên thanh, thanh 10px bo tròn `--c-act` trên nền `#eef1f6`, target = vạch dọc hồng, bên phải là % hoặc số phụ. Gần đạt tô `--mid`, không đạt tô `--bad` chỉ khi bar thể hiện %Ach.
