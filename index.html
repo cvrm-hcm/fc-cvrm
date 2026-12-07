@@ -1846,7 +1846,7 @@ function a11yPass(root = document){
 }
 /* 4.51 (D14 / R7): điện thoại: bảng Brand / Channel / Account / POA / MR × brand hiện dạng thẻ (mỗi dòng 1 thẻ, nhãn cột đứng trước số) */
 const MCARD_SEL = 'table.t.dimt, table.t.bvt, table.t.sgt, table.t.poat, table.t.mbt, table.t.fyt, table.t.nlbt, table.t.wkt, table.t.inct.nosort';
-function mcardify(root = document){ const on = MOBILE();
+function mcardify(root = document){ const on = false;   // 4.53.1 (user 07/12): điện thoại dùng bảng thường (cuộn ngang, cột tên dính trái), không đổi bảng thành thẻ
   for (const t of root.querySelectorAll(MCARD_SEL)){ if (!on){ t.classList.remove('mcardt'); continue; } if (t.dataset.mc === '1' && t.classList.contains('mcardt')) continue;
     const hr = t.querySelector('thead tr:last-child'); if (!hr) continue; const hs = [...hr.children].map(th => (th.innerText || th.textContent || '').replace(/\s+/g, ' ').trim());
     const span = []; let k = 0; for (const th of hr.children){ const n = +th.getAttribute('colspan') || 1; for (let j = 0; j < n; j++) span[k++] = hs[[...hr.children].indexOf(th)]; }
@@ -2880,7 +2880,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.53';
+const APP_VER = '4.53.1';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){

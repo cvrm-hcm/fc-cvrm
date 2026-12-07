@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.53.1 — Điện thoại dùng bảng thường
+- Bỏ đổi bảng thành thẻ trên điện thoại (Forecast theo brand, chi tiết BV, MR × brand, New launch By BV, FC POA, thưởng…): bảng giữ hàng / cột như máy tính, cuộn ngang, cột tên dính trái.
+
 ## 4.53 — FC tuần theo mốc 17:00, bỏ duyệt / trả lại
 - Bỏ duyệt / trả lại FC (RFFM chỉ theo dõi nộp FC tuần đúng giờ theo giờ Submit). Trạng thái FC: Chưa nộp / Đã nộp. `migration_v28.sql`: approved / returned cũ → submitted (không ghi thêm lượt nộp), `rep_approved` luôn false, DB bản 28.
 - FC tuần làm lại: mốc mỗi tuần = FC chốt 17:00 ngày hạn; Δ = số tuần này − chốt 17:00 tuần trước, tách phần MR sửa số và phần sales / khác. Bảng MR (Chốt trước · Chốt này · Δ · Sửa số · %Ach · brand đổi nhiều nhất · cả quý), ▸ mở brand + account, lọc FC giảm / trễ / dưới 90%, Δ theo brand, account đổi số nhiều nhất, chart FC qua các tuần (chuyển từ Overview). Copy Zalo, Copy slide, Excel 4 sheet.
