@@ -1585,7 +1585,8 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
   table.t td:not(.l),table.t th:not(.l){white-space:nowrap}
   table.t th:not(.l){white-space:normal;min-width:66px;line-height:1.25}
   table.t td.l.stick,table.t th.l.stick{max-width:46vw;min-width:132px;white-space:normal;overflow-wrap:break-word}
-  .wkt2 td.l.stick{white-space:nowrap;max-width:none}
+  table.t.wkt2 td.l.stick{white-space:nowrap;max-width:none}
+  table.t.wkt2 td.stick > a{display:inline}
   .mrt a[data-open],.t td.stick > a{min-height:28px}
   table.poat th:not(.l),table.inct th:not(.l){min-width:92px}
   table.t td.l.stick .sub{white-space:normal}
@@ -2904,7 +2905,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.53.2';
+const APP_VER = '4.53.3';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
