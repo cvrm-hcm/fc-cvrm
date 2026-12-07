@@ -54,7 +54,7 @@ async def main():
         check('Overview: không còn việc duyệt, chart tuần chuyển sang FC tuần', not ({'rv', 'sub', 'ed'} & set(ov['k'])) and not ov['tr'] and not ov['t'], json.dumps(ov))
         # điện thoại
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.evaluate("VIEW.dTab = 'wk'; viewDashTeam()"); await pg.wait_for_timeout(1500)
-        m = await pg.evaluate("({c: document.querySelectorAll('.mrc.wkc').length, sw: document.documentElement.scrollWidth})"); check('Điện thoại: thẻ MR, không cuộn ngang', m['c'] > 5 and m['sw'] <= 391, json.dumps(m))
+        m = await pg.evaluate("({c: document.querySelectorAll('.wkt2 tr.wkr').length, sw: document.documentElement.scrollWidth})"); check('Điện thoại (4.53.2): bảng MR như máy tính, trang không cuộn ngang', m['c'] > 5 and m['sw'] <= 391, json.dumps(m))
         check('không lỗi JS', not errs, str(errs[:3]))
         await b.close()
     print('PASS' if ok else 'FAIL')

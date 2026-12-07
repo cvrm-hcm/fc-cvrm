@@ -1579,6 +1579,30 @@ details.wkdet>summary{cursor:pointer;font-weight:600;font-size:16px;list-style:n
 details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open]>summary::before{content:"▾"}details.wkdet[open]>summary{margin-bottom:10px}
 .mrc.wkc .mrk{grid-template-columns:repeat(4,minmax(0,1fr))}.mrc.wkc table{margin-top:8px}
 .wktw{max-height:none}
+
+/* 4.53.2 (user 07/12): điện thoại dùng bảng thường. Rà toàn bộ bảng / chart ở 390px */
+@media (max-width:760px){
+  table.t td:not(.l),table.t th:not(.l){white-space:nowrap}
+  table.t th:not(.l){white-space:normal;min-width:66px;line-height:1.25}
+  table.t td.l.stick,table.t th.l.stick{max-width:46vw;min-width:132px;white-space:normal;overflow-wrap:break-word}
+  .wkt2 td.l.stick{white-space:nowrap;max-width:none}
+  .mrt a[data-open],.t td.stick > a{min-height:28px}
+  table.poat th:not(.l),table.inct th:not(.l){min-width:92px}
+  table.t td.l.stick .sub{white-space:normal}
+  table.t td,table.t th{padding:7px 8px}
+  .tw{-webkit-overflow-scrolling:touch}
+  /* chart FC vs target by MR: tên + %Ach trên, thanh + số dưới */
+  .hb{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm pc" "bm bm";row-gap:4px;column-gap:10px;padding:7px 0}
+  .hb .nm{grid-area:nm;text-align:left;color:var(--ink)}
+  .hb .pc{grid-area:pc}
+  .hb .hbm{grid-area:bm;display:flex;align-items:center;gap:10px;min-width:0}
+  .hb .hbm .tr{flex:1;min-width:0}
+  .hb .hv{order:2;margin:0;white-space:nowrap;flex:none}
+  .att.mra{display:grid;grid-template-columns:1fr;gap:12px}
+  .att.mra .btn{flex:none}
+  .wkacc>div{min-width:0}
+  .ntog,.btn,.btn.sm,.bvf{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -2880,7 +2904,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.53.1';
+const APP_VER = '4.53.2';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4585,7 +4609,7 @@ function viewINC(){
         <div class="inctile"><div class="l">Tổng phần quý + roll-back</div><div class="v">${mm(M.total + (RB.na ? 0 : RB.amt))}</div><div class="d">${M.gateOk ? `portfolio ${M.tA === null ? '–' : pct1(M.tA)} · qua cổng ${Math.round(M.gate * 100)}%` : `portfolio ${M.tA === null ? '–' : pct1(M.tA)} · dưới cổng ${Math.round(M.gate * 100)}%`}</div></div></div></div>
     <div class="card"><h3>Định lượng (${Math.round(num(C.quantW) * 100)}%)</h3>
       <div class="incg ${M.gateOk ? 'ok' : 'err'}" style="margin-bottom:8px">Tổng portfolio ${pp(M.tA)} (FC ${mm(M.tF)} / target ${mm(M.tT)}). ${M.gateOk ? `Qua cổng ${Math.round(M.gate * 100)}%.` : `Dưới cổng ${Math.round(M.gate * 100)}%: phần định lượng = 0. Cần thêm ${mm(gateNeed)} VND.`}</div>
-      ${MOBILE() && scen !== 'cust' ? `<div class="mrcards">${M.quant.map(x => `<div class="mrc"><div class="mrh"><b>${esc(x.b)}</b><span>${x.ach === null ? '–' : achHtml(x.ach)}</span></div>
+      ${false ? `<div class="mrcards">${M.quant.map(x => `<div class="mrc"><div class="mrh"><b>${esc(x.b)}</b><span>${x.ach === null ? '–' : achHtml(x.ach)}</span></div>
         <div class="mrk"><div><span class="sub">Thưởng</span><b>${mm(x.amt)}</b></div><div><span class="sub">Hệ số</span><b>${x.pay}%</b></div><div><span class="sub">FC</span><b>${mm(x.fc)}</b></div><div><span class="sub">Target</span><b>${mm(x.tgt)}</b></div></div>
         <div class="sub">${nxT(x)}</div></div>`).join('')}<div class="mrc tot"><div class="mrh"><b>Tổng</b><span>${M.tA === null ? '–' : pct1(M.tA)}</span></div><div class="sub">Định lượng <b>${mm(M.qa)}</b> VND</div></div></div>` : `      <div class="tw"><table class="t inct"><thead><tr><th class="l stick">Brand</th><th>%Ach</th><th>Hệ số</th><th>Thưởng (VND)</th><th>Target</th><th>${scen === 'cust' ? '%Ach tự chỉnh' : scen === 'best' ? 'FC best case' : 'FC'}</th><th>Tỷ trọng</th><th class="l">Lên mốc kế tiếp</th></tr></thead>
       <tbody>${qRows}<tr class="tot"><td class="l stick">Tổng</td><td>${M.tA === null ? '–' : pct1(M.tA)}</td><td></td><td>${mm(M.qa)}</td><td>${mm(M.tT)}</td><td>${mm(M.tF)}</td><td>${Math.round(M.quant.reduce((t, x) => t + x.w, 0) * 100)}%</td><td></td></tr></tbody></table></div>`}</div>
@@ -5784,7 +5808,7 @@ async function wkMount(el, o = {}){
       <div class="flt wkd">${chipsW}</div>
       ${kpis}${names}
       <div class="flt wkfl" style="margin:8px 0">${fchips}</div>
-      ${mob ? cards : table}
+      ${table}
       <div class="sub" style="margin-top:6px">Đơn vị: tr VND. ${closed ? `Số chốt lúc 17:00 ${DOW_S[vnP(due).dow]} ${vnDm(due)}.` : 'Tuần đang mở: so số hiện tại với mốc tuần trước.'} Bấm ▸ ở tên MR để xem brand${rev ? ' và account' : ''} đổi số.</div></div>
     ${det('brand', `Δ theo brand · ${esc(prevLbl)} → ${esc(curLbl)}`, brandT, !mob)}
     ${rev ? det('acc', 'Account đổi số nhiều nhất', accBlock, !mob) : ''}
@@ -5867,7 +5891,7 @@ function viewDashTeam(){
       <label class="fl wide">MR <select id="d-rep"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
       ${T === 'nl' || T === 'wk' || T === 'ls' ? '' : `<label class="fl">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
       <label class="fl">Channel <select id="d-c"><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label>`}
-      <button class="btn" id="d-exp" data-tip="File gồm cả team đang xem (không theo bộ lọc MR / brand / kênh). Sheet đầu là Summary để đưa lên slide.">${ico('download')} <span class="dt">Xuất </span>Excel cả team</button></div>
+      <button class="btn" id="d-exp" data-tip="File gồm cả team đang xem (không theo bộ lọc MR / brand / kênh). Sheet đầu là Summary để đưa lên slide.">${ico('download')} <span class="dt">Xuất </span>Excel<span class="dt"> cả team</span></button></div>
     <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}${k === 'ls' && nLs ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLs}</span>` : ''}</button>`).join('')}</div>
     <div id="dt"></div>`;
   $('#d-rep').onchange = e => { VIEW.dRep = e.target.value; viewDashTeam(); };
@@ -6120,7 +6144,7 @@ function dashMR(c){
       <div class="sub">Nhập ${x.filled}/${x.n} dòng${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</div>${acts(x) ? `<div class="mra">${acts(x)}</div>` : ''}</div>`).join('') || '<div class="sub">Không có MR ở nhóm này.</div>'}</div>`;
   c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3>${AP ? `<span class="story" style="margin:0"><b>${cnt('submitted')}</b> chờ duyệt · ${cnt('approved')} đã duyệt · ${cnt('draft') + cnt('returned')} chưa submit / trả lại</span>` : `<span class="story" style="margin:0">Số hiện tại so với target · ${byRep.filter(x => x.ach !== null && x.ach < .9).length} MR dưới 90%</span>`}<span class="grow"></span><button class="btn sm" id="mr-copy" data-tip="Copy bảng (MR · FC · Target · %Ach · Gr) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy cho slide</button>${canWk() ? '<a href="#" data-go="wk" class="sub">FC tuần →</a>' : ''}</div>
       ${AP ? `<div class="fcchips" style="margin-bottom:8px">${chips}</div>` : ''}
-      ${MOBILE() ? cards : table}
+      ${table}
       <div class="sub" style="margin-top:6px">Đơn vị: tr VND · rê chuột lên số để xem VND đủ. Bấm tiêu đề cột để sắp xếp.</div></div>
     <div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">By MR × brand</h3><span class="grow"></span><button class="btn sm" id="mb-xl">${ico('download')} Tải Excel</button></div>
       ${mbTableHtml(mbLive(byRep, base), {wk: false})}</div>`;
@@ -7524,7 +7548,7 @@ function viewAdmin(){
   }
   if (t === 'members'){
     const SG = priceSuggest();
-    A.innerHTML = `<div class="adm"><div class="card wide"><h3>Thành viên (đăng nhập)</h3><div class="sub" style="margin-bottom:8px">Tên MR phải trùng REP Name trong danh sách account. Vai trò: MR (nhập FC của mình), RFFM (xem + duyệt), ADMIN (toàn quyền). Tick CFO cho MR theo dõi nộp FC tuần của team mình.</div>
+    A.innerHTML = `<div class="adm"><div class="card wide"><h3>Thành viên (đăng nhập)</h3><div class="sub" style="margin-bottom:8px">Tên MR phải trùng REP Name trong danh sách account. Vai trò: MR (nhập FC của mình), RFFM (xem cả team), ADMIN (toàn quyền). Tick CFO cho MR theo dõi nộp FC tuần của team mình.</div>
       <div class="tw" style="max-height:420px"><table class="t"><thead><tr><th class="l">Email</th><th class="l">Tên</th><th class="l">Vai trò</th><th class="l">Team</th><th class="nosort" data-tip="CFO: MR theo dõi nộp FC tuần của team mình (Dashboard → FC tuần). Chỉ áp dụng cho vai trò MR.">CFO</th><th></th></tr></thead><tbody id="mb">${D.members.map(m => memRow(m)).join('')}</tbody></table></div>
       <div class="bar" style="margin-top:8px"><button class="btn" id="mb-add">+ Thêm</button><button class="btn" id="mb-fill">+ Thêm MR còn thiếu từ danh sách account</button><span class="grow"></span><button class="btn pri" id="mb-save">Lưu</button></div>
       <details style="margin-top:6px"><summary class="sub" style="cursor:pointer">Dán cả danh sách từ Excel (Email | Tên MR | Vai trò | Team)</summary><textarea id="mb-paste" rows="6" class="inp" style="margin-top:6px" placeholder="email@bayer.com&#9;Nguyen Van A&#9;MR"></textarea><button class="btn sm" id="mb-parse" style="margin-top:6px">Đưa vào bảng</button></details>

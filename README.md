@@ -2,6 +2,12 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.53.2 — Rà bảng / chart trên điện thoại (390px)
+- FC tuần, By MR, thưởng định lượng: bảng thường trên điện thoại (bỏ thẻ).
+- Bảng: số không xuống dòng, cột tên dính trái rộng 132px – 46% màn hình, tiêu đề cột tối thiểu 66px (FC POA, thưởng 92px), dòng thấp lại (link tên 28px).
+- Chart FC vs target by MR: tên + %Ach một hàng, thanh + số một hàng (trước bị lệch tên, số FC / target xuống dòng).
+- Dashboard MR: 3 thẻ việc cần xử lý xếp dọc (trước bị ép 3 cột hẹp). Nút Excel ngắn lại trên điện thoại; nút / chip không xuống dòng.
+
 ## 4.53.1 — Điện thoại dùng bảng thường
 - Bỏ đổi bảng thành thẻ trên điện thoại (Forecast theo brand, chi tiết BV, MR × brand, New launch By BV, FC POA, thưởng…): bảng giữ hàng / cột như máy tính, cuộn ngang, cột tên dính trái.
 
