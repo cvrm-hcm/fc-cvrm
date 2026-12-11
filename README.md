@@ -2,6 +2,13 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.59 — Overview gọn lại (RFFM / admin)
+- Ô số đầu trang: FC quý (+ FC FY) · Act. QTD vs phasing · **FC đổi vs chốt 17:00 tuần trước** (cùng định nghĩa tab FC tuần) · **Nộp FC tuần** (x/y đã nộp tuần này, tuần trước bao nhiêu trễ / không nộp). Bỏ dòng "7 ngày qua" (2 định nghĩa thay đổi FC).
+- Cột trái: Tổng quan + Hụt ở đâu (bridge target → FC). Cột phải: Cần xử lý + Hoạt động gần đây.
+- Cần xử lý gộp 4 thẻ nhỏ cũ (MR chưa nhập / dưới 90%, account rủi ro cao, FC cao hơn TB 2Q) + FC tuần trễ hiện tới hạn tuần kế (trước chỉ 3 ngày); xếp FC tuần lên đầu.
+- Sau đó: FC vs target by MR (2 cột) → Forecast theo brand (báo cáo tháng, giữ nguyên Copy / Excel) → FC theo tháng · SKU → Trade → By channel / By type BV (1 chỗ, 2 nút chọn).
+- Bỏ: thẻ FC theo brand dạng thanh, 4 thẻ nhỏ, chart Sales by quarter của team. Trang Overview từ ~4,600px còn ~3,200px (1440).
+
 ## 4.58 — Rà soát ổn định (12/12/2026)
 - Rà đơn trùng trong raw: chỉ đơn phòng mạch / phòng khám (Clinic), bỏ BV (Khoa Dược, NTBV). Cảnh báo cũ của BV ẩn ngay, nạp raw lần tới tự xoá.
 - Thẻ "MR dưới target": số và danh sách cùng nhóm (MR < 90% + MR chưa nhập FC), gap = target − FC của MR.

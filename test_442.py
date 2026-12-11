@@ -14,11 +14,11 @@ async def main():
         st = await pg.evaluate("""(() => { const cs = (s, p) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : null; };
           return {nav: (getComputedStyle(document.querySelector('.side .tab.on .i')).backgroundColor === 'rgba(0, 0, 0, 0)' ? cs('.tind', 'backgroundColor') : cs('.side .tab.on .i', 'backgroundColor')), navRow: cs('.side .tab.on', 'backgroundColor'), th: cs('.t th', 'backgroundColor'), card: cs('.card', 'borderRadius'),
             btn: cs('.btn', 'borderRadius'), xp: document.querySelectorAll('.xp').length, xpOn: document.querySelectorAll('.xp.on').length, otic: document.querySelectorAll('.otd .otic').length,
-            hv: document.querySelectorAll('.hb .hv').length, cur: document.querySelectorAll('.cols .g.cur').length, act: document.querySelectorAll('#ov-act .ova').length}; })()""")
+            hv: document.querySelectorAll('.hb .hv').length, cur: document.querySelectorAll('.cols .g.cur, .ovm.cur').length, act: document.querySelectorAll('#ov-act .ova').length}; })()""")
         ck(st['nav'] == 'rgb(40, 74, 132)' and st['navRow'] in ('rgba(0, 0, 0, 0)', 'transparent'), f"menu trái: vòng tròn tô navy, không tô cả hàng {st['nav']} {st['navRow']}")
         ck(st['th'] == 'rgb(233, 240, 251)', f"header bảng đổ nền {st['th']}")
         ck(st['card'] == '24px' and st['btn'] == '999px', 'card bo 24, nút pill')
-        ck(st['xp'] >= 8 and st['xpOn'] >= 2 and st['cur'] >= 1, 'chart: nhãn trục dạng pill, kỳ hiện tại tô + nền cột')
+        ck(st['xp'] >= 3 and st['xpOn'] >= 1 and st['cur'] >= 1, 'chart: nhãn trục dạng pill, kỳ hiện tại tô + nền cột (4.59: bỏ chart quý ở Overview)')
         ck(st['otic'] >= 1, 'card việc cần xử lý có icon tròn')
         ck(st['hv'] >= 3, 'bar FC vs target by MR có số phía trên thanh')
         ck(st['act'] >= 1, 'demo: có Hoạt động gần đây')
