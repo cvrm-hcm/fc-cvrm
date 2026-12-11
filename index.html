@@ -1610,7 +1610,29 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 .skmi{color:var(--ink3)}.t.skmt tr.skmnl th{border-top:12px solid #fff;background:#fff;color:var(--ink3);font-weight:500;font-size:12px}
 .t.skmt td .sub{font-size:11px}
 
-.ovmb{display:flex;gap:8px;flex:none}
+.ovactb{display:flex;gap:8px;flex:none}
+
+/* 4.57 (user 11/12): Overview 2 cột độc lập (trái: tổng quan + FC theo brand; phải: cần xử lý + hoạt động), không kéo giãn card → hết khoảng trống. Cần xử lý dạng hàng gọn. */
+.ovx{align-items:start}
+.ovcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ovx > :not(.ovcol){grid-column:1/-1}
+.ovtodo .otd{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-areas:"ic t" "ic d" "ic bt";align-items:center;text-align:left;column-gap:12px;row-gap:2px;padding:12px 14px;border-radius:16px}
+.ovtodo .otd .otic{grid-area:ic;width:36px;height:36px;align-self:start}
+.ovtodo .otd b{grid-area:t;font-size:14px}
+.ovtodo .otd .otdd{grid-area:d;font-size:12.5px;line-height:1.45}
+.ovtodo .otd .otb{grid-area:bt;justify-self:start;margin:6px 0 0;padding:6px 14px;font-size:13px;white-space:nowrap}
+.ovtodo{gap:10px}
+.ovact #ov-act{overflow:auto;overscroll-behavior:contain}
+.ovact .ovmore{position:sticky;bottom:0;background:#fff;padding-bottom:2px}
+@media (max-width:1100px){
+  .ovcol{display:contents}
+  .ovx .ovmain{order:1}.ovx .ovtodo{order:2}.ovx .ovbrand{order:3}.ovx .ovact{order:4}
+}
+@media (max-width:760px){
+  .ovtodo .otd{grid-template-columns:32px minmax(0,1fr);grid-template-areas:"ic t" "ic d" "bt bt"}
+  .ovtodo .otd .otb{justify-self:stretch;margin-top:8px;padding:9px}
+  .ovact #ov-act{max-height:none}
+}
 </style>
 </head>
 <body>
@@ -2912,7 +2934,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.56';
+const APP_VER = '4.57';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5966,7 +5988,11 @@ function ovHeroHtml(c){
   const bRow = x => { const [v, u] = ovNum(x.fcv), w = x.nl || !x.tgt ? x.fcv / fmx * 100 : Math.min(1.2, x.ach || 0) / 1.2 * 100, cl = x.nl || !x.tgt ? 'nl' : achClass(x.ach);
     return `<span class="ovbn">${esc(titleW(x.b))}</span><div class="ovbt"><div class="ovbl">${v} ${u}${x.nl ? ' · New launch' : x.tgt ? ' · ' + pct(x.ach) : ' · chưa có target'}</div><div class="ovbr"><i class="${cl}" style="width:${w.toFixed(1)}%"></i>${x.nl || !x.tgt ? '' : `<b style="left:${tk}%" data-tip="100% target"></b>`}</div></div><span class="ovbg">${x.nl ? '<span class="muted">mới</span>' : grHtml(x.gLy)}</span>`; };
   const tabsOn = dTabs().map(t => t[0]);
-  return `<div class="ovx">
+  const brandSec = `    <section class="card ovc ovbrand"><div class="ovh"><h2>FC theo brand</h2><span class="grow"></span><span class="sub">thanh = %Ach FC · bên phải = Gr vs LYSP</span></div>
+      <div class="ovbg-g">${byB.map(bRow).join('') || '<span class="sub">Chưa có số</span>'}</div>
+      <div class="ovchips"><a href="#" data-go="mr">By MR</a>${tabsOn.includes('bv') ? '<a href="#" data-go="bv">Account</a>' : ''}<a href="#" data-go="risk" data-lv="hm">Rủi ro</a>${tabsOn.includes('tq') ? '<a href="#" data-go="tq">Tender quota</a>' : ''}${tabsOn.includes('nl') ? '<a href="#" data-go="nl">New launch</a>' : ''}</div>
+    </section>`;
+  return `<div class="ovx"><div class="ovcol ovcl1">
     <section class="card ovc ovmain"><div class="ovh"><h2>Tổng quan ${P[4].label}</h2><span class="grow"></span>${VIEW.dRep || VIEW.dBrand || VIEW.dCh ? `<span class="sub">đang lọc: ${esc([VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '))}</span>` : ''}</div>
       <div class="ovk">
         <a href="#" class="ovt" data-go="mr"><span class="l">FC quý <span aria-hidden="true">↗</span></span><span class="v">${fv}<small>${fu}</small></span><span class="d"><span>Target <b>${tv} ${tu}</b></span><span class="${achClass(a.ach)}-t">%Ach ${pct1(a.ach)}</span></span></a>
@@ -5980,14 +6006,12 @@ function ovHeroHtml(c){
         <div class="ovcr"><div class="ovms" role="img" aria-label="FC và sales từng tháng ${P[4].label} so với cùng kỳ">${bars}</div>
           <div class="ovleg"><span><i class="ly"></i>Cùng kỳ năm trước</span><span><i class="ac"></i>Sales thực tế</span><span><i class="rm"></i>FC còn lại</span></div></div></div>
     </section>
+    ${brandSec}</div><div class="ovcol ovcl2">
     <section class="card ovc ovtodo" aria-label="Cần xử lý"><div class="ovh"><h2>Cần xử lý</h2><span class="grow"></span><span class="sub">${todo.length ? todo.length + ' việc' : ''}</span></div>
       ${todo.length ? todo.slice(0, 6).map((x, i) => `<div class="otd k-${x.k}${i > 2 ? ' more' : ''} ${/^(dup|ls|ret|rs)$/.test(x.k) ? 'peach' : 'lav'}"><span class="otic">${ico(x.ic || 'bell')}</span><b>${esc(x.t)}</b><div class="otdd">${esc(x.d)}</div><button class="otb" data-otd="${i}">${esc(x.btn || 'Xem')}</button></div>`).join('') : '<div class="otd k-ok lav"><span class="otic">' + ico('check') + '</span><b>Không có việc cần xử lý</b><div class="otdd">Team đã nộp đủ, không có đơn trùng hay BV quá hạn.</div></div>'}${todo.length > 3 ? `<button class="otmore" aria-expanded="false" onclick="this.closest('.ovtodo').classList.toggle('all');this.setAttribute('aria-expanded',this.closest('.ovtodo').classList.contains('all'));this.textContent=this.closest('.ovtodo').classList.contains('all')?'Thu gọn':'Xem thêm ${Math.min(6, todo.length) - 3} việc'">Xem thêm ${Math.min(6, todo.length) - 3} việc</button>` : ''}
     </section>
-    <section class="card ovc ovbrand"><div class="ovh"><h2>FC theo brand</h2><span class="grow"></span><span class="sub">thanh = %Ach FC · bên phải = Gr vs LYSP</span></div>
-      <div class="ovbg-g">${byB.map(bRow).join('') || '<span class="sub">Chưa có số</span>'}</div>
-      <div class="ovchips"><a href="#" data-go="mr">By MR</a>${tabsOn.includes('bv') ? '<a href="#" data-go="bv">Account</a>' : ''}<a href="#" data-go="risk" data-lv="hm">Rủi ro</a>${tabsOn.includes('tq') ? '<a href="#" data-go="tq">Tender quota</a>' : ''}${tabsOn.includes('nl') ? '<a href="#" data-go="nl">New launch</a>' : ''}</div>
-    </section>
     <section class="card ovc ovact"><div class="ovh"><h2>Hoạt động gần đây</h2><span class="grow"></span><span class="sub">7 ngày</span></div><div id="ov-act"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>
+  </div>
     ${isReviewer() ? '' : trendCard()}
   </div>`;
 }
@@ -6053,6 +6077,10 @@ async function trendMount(sel, a){
     <div class="sub cunit">Đơn vị: ${U.u} VND · mỗi điểm = FC quý chốt lúc 17:00 ngày hạn FC tuần, điểm cuối = số hiện tại${rb ? ' · chấm rỗng: tuần trước khi có lưu chốt, dựng lại từ lịch sử sửa FC' : ''}${!exact ? ' · đang lọc kênh: dựng lại từ lịch sử sửa FC' : ''}</div>`;
   const d0 = V[li] - V[li - 1], tr = $('#tr-d'); if (tr) tr.innerHTML = `so với chốt ${dm(vals[li - 1].lbl)}: <b class="${d0 >= 0 ? 'good' : 'bad'}-t">${d0 >= 0 ? '+' : '−'}${ovNum(Math.abs(d0)).join(' ')}</b>`;
 }
+function ovBal(){ const L = $('.ovcl1'), b = $('#ov-act'); if (!L || !b) return; b.style.maxHeight = '';
+  if (getComputedStyle(L).display === 'contents') return; const R = $('.ovcl2'), ext = R.getBoundingClientRect().bottom - L.getBoundingClientRect().bottom;
+  if (ext > 0) b.style.maxHeight = Math.max(260, b.getBoundingClientRect().height - ext) + 'px'; }
+addEventListener('resize', () => { clearTimeout(window.__ovb); window.__ovb = setTimeout(ovBal, 150); });
 async function ovHeroBind(c, onlyAct){
   if (!onlyAct) trendMount(c.sel, c.a);
   $$('[data-otd]', c.el).forEach(b => b.onclick = e => { e.preventDefault(); const x = OV_TODO[+b.dataset.otd]; if (x) x.go(); });
@@ -6084,8 +6112,8 @@ async function ovHeroBind(c, onlyAct){
   const N = VIEW.actN || 7, more = ev.length > N || days < 90;
   box.innerHTML = ev.length ? ev.slice(0, N).map(e => `<div class="ova"><span class="avt ${e.sub ? 's' : ''}">${esc(ovIni(e.who))}</span><div class="ovat"><div class="ovah"><b>${esc(e.who)}</b><span class="grow"></span><span class="sub">${ovAgo(e.t)}</span></div><span class="sub">${esc(e.txt)}</span></div></div>`).join('')
     : `<div class="sub" style="padding:8px 0">Chưa có thay đổi nào trong ${days} ngày.</div>`;
-  const exp = N > 7 || days > 7;   // 4.55 (user 11/12): đã bấm Xem thêm → có nút Ẩn bớt để thu về 7 dòng / 7 ngày
-  if (more || exp) box.insertAdjacentHTML('beforeend', `<div class="ovmore"><span class="sub">${Math.min(N, ev.length)}/${ev.length} · ${days} ngày gần nhất</span><span class="ovmb">${exp ? '<button class="btn sm" id="ov-act-less">Ẩn bớt</button>' : ''}${more ? '<button class="btn sm" id="ov-act-more">Xem thêm</button>' : ''}</span></div>`);
+  const exp = N > 7 || days > 7; requestAnimationFrame(ovBal);   // 4.55 (user 11/12): đã bấm Xem thêm → có nút Ẩn bớt để thu về 7 dòng / 7 ngày
+  if (more || exp) box.insertAdjacentHTML('beforeend', `<div class="ovmore"><span class="sub">${Math.min(N, ev.length)}/${ev.length} · ${days} ngày gần nhất</span><span class="ovactb">${exp ? '<button class="btn sm" id="ov-act-less">Ẩn bớt</button>' : ''}${more ? '<button class="btn sm" id="ov-act-more">Xem thêm</button>' : ''}</span></div>`);
   const mb = $('#ov-act-more'); if (mb) mb.onclick = () => { VIEW.actN = N + 15; if (ev.length <= N && days < 90) VIEW.actDays = days < 30 ? 30 : 90; mb.disabled = true; mb.textContent = 'Đang tải…'; ovHeroBind(c, true); };
   const lb = $('#ov-act-less'); if (lb) lb.onclick = () => { VIEW.actN = 7; VIEW.actDays = 7; ovHeroBind(c, true); const cd = box.closest('.card, section'); if (cd && cd.getBoundingClientRect().top < 0) cd.scrollIntoView({block: 'start', behavior: 'smooth'}); };
 }

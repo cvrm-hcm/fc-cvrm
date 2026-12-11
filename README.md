@@ -2,6 +2,10 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.57 — Overview: hết khoảng trống
+- Lỗi 4.55: nút Ẩn bớt dùng trùng class `.ovmb` với cột biểu đồ tháng (cao 210px) → khung Hoạt động phình, kéo cả hàng. Đổi tên `.ovactb`.
+- Bố cục 2 cột độc lập: trái Tổng quan + FC theo brand, phải Cần xử lý + Hoạt động gần đây; card không kéo giãn. Danh sách hoạt động cuộn trong khung, đáy 2 cột bằng nhau (`ovBal`). Cần xử lý dạng hàng gọn (icon · tiêu đề · mô tả · nút nhỏ). Điện thoại / ≤1100px: Tổng quan → Cần xử lý → FC theo brand → Hoạt động.
+
 ## 4.56 — FC tuần: thêm lại bảng MR × brand
 - Card "FC theo MR × brand" (số mới nhất MR đã lưu, không đợi Submit) nằm ngay dưới bảng MR của FC tuần, cho CFO, RFFM, admin; nút Excel (sheet MR × brand + Brand). Admin có nút lấy số hiện tại cho MR chưa có số.
 
