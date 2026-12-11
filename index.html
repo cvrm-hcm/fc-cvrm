@@ -2912,7 +2912,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.55';
+const APP_VER = '4.56';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5808,6 +5808,11 @@ async function wkMount(el, o = {}){
       <div class="sub" style="margin-top:6px">Δ account chỉ gồm phần sửa số box (× giá hiện tại). Phần sales mới / giá không tách tới account. Bấm dòng để mở chi tiết account.</div>` : `<div class="sub">${!pIn ? 'Tuần đầu quý, chưa có mốc tuần trước để so.' : 'Chưa có lịch sử sửa FC để tính.'}</div>`;
   const mob = MOBILE(), det = (id, title, body, openDef) => `<details class="card wkdet" data-wkdet="${id}" ${(lsGet('fcapp_wkdet_' + id) ?? openDef) ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
   const rb = (thisC && thisC.rb) || (prevC && prevC.rb);
+  // 4.56 (user 11/12): CFO / RFFM cần xem FC theo MR × brand (số mới nhất, không đợi Submit) như trước 4.53
+  const snapReps = B.reps.map(x => x.rep), missSnap = isAdmin() ? snapReps.filter(r => !(D.snaps || []).some(s => s.period === PK && s.rep_name === r) && ALLROWS.some(x => x.rep_name === r && !x.nl)) : [];
+  const mbCard = `<div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">FC theo MR × brand · ${P[4].label}</h3><span class="grow"></span>${missSnap.length ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa có số: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR</button>` : ''}<button class="btn sm" id="wk-mbxl">${ico('download')} Excel</button></div>
+      <div class="sub" style="margin-bottom:6px">Số mới nhất MR đã lưu, không đợi Submit.</div>
+      ${rev ? mbTableHtml(mbLive(snapReps.map(rep => ({rep, rows: ALLROWS.filter(r => r.rep_name === rep && !r.nl)}))), {}) : mbTableHtml(snapList(snapReps), {snap: true, empty: 'Chưa có số FC.'})}</div>`;
   el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span>
         <button class="btn sm" id="wk-copy" data-tip="Tin nhắn gửi nhóm Zalo: nộp đúng giờ / trễ / chưa nộp, FC team và thay đổi so với tuần trước">${ico('copy')} Copy Zalo</button>
         <button class="btn sm" id="wk-slide" data-tip="Bảng MR (tr VND) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy slide</button>
@@ -5818,6 +5823,7 @@ async function wkMount(el, o = {}){
       <div class="flt wkfl" style="margin:8px 0">${fchips}</div>
       ${table}
       <div class="sub" style="margin-top:6px">Đơn vị: tr VND. ${closed ? `Số chốt lúc 17:00 ${DOW_S[vnP(due).dow]} ${vnDm(due)}.` : 'Tuần đang mở: so số hiện tại với mốc tuần trước.'} Bấm ▸ ở tên MR để xem brand${rev ? ' và account' : ''} đổi số.</div></div>
+    ${mbCard}
     ${det('brand', `Δ theo brand · ${esc(prevLbl)} → ${esc(curLbl)}`, brandT, !mob)}
     ${rev ? det('acc', 'Account đổi số nhiều nhất', accBlock, !mob) : ''}
     ${rev && !NEXTQ() ? `<div id="wk-tr">${trendCard()}</div>` : ''}`;
@@ -5833,6 +5839,8 @@ async function wkMount(el, o = {}){
   $('#wk-slide', el).onclick = () => copyTsv([['MR', 'Nộp tuần', `${prevLbl} (tr)`, `${curLbl} (tr)`, 'Δ (tr)', 'Δ %', '%Ach', 'Gap (tr)'],
     ...list.map(x => [x.rep, wkStTxt(x.s), x.prev === null ? '' : trN(x.prev), x.cur === null ? '' : trN(x.cur), x.d === null ? '' : trN(x.d), x.prev ? pctN(x.d / x.prev) : '', pctN(x.ach), x.cur !== null && x.tgt ? trN(x.cur - x.tgt) : '']),
     ['Tổng team', `${nOk}/${M.length} đúng giờ`, T.prev === null ? '' : trN(T.prev), T.cur === null ? '' : trN(T.cur), T.d === null ? '' : trN(T.d), T.prev ? pctN(T.d / T.prev) : '', pctN(T.ach), T.cur !== null && T.tgt ? trN(T.cur - T.tgt) : '']]);
+  $('#wk-mbxl', el).onclick = () => mbExcel(`FC ${P[4].label} theo MR × brand · ${teamName(team)}`).catch(err => toast('Lỗi xuất Excel: ' + err.message));
+  $('#wk-snap', el) && ($('#wk-snap', el).onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const n = await saveSnaps(missSnap); toast(`Đã ghi số cho ${n} MR`); wkMount(el, o); } catch(err){ toast('Lỗi: ' + err.message); b.disabled = false; } });
   $('#wk-xl', el) && ($('#wk-xl', el).onclick = e => wkExcel(e.currentTarget).catch(err => toast('Lỗi xuất Excel: ' + err.message)));
 }
 const wkStTxt = s => !s ? '' : s.st === 'ok' ? `Đúng giờ ${vnHm(s.t)} ${DOW_S[vnP(s.t).dow]}` : s.st === 'late' ? `Trễ ${durTxt(s.min)}` : s.st === 'plock' ? 'Kỳ khoá' : s.st === 'open' ? 'Chưa nộp' : s.st === 'miss' ? 'Chưa nộp' : 'Không nộp';

@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.56 — FC tuần: thêm lại bảng MR × brand
+- Card "FC theo MR × brand" (số mới nhất MR đã lưu, không đợi Submit) nằm ngay dưới bảng MR của FC tuần, cho CFO, RFFM, admin; nút Excel (sheet MR × brand + Brand). Admin có nút lấy số hiện tại cho MR chưa có số.
+
 ## 4.55 — Hoạt động gần đây: nút Ẩn bớt
 - Sau khi bấm Xem thêm, có nút Ẩn bớt để thu danh sách về 7 dòng / 7 ngày gần nhất.
 
