@@ -2,6 +2,16 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.58 — Rà soát ổn định (12/12/2026)
+- Rà đơn trùng trong raw: chỉ đơn phòng mạch / phòng khám (Clinic), bỏ BV (Khoa Dược, NTBV). Cảnh báo cũ của BV ẩn ngay, nạp raw lần tới tự xoá.
+- Thẻ "MR dưới target": số và danh sách cùng nhóm (MR < 90% + MR chưa nhập FC), gap = target − FC của MR.
+- FC tuần: MR chưa nhập FC ghi "chưa nhập" thay vì %Ach; MR không có số ở mốc ghi "–" (không tính 0), KPI ghi x/y MR có số. Chữ thống nhất Trễ / Không nộp / Chưa nộp (trong 24 giờ), Copy Zalo tách 2 nhóm. Nhãn tuần đầu: "tuần đầu quý" / "tuần đầu theo dõi".
+- Admin mở app tự ghi số FC (fc_snap) cho cả MR chưa từng lưu FC → số chốt 17:00 và số CFO thấy không thiếu MR.
+- Bảng Forecast theo brand theo bộ lọc brand / kênh (lọc kênh thì không có target FY / phần chưa giao).
+- Bảng FC theo tháng · SKU chế độ Box: không cộng box giữa các brand, ẩn cột Target khi file target không có số box.
+- Ô box tối đa 6 chữ số. Tên file Excel cả team theo ngày giờ VN. Tile Act. QTD / FC FY mở bảng Forecast. Listing chuyển "Không listing được" bỏ ngày.
+- Bảng MR × brand ghi chú MR chưa nhập được tính FC = Act. trong Tổng team.
+
 ## 4.57 — Overview: hết khoảng trống
 - Lỗi 4.55: nút Ẩn bớt dùng trùng class `.ovmb` với cột biểu đồ tháng (cao 210px) → khung Hoạt động phình, kéo cả hàng. Đổi tên `.ovactb`.
 - Bố cục 2 cột độc lập: trái Tổng quan + FC theo brand, phải Cần xử lý + Hoạt động gần đây; card không kéo giãn. Danh sách hoạt động cuộn trong khung, đáy 2 cột bằng nhau (`ovBal`). Cần xử lý dạng hàng gọn (icon · tiêu đề · mô tả · nút nhỏ). Điện thoại / ≤1100px: Tổng quan → Cần xử lý → FC theo brand → Hoạt động.
