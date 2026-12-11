@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.54 — FC theo tháng × SKU (Overview)
+- Bảng mới dưới Forecast theo brand: brand (tổng) → từng SKU, cột 3 tháng (Act. / Act. + FC / FC), quý, target quý, %Ach FC. Nút chọn Box / Giá trị (nhớ theo máy), theo bộ lọc MR / brand / kênh của Dashboard. Target gồm phần chưa giao MR khi không lọc MR / kênh. New launch tách riêng, không cộng Grand Total. Copy cho slide. Điện thoại: tên SKU ngắn (Xa20, Adalat LA 30…).
+
 ## 4.53.2 / 4.53.3 — Rà bảng / chart trên điện thoại (390px)
 - FC tuần, By MR, thưởng định lượng: bảng thường trên điện thoại (bỏ thẻ).
 - Bảng: số không xuống dòng, cột tên dính trái rộng 132px – 46% màn hình, tiêu đề cột tối thiểu 66px (FC POA, thưởng 92px), dòng thấp lại (link tên 28px).

@@ -1604,6 +1604,11 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
   .wkacc>div{min-width:0}
   .ntog,.btn,.btn.sm,.bvf{white-space:nowrap}
 }
+
+/* 4.54: FC theo tháng × SKU */
+.t.skmt td,.t.skmt th{white-space:nowrap}.t.skmt tr.skmb td{background:var(--tile);border-top:1px solid var(--line)}.t.skmt tr.skms td.l{padding-left:18px;color:var(--ink2)}
+.skmi{color:var(--ink3)}.t.skmt tr.skmnl th{border-top:12px solid #fff;background:#fff;color:var(--ink3);font-weight:500;font-size:12px}
+.t.skmt td .sub{font-size:11px}
 </style>
 </head>
 <body>
@@ -2905,7 +2910,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.53.3';
+const APP_VER = '4.54';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6072,6 +6077,43 @@ async function ovHeroBind(c, onlyAct){
   if (more) box.insertAdjacentHTML('beforeend', `<div class="ovmore"><span class="sub">${Math.min(N, ev.length)}/${ev.length}${ev.length > N ? '' : ''} · ${days} ngày gần nhất</span><button class="btn sm" id="ov-act-more">Xem thêm</button></div>`);
   const mb = $('#ov-act-more'); if (mb) mb.onclick = () => { VIEW.actN = N + 15; if (ev.length <= N && days < 90) VIEW.actDays = days < 30 ? 30 : 90; mb.disabled = true; mb.textContent = 'Đang tải…'; ovHeroBind(c, true); };
 }
+/* 4.54 (user 11/12): FC theo tháng × SKU, chọn Box / Giá trị. Theo bộ lọc Dashboard (MR, brand, kênh). Dòng brand (tổng) → SKU. New launch tách riêng, không cộng vào tổng. */
+function skmData(c){
+  const val = VIEW.skmU === 'val', rows = c.sel, nlr = NLROWS.filter(r => (!VIEW.dRep || r.rep_name === VIEW.dRep) && (!VIEW.dBrand || r.brand === VIEW.dBrand) && (!VIEW.dCh || (r.channel || '(chưa gán)') === VIEW.dCh));
+  const mk = (rs, launch) => { const S = new Map();
+    for (const r of rs){ if (!S.has(r.sku)) S.set(r.sku, {sku: r.sku, b: r.brand, m: [0, 0, 0], tgt: 0, launch}); const o = S.get(r.sku);
+      (val ? r.fcvM : r.boxM).forEach((v, i) => o.m[i] += num(v)); o.tgt += val ? num(r.tgt) : num(r.tgtQ); }
+    const sk = [...S.values()].filter(o => o.m.some(v => v) || o.tgt); sk.forEach(o => o.q = o.m[0] + o.m[1] + o.m[2]);
+    const B = new Map(); sk.forEach(o => { if (!B.has(o.b)) B.set(o.b, {b: o.b, m: [0, 0, 0], tgt: 0, q: 0, skus: []}); const g = B.get(o.b); g.skus.push(o); o.m.forEach((v, i) => g.m[i] += v); g.tgt += o.tgt; g.q += o.q; });
+    const bs = [...B.values()].sort((x, y) => y.q - x.q || x.b.localeCompare(y.b)); bs.forEach(g => g.skus.sort((x, y) => y.q - x.q || x.sku.localeCompare(y.sku))); return bs; };
+  const xt = VIEW.dRep || VIEW.dCh ? [] : TGT_OPEN.filter(t => !VIEW.dBrand || (PRICE.get(t.sku)?.brand || brandOf(t.sku)) === VIEW.dBrand)   // target chưa giao MR (Vacant): cộng vào target SKU như bảng Forecast theo brand
+    .map(t => ({sku: t.sku, brand: PRICE.get(t.sku)?.brand || brandOf(t.sku), boxM: [0, 0, 0], fcvM: [0, 0, 0], tgt: num(t.value), tgtQ: num(t.qty)}));
+  const bs = mk(rows.concat(xt), false), nl = mk(nlr, true), tot = {b: 'Grand Total', m: [0, 1, 2].map(i => bs.reduce((t, g) => t + g.m[i], 0)), tgt: bs.reduce((t, g) => t + g.tgt, 0), q: bs.reduce((t, g) => t + g.q, 0)};
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], hd = MS.map((m, i) => ({t: `${MN[m - 1]}'${String(D.settings.year).slice(-2)}`, s: MST[i] === 'closed' ? 'Act.' : MST[i] === 'current' ? `Act. + FC` : 'FC'}));
+  return {val, bs, nl, tot, hd};
+}
+function skmHtml(c){
+  const d = skmData(c), f = v => d.val ? trU(v) : (Math.round(v) ? nf0.format(Math.round(v)) : '<span class="muted">–</span>'), ach = o => o.tgt ? achHtml(o.q / o.tgt) : '<span class="muted">–</span>';
+  const tr = (o, cls, name, nl) => `<tr class="${cls}"><td class="l stick">${name}</td>${o.m.map(v => `<td>${f(v)}</td>`).join('')}<td><b>${f(o.q)}</b></td>${nl ? '<td><span class="muted">–</span></td><td><span class="muted">–</span></td>' : `<td>${o.tgt ? f(o.tgt) : '<span class="muted">–</span>'}</td><td>${ach(o)}</td>`}</tr>`;
+  const grp = (g, nl) => (g.skus.length > 1 ? tr(g, 'skmb', `<b>${esc(titleW(g.b))}</b>`, nl) : '') + g.skus.map(o => tr(o, g.skus.length > 1 ? 'skms' : 'skmb', g.skus.length > 1 ? `<span class="skmi">↳</span> <span class="dt" data-tip="${esc(o.sku)}">${esc(o.sku)}</span><span class="mt" data-tip="${esc(o.sku)}">${esc(skuShort(o.sku))}</span>` : `<b>${esc(titleW(g.b))}</b><span class="dt"><br><span class="sub">${esc(o.sku)}</span></span>`, nl)).join('');
+  const head = first => `<tr><th class="l stick">${first}</th>${d.hd.map(h => `<th>${h.t}<div class="hs">${h.s}</div></th>`).join('')}<th>${P[4].label}</th><th>Target ${P[4].label}</th><th class="h-ach">%Ach FC</th></tr>`;
+  const flt = [VIEW.dRep, VIEW.dBrand && titleW(VIEW.dBrand), VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · ');
+  return `<div class="card skmc" id="skm"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">FC theo tháng · SKU</h3><span class="flt skmu" style="margin:0">${[['box', 'Box'], ['val', 'Giá trị']].map(([k, l]) => `<button class="fchip ${(d.val ? 'val' : 'box') === k ? 'on' : ''}" data-skmu="${k}" aria-pressed="${(d.val ? 'val' : 'box') === k}">${l}</button>`).join('')}</span><span class="grow"></span>
+      <button class="btn sm" id="skm-copy" data-tip="Copy bảng dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy cho slide</button></div>
+    ${flt ? `<div class="sub" style="margin-bottom:6px">Đang lọc: ${esc(flt)}</div>` : ''}
+    ${d.bs.length ? `<div class="tw"><table class="t nosort skmt"><thead>${head('Brand · SKU')}</thead><tbody>${d.bs.map(g => grp(g)).join('')}${tr(d.tot, 'tot', 'Grand Total')}
+      ${d.nl.length ? `<tr class="skmnl"><th class="l stick">New launch</th>${d.hd.map(h => `<th>${h.t}</th>`).join('')}<th>${P[4].label}</th><th></th><th></th></tr>${d.nl.map(g => grp(g, true)).join('')}` : ''}</tbody></table></div>` : '<div class="sub">Không có số.</div>'}
+    <div class="sub" style="margin-top:6px">${d.val ? 'Đơn vị: tr VND (rê chuột lên số xem VND đủ).' : 'Đơn vị: box (đã nhân ratio).'} Tháng đã chốt = Act., tháng đang chạy = đã lên + FC phần còn lại, tháng tới = FC.${d.nl.length ? ' New launch không cộng vào Grand Total.' : ''}</div></div>`;
+}
+function skmBind(c){
+  const el = $('#skm'); if (!el) return;
+  $$('[data-skmu]', el).forEach(b => b.onclick = () => { VIEW.skmU = b.dataset.skmu; lsSet('fcapp_skmu', VIEW.skmU); el.outerHTML = skmHtml(c); skmBind(c); });
+  $('#skm-copy', el).onclick = () => { const d = skmData(c), u = d.val ? ' (tr)' : ' (box)', n = v => d.val ? trN(v) : Math.round(v);
+    const line = (o, name, nl) => [name, ...o.m.map(n), n(o.q), nl ? '' : (o.tgt ? n(o.tgt) : ''), nl ? '' : (o.tgt ? pctN(o.q / o.tgt) : '')];
+    const grp = (g, nl) => (g.skus.length > 1 ? [line(g, titleW(g.b), nl)] : []).concat(g.skus.map(o => line(o, g.skus.length > 1 ? '  ' + o.sku : `${titleW(g.b)} · ${o.sku}`, nl)));
+    copyTsv([['Brand · SKU', ...d.hd.map(h => `${h.t} ${h.s}${u}`), `${P[4].label}${u}`, `Target ${P[4].label}${u}`, '%Ach FC'], ...d.bs.flatMap(g => grp(g)), line(d.tot, 'Grand Total'),
+      ...(d.nl.length ? [['New launch'], ...d.nl.flatMap(g => grp(g, true))] : [])]); };
+}
 function dashOV(c){
   const {a, byRep, accs} = c, cnt = k => byRep.filter(x => x.st === k).length, nSub = cnt('submitted') + cnt('approved'), n = byRep.length || 1;
   const open = VIEW.dRep ? 0 : TGT_OPEN.filter(t => !VIEW.dBrand || brandOf(t.sku) === VIEW.dBrand).reduce((x, t) => x + num(t.value), 0);
@@ -6085,8 +6127,10 @@ function dashOV(c){
   const ups = accs.filter(o => o.tgt > 0 && o.fcv > o.tgt).sort((x, y) => (y.fcv - y.tgt) - (x.fcv - x.tgt)).slice(0, 3), downs = accs.filter(o => o.short > 0).sort((x, y) => y.short - x.short).slice(0, 3);
   const lnk = o => `<a href="#" data-bv="${esc(o.code)}">${esc(bvName(o.name))}</a>`;
   const story = br.tgt ? (a.fcv >= a.tgt ? `FC đạt ${pct1(a.ach)} target. <b>${br.nU} account</b> còn gap tổng <b class="gap neg">${big(br.under)}</b>, bù bởi ${br.nO} account vượt target (+${big(br.over)})${br.noT ? ` và ${br.nN} account không có target (+${big(br.noT)})` : ''}.` : `FC còn gap <b class="gap neg">${big(a.tgt - a.fcv)}</b> vs target: ${br.nU} account gap ${big(br.under)}, ${br.nO} account vượt ${big(br.over)}${br.noT ? `, ${br.nN} account không có target +${big(br.noT)}` : ''}.`) : 'Chưa có target cho phạm vi đang lọc.';
+  if (!VIEW.skmU) VIEW.skmU = lsGet('fcapp_skmu') || 'box';
   c.el.innerHTML = `${ovHeroHtml(c)}
     ${fyTableHtml()}
+    ${skmHtml(c)}
     <div class="att">
       ${APPR() && isReviewer() && !NEXTQ() ? third : ''}<div class="kpi k-risk"><div class="l">Account rủi ro cao</div><div class="v">${hi.length} <span class="u">account</span></div><div class="d">gap vs target ${big(hi.reduce((t, o) => t + o.short, 0))} · thêm ${hm.length - hi.length} account mức trung bình</div>
         <ol>${hi.slice(0, 3).map(o => `<li>${lnk(o)}<span class="${o.short >= RISK.mat ? 'gap neg' : 'muted'}">${esc(whyText(o))}</span></li>`).join('') || '<li class="muted">Không có</li>'}</ol><a class="more" href="#" data-go="risk" data-lv="hi" data-sig="">Xem danh sách →</a></div>
@@ -6115,6 +6159,7 @@ function dashOV(c){
     </div>
 `;
   $('#fy-exp') && ($('#fy-exp').onclick = e => exportFY(e.currentTarget));
+  skmBind(c);
   $('#fy-copy') && ($('#fy-copy').onclick = () => { const d = fyData(), r = o => [o.b, trN(o.ly), trN(o.tgt), trN(o.fc), pctN(o.ach), pctN(o.gLy)];
     copyTsv([['Brand', `Act. ${d.ly} (tr)`, `Target ${d.cur} (tr)`, `FC ${d.cur} (tr)`, `%Ach ${d.cur}`, `Gr vs ${d.ly}`], ...d.groups.flatMap(g => g.rows.map(r).concat(g.sub ? [r(g.sub)] : [])), r(d.tot)]); }); $('#fy-edit') && ($('#fy-edit').onclick = fyEdit);
   ovHeroBind(c);
