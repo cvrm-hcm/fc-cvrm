@@ -1609,6 +1609,8 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 .t.skmt td,.t.skmt th{white-space:nowrap}.t.skmt tr.skmb td{background:var(--tile);border-top:1px solid var(--line)}.t.skmt tr.skms td.l{padding-left:18px;color:var(--ink2)}
 .skmi{color:var(--ink3)}.t.skmt tr.skmnl th{border-top:12px solid #fff;background:#fff;color:var(--ink3);font-weight:500;font-size:12px}
 .t.skmt td .sub{font-size:11px}
+
+.ovmb{display:flex;gap:8px;flex:none}
 </style>
 </head>
 <body>
@@ -2910,7 +2912,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.54';
+const APP_VER = '4.55';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6074,8 +6076,10 @@ async function ovHeroBind(c, onlyAct){
   const N = VIEW.actN || 7, more = ev.length > N || days < 90;
   box.innerHTML = ev.length ? ev.slice(0, N).map(e => `<div class="ova"><span class="avt ${e.sub ? 's' : ''}">${esc(ovIni(e.who))}</span><div class="ovat"><div class="ovah"><b>${esc(e.who)}</b><span class="grow"></span><span class="sub">${ovAgo(e.t)}</span></div><span class="sub">${esc(e.txt)}</span></div></div>`).join('')
     : `<div class="sub" style="padding:8px 0">Chưa có thay đổi nào trong ${days} ngày.</div>`;
-  if (more) box.insertAdjacentHTML('beforeend', `<div class="ovmore"><span class="sub">${Math.min(N, ev.length)}/${ev.length}${ev.length > N ? '' : ''} · ${days} ngày gần nhất</span><button class="btn sm" id="ov-act-more">Xem thêm</button></div>`);
+  const exp = N > 7 || days > 7;   // 4.55 (user 11/12): đã bấm Xem thêm → có nút Ẩn bớt để thu về 7 dòng / 7 ngày
+  if (more || exp) box.insertAdjacentHTML('beforeend', `<div class="ovmore"><span class="sub">${Math.min(N, ev.length)}/${ev.length} · ${days} ngày gần nhất</span><span class="ovmb">${exp ? '<button class="btn sm" id="ov-act-less">Ẩn bớt</button>' : ''}${more ? '<button class="btn sm" id="ov-act-more">Xem thêm</button>' : ''}</span></div>`);
   const mb = $('#ov-act-more'); if (mb) mb.onclick = () => { VIEW.actN = N + 15; if (ev.length <= N && days < 90) VIEW.actDays = days < 30 ? 30 : 90; mb.disabled = true; mb.textContent = 'Đang tải…'; ovHeroBind(c, true); };
+  const lb = $('#ov-act-less'); if (lb) lb.onclick = () => { VIEW.actN = 7; VIEW.actDays = 7; ovHeroBind(c, true); const cd = box.closest('.card, section'); if (cd && cd.getBoundingClientRect().top < 0) cd.scrollIntoView({block: 'start', behavior: 'smooth'}); };
 }
 /* 4.54 (user 11/12): FC theo tháng × SKU, chọn Box / Giá trị. Theo bộ lọc Dashboard (MR, brand, kênh). Dòng brand (tổng) → SKU. New launch tách riêng, không cộng vào tổng. */
 function skmData(c){
