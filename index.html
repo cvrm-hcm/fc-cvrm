@@ -826,7 +826,7 @@ button.kpi{font:inherit;text-align:left;cursor:pointer;color:inherit}button.kpi:
 .lsbar{display:flex;height:30px;border-radius:var(--r2);overflow:hidden;background:var(--line2);gap:2px}
 .lsbar button{border:0;padding:0 6px;font:inherit;font-size:var(--fs2);font-weight:700;cursor:pointer;min-width:26px;white-space:nowrap;overflow:hidden}
 .lsbar button.on{box-shadow:inset 0 0 0 2px var(--hdr-ink)}
-.b-n0{background:#dfe4ec;color:#4a5566}.b-st{background:#c9d8ee;color:#1b3f78}.b-wt{background:#8fb0e3;color:#10284f}.b-pr{background:#3d5f99;color:#fff}.b-ok{background:#1f7a45;color:#fff}.b-no{background:#c9524a;color:#fff}   /* 4.50 (D07): thang navy, đạt = --good, từ chối = đỏ dịu
+.b-n0{background:#dfe4ec;color:#4a5566}.b-st{background:#c9d8ee;color:#1b3f78}.b-wt{background:#8fb0e3;color:#10284f}.b-pr{background:#3d5f99;color:#fff}.b-ok{background:#1f7a45;color:#fff}.b-no{background:#c9524a;color:#fff}   /* 4.50 (D07): thang navy, đạt = --good, từ chối = đỏ dịu */
 .lsleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs1);color:var(--ink2);margin-top:2px}.lsleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 table.lst td{vertical-align:top;padding-top:8px;padding-bottom:8px}table.lst td.stick{min-width:230px;max-width:300px;white-space:normal}
 table.lst td.lsc{min-width:190px}table.lst tr.lsg td{background:var(--surface);font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
@@ -2950,7 +2950,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.59.1';
+const APP_VER = '4.59.2';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){

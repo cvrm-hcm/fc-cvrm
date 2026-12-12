@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.59.2 — Sửa CSS Listing
+- Lỗi từ 4.50: 1 comment CSS không đóng (`.b-no … /* 4.50 (D07)`) nuốt 58 rule của Listing (chú thích, thang màu trạng thái, ô ngày, thẻ mobile). Đã đóng comment; test nên kiểm số `/*` = `*/`.
+
 ## 4.59.1 — Sửa lỗi Cần xử lý
 - Lỗi 4.59: việc FC tuần trễ / không nộp không hiện ở Cần xử lý (khai báo biến bị dính vào comment → ReferenceError bị bắt im lặng).
 
