@@ -3,6 +3,17 @@
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
 
+
+## 4.61 (12/12/2026) — rà design, P2 còn lại
+- Dashboard: đầu trang cố định 2 hàng (tiêu đề + Excel / tab + lọc). Tab không lọc brand / kênh thì khoá ô lọc thay vì ẩn → tab và lọc không nhảy. Điện thoại: 1 hàng lọc, tab cuộn ngang.
+- Màn ≥ 1600px: nội dung canh trái theo header, rộng tới 1680px. Sidebar máy tính: nhãn canh trái, badge cùng dòng.
+- Overview: % Gr vs LYSP cùng cỡ số ô; bỏ nút "Xem By MR" trùng; dòng độ phủ ghi thêm phần FC quý đang nằm ở dòng chưa nhập. FC vs target by MR: MR chưa nhập lên đầu, %Ach thấp → cao, đọc theo cột dọc.
+- Tiêu đề card cùng 1 cỡ (20px, điện thoại 18px).
+- FC tuần: chip Trễ màu cam nhạt; bảng MR × brand thu gọn mặc định với RFFM / admin (CFO mở sẵn), nhớ theo máy. CFO: tên MR khác không còn là link.
+- Risk: "Tín hiệu" thành ô chọn → 1 hàng lọc; điện thoại 3 ô mức rủi ro 1 hàng.
+- Tender: ô tổng rộng, 6 ô lọc gọn, nhãn không bị cắt.
+- FC Input Cả team trên điện thoại: account thu gọn 1 dòng (FC · %Ach · số SKU · số dòng cần xem), chạm để mở; trang 70,000px → ~5,000px.
+- Bỏ chữ "duyệt" còn sót khi không có luồng duyệt; "sửa sau khi nộp" màu cam; "Deadline submit" → "Hạn nộp FC quý".
 ## 4.60 (12/12/2026) — sửa theo rà soát 5 agent (P0 + P1)
 - File mẫu Account chỉ gồm dòng của team đang chọn; nạp file bỏ dòng SKU của team khác và báo số dòng bỏ.
 - Nạp raw sales / Tender: hỏi lại khi file ít hơn hẳn dữ liệu đang có (dòng hoặc giá trị giảm > 30%, hoặc file cũ hơn ngày dữ liệu).

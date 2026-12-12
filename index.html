@@ -1650,6 +1650,80 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 /* 4.60: mức trạng thái FC tuần: Không nộp (đỏ) > Trễ / chưa nộp trong 24h (peach) > chưa tới hạn (xám) */
 .chip.wn{background:#fdf1e4;color:#8a3a12}.chip.wn::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c26a1c;margin-right:6px;vertical-align:.1em}
 .nmc.wn{background:#fdf1e4;color:#8a3a12}.nmc.bad{background:#fdecea;color:#a12a22;font-weight:600}
+
+/* 4.61 (D2): đầu Dashboard cố định 2 hàng: tiêu đề + Excel / tab trái + lọc phải; tab không dùng lọc thì khoá ô lọc, không ẩn */
+.dhd{margin:0 0 16px}
+.dh1{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.dh1 h2{margin:0;flex:1;min-width:0}
+.dh1 .btn{white-space:nowrap;flex:none}
+.dh2{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.dh2 .dnav{order:0;margin:0;flex:0 1 auto;width:auto;max-width:100%}
+.dflt{order:1;margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.dflt .fl{gap:0;min-width:0}
+.dflt .flb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dflt select{width:auto;max-width:190px;min-width:120px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background-color:#fff;font-size:14px;color:var(--ink)}
+.dflt .fl.off select{opacity:.45;cursor:not-allowed}
+@media (max-width:760px){
+  .dh1{margin-bottom:10px}
+  .dh1 h2{font-size:22px}
+  .dh2{flex-direction:column;align-items:stretch;gap:10px}
+  .dflt{order:0;margin:0;width:100%}
+  .dflt .fl{flex:1 1 0}
+  .dflt select{max-width:none;min-width:0;width:100%;font-size:16px;padding:9px 24px 9px 10px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2352514e' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;text-overflow:ellipsis}
+  .dh2 .dnav{order:1;width:100%;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .dh2 .dnav button{flex:none}
+  .dflt .fl.off{display:none}
+}
+
+/* 4.61 (D3, D11): màn rộng: main canh trái theo header; chữ phụ trong ô số xuống dòng theo cụm; % growth cùng cỡ số ô */
+@media (min-width:1600px){main{margin-left:0;max-width:1680px}}
+.ovt .d{flex-wrap:wrap;row-gap:2px}
+.ovt .d>span{white-space:nowrap}
+.ovgr{font-size:30px;letter-spacing:-.6px;font-weight:600;margin-top:2px}
+.ovch{margin-top:28px;align-items:stretch}
+.ovcl{justify-content:flex-start}
+.ovst{font-size:16px}
+@media (max-width:760px){.ovgr{font-size:24px}.ovch{margin-top:18px}}
+
+/* 4.61 (D10): Tender: ô tổng rộng hơn, 6 ô lọc gọn, nhãn xuống dòng thay vì bị cắt */
+.tqkg{grid-template-columns:minmax(250px,1.7fr) repeat(6,minmax(0,1fr))}
+.tqk .l{white-space:normal;line-height:1.3;min-height:2.6em}
+.tqk .d:empty{display:none}
+@media (max-width:1180px){.tqkg{grid-template-columns:repeat(3,minmax(0,1fr))}.tqkg .tqk:first-child{grid-column:1/-1}}
+@media (max-width:760px){.tqkg{grid-template-columns:repeat(2,minmax(0,1fr))}.tqk .l{min-height:0}}
+/* 4.61 (D2): tab + lọc vừa 1 hàng ở 1440 */
+.dh2 .dnav button{padding:8px 14px}
+.dflt .fl:first-child select{max-width:180px}
+.dflt .fl:not(:first-child) select{max-width:150px;min-width:110px}
+@media (max-width:760px){.dflt .fl:first-child select,.dflt .fl:not(:first-child) select{max-width:none;min-width:0}}
+
+/* 4.61 (D16): Risk: 1 hàng lọc (Mức + ô Tín hiệu) */
+#rk-sig{border:1px solid var(--line);border-radius:12px;padding:7px 12px;background:#fff;font-size:14px;color:var(--ink);max-width:220px}
+@media (max-width:760px){#rk-sig{font-size:16px;max-width:none;flex:1 1 100%}}
+
+@media (min-width:901px){.ovmr #ch-rep{grid-auto-flow:column;grid-template-rows:repeat(var(--rows,1),auto)}}
+
+/* 4.61 (D7): 1 cỡ tiêu đề card cho mọi trang (trước 26 / 22 / 19 / 18 lẫn nhau) */
+.card h3,.ovh h2,.ovmain .ovh h2,.ovtrend .ovh h2{font-size:20px;font-weight:600;letter-spacing:-.2px}
+@media (max-width:760px){.card h3,.ovh h2,.ovmain .ovh h2,.ovtrend .ovh h2{font-size:18px}}
+
+/* 4.61 (D5): Cả team trên điện thoại: account thu gọn */
+.mcards.tcol>.acc:not(.open)>:not(.acc-h){display:none}
+.mcards.tcol>.acc{margin-bottom:8px}
+.mcards.tcol>.acc>.acc-h{cursor:pointer;padding:10px 12px;align-items:center;position:relative;padding-left:30px}
+.mcards.tcol>.acc>.acc-h::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink2);border-bottom:1.5px solid var(--ink2);transform:translateY(-70%) rotate(-45deg);transition:transform .15s}
+.mcards.tcol>.acc.open>.acc-h::before{transform:translateY(-50%) rotate(45deg)}
+.mcards.tcol .accn{display:block;font-size:12px;font-weight:400;color:var(--ink2);margin-top:2px}
+.mcards.tcol .accn b{color:#8a3a12;font-weight:600}
+@media (prefers-reduced-motion:reduce){.mcards.tcol>.acc>.acc-h::before{transition:none}}
+
+/* 4.61 (D18): sidebar máy tính: nhãn canh trái, badge cùng dòng */
+@media (min-width:1181px){.side .tab .tl{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}.side .tab .tl .n{margin:0;display:inline-block}}
+
+@media (max-width:760px){.wkhd>h3{flex:1 1 100%}.wkhd>.grow{display:none}.wkhd>.btn{flex:1 1 0;justify-content:center}}
+
+@media (max-width:760px){.lv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lv3 .kpi{padding:10px 12px;min-width:0}.lv3 .kpi .d{display:none}.lv3 .kpi .l{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv3 .kpi .v{font-size:20px}
+  #rk-q,#rk-t{flex:1 1 100%;width:100%}}
 </style>
 </head>
 <body>
@@ -2899,7 +2973,7 @@ function accuracy(pk, brand){
   return {reps: [...by.values()].map(fin).sort((a, b) => (b.acc ?? -1) - (a.acc ?? -1)), tot: fin(T)};
 }
 function statusChip(rep){ const st = repStatus(rep); const s = D.subs[rep] || {}; const [t, c] = STATUS[st];
-  if (!APPR()){ const ea0 = st === 'submitted' && editedAfter(rep); return `<span class="chip ${st === 'draft' ? 'no' : ea0 ? 'sb' : 'ok'}" data-tip="${esc(st === 'draft' ? 'Chưa Submit FC quý này' : `Submit gần nhất ${fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa số sau khi nộp: bấm Submit để nộp bản mới' : ''}`)}">${st === 'draft' ? 'Chưa nộp' : 'Đã nộp'}<span class="dt">${st === 'draft' ? '' : ' ' + fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa sau khi nộp' : ''}</span>${ea0 ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
+  if (!APPR()){ const ea0 = st === 'submitted' && editedAfter(rep); return `<span class="chip ${st === 'draft' ? 'no' : ea0 ? 'wn' : 'ok'}" data-tip="${esc(st === 'draft' ? 'Chưa Submit FC quý này' : `Submit gần nhất ${fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa số sau khi nộp: bấm Submit để nộp bản mới' : ''}`)}">${st === 'draft' ? 'Chưa nộp' : 'Đã nộp'}<span class="dt">${st === 'draft' ? '' : ' ' + fmtTime(s.submitted_at)}${ea0 ? ' · đã sửa sau khi nộp' : ''}</span>${ea0 ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
   const time = st === 'draft' ? '' : ' ' + fmtTime(st === 'approved' || st === 'returned' ? s.reviewed_at : s.submitted_at);
   const ea = (st === 'submitted' || st === 'approved') && editedAfter(rep) ? ' · có sửa sau submit' : '';
   return `<span class="chip ${c}" ${s.review_note ? `data-tip="${esc(s.review_note)}"` : ''}>${t}<span class="dt">${time}${ea}</span>${ea ? '<span class="mt"> · đã sửa</span>' : ''}</span>`; }
@@ -2954,7 +3028,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.60';
+const APP_VER = '4.61';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3373,7 +3447,7 @@ function viewFC(){
   FC_VIEW = {rows, nAcc: new Set(rows.filter(r => !(r.status === 'proposed' && !r.filled)).map(r => r.mc)).size, lines: null, team};   // account = merge code; 4.51 (BA-17): dòng đề xuất chưa có FC không tính account (khớp Dashboard)
   let notes = ''; const acts = [];
   if (shared) notes = `<div class="note">Địa bàn chung: account × SKU bạn cùng phụ trách với MR khác. Nhập số box cả account, app tự chia cho từng MR theo ratio. Ai lưu sau thì số đó được dùng, đồng nghiệp không cần submit lại.</div>`;
-  else if (team) notes = `<div class="note" data-tip="${esc(`Số các MR cộng lại theo account × SKU, ra full sale account (không chia ratio). Chọn Địa bàn để xem full sale các account của 1 MR.${teamEdit ? ' Số tổng tự chia cho từng MR theo ratio, ghi đè số tháng đó của từng MR.' : ''}`)}">Cả team: full sale account (cộng mọi MR, không chia ratio).<span class="dt"> ${teamEdit ? 'Admin nhập số tổng, app tự chia cho từng MR theo ratio. ' : ''}Submit, duyệt ở từng MR.</span></div>`;
+  else if (team) notes = `<div class="note" data-tip="${esc(`Số các MR cộng lại theo account × SKU, ra full sale account (không chia ratio). Chọn Địa bàn để xem full sale các account của 1 MR.${teamEdit ? ' Số tổng tự chia cho từng MR theo ratio, ghi đè số tháng đó của từng MR.' : ''}`)}">Cả team: full sale account (cộng mọi MR, không chia ratio).<span class="dt"> ${teamEdit ? 'Admin nhập số tổng, app tự chia cho từng MR theo ratio. ' : ''}${APPR() ? 'Submit, duyệt ở từng MR.' : 'MR nộp FC ở màn của từng MR.'}</span></div>`;
   else {
     const ea = editedAfter(rep);
     const reo = st === 'returned' && isReopen(sub), byN = sub.reviewed_by ? ' bởi ' + esc(memberName(sub.reviewed_by)) : '', atN = sub.reviewed_at ? ' lúc ' + fmtTime(sub.reviewed_at) : '';
@@ -3503,12 +3577,23 @@ function viewFC(){
     const sig = [VIEW.fcTerr, VIEW.fcBrand, VIEW.fcFlt, VIEW.fcSearch].join('|'); if (VIEW.fcTeamSig !== sig){ VIEW.fcTeamSig = sig; VIEW.fcTeamN = TEAM_N; }
     const mob = MOBILE(), n0 = Math.min(accs.length, VIEW.fcTeamN);
     const moreHtml = n => n < accs.length ? `<div class="bar more" id="fc-more-bar"><span class="sub">Đang hiện ${n}/${accs.length} account, xếp từ lớn đến bé</span><button class="btn" id="fc-more">Xem thêm ${Math.min(TEAM_N, accs.length - n)} account</button><button class="btn ghost" id="fc-all">Hiện tất cả</button></div>` : '';
-    if (mob) body.innerHTML = sbar + `<div class="mcards">${accs.slice(0, n0).map(cardHtml).join('')}</div>` + moreHtml(n0);
+    if (mob) body.innerHTML = sbar + `<div class="mcards tcol">${accs.slice(0, n0).map(cardHtml).join('')}</div>` + moreHtml(n0);
     else body.innerHTML = `<div class="tw"><table class="t${VIEW.fcHist ? '' : ' nohist'}"><thead>${head}${stot}</thead><tbody>${accs.slice(0, n0).map(accHtml).join('')}</tbody></table></div>` + moreHtml(n0);
+    /* 4.61 (D5): điện thoại, Cả team: mỗi account thu về 1 dòng (tên · FC · %Ach · số dòng cần xem), chạm để mở SKU. Trang 70,000px → ~4,000px */
+    const tcolMark = () => { if (!mob) return; const op = VIEW.fcTeamOpen || (VIEW.fcTeamOpen = new Set());
+      $$('.mcards.tcol > .acc', body).forEach(a => { if (a.dataset.tc) return; a.dataset.tc = '1'; const k = a.dataset.mgk || a.dataset.agk, h = a.querySelector('.acc-h'); if (op.has(k)) a.classList.add('open');
+        h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', op.has(k) ? 'true' : 'false');
+        const nf = [...a.querySelectorAll('[data-tf="flag"]')].filter(e => e.textContent.trim()).length, nSku = a.querySelectorAll('.sku').length;
+        h.firstElementChild.insertAdjacentHTML('beforeend', `<span class="accn">${nSku} SKU${nf ? ` · <b>${nf} cần xem</b>` : ''} · <a href="#" class="accd">Chi tiết</a></span>`); }); };
+    if (mob && !body.dataset.tcolb){ body.dataset.tcolb = '1';
+      body.addEventListener('click', e => { const h = e.target.closest('.mcards.tcol > .acc > .acc-h'); if (!h || e.target.closest('.accd')) return; const a = h.parentElement, k = a.dataset.mgk || a.dataset.agk, op = VIEW.fcTeamOpen || (VIEW.fcTeamOpen = new Set());
+        const on = a.classList.toggle('open'); h.setAttribute('aria-expanded', on ? 'true' : 'false'); on ? op.add(k) : op.delete(k); });
+      body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.mcards.tcol > .acc > .acc-h')){ e.preventDefault(); e.target.click(); } }); }
+    tcolMark();
     if (VIEW.fcTerr){ const me = VIEW.fcTerr, mine = agg(rows.filter(r => r.rep_name === me)), nM = new Set(rows.map(r => r.rep_name)).size;   // 4.45: Địa bàn 1 MR = số cả account (mọi MR), khác số của riêng MR đó
       body.insertAdjacentHTML('afterbegin', `<div class="note terrn">${ico('user')} <span>Địa bàn ${esc(me)} ở Cả team là số <b>cả account</b>${nM > 1 ? ` (cộng ${nM} MR cùng phụ trách)` : ''}: Target ${big(a0.tgt)} · FC ${big(a0.fcv)} · ${pct1(a0.ach)}. <b>Phần của ${esc(me)} theo ratio</b>: Target ${big(mine.tgt)} · FC ${big(mine.fcv)} · ${pct1(mine.ach)} = số ở màn hình <a href="#" data-open="${esc(me)}">FC của ${esc(me)}</a>.</span></div>`); }
     const showMore = all => { const from = Math.min(accs.length, VIEW.fcTeamN), to = all ? accs.length : Math.min(accs.length, from + TEAM_N); VIEW.fcTeamN = to;
-      const part = accs.slice(from, to); if (mob) $('.mcards', body).insertAdjacentHTML('beforeend', part.map(cardHtml).join('')); else $('tbody', body).insertAdjacentHTML('beforeend', part.map(accHtml).join(''));
+      const part = accs.slice(from, to); if (mob){ $('.mcards', body).insertAdjacentHTML('beforeend', part.map(cardHtml).join('')); tcolMark(); } else $('tbody', body).insertAdjacentHTML('beforeend', part.map(accHtml).join(''));
       const mb = $('#fc-more-bar'); if (mb) mb.outerHTML = moreHtml(to); bindMore(); };
     const bindMore = () => { $('#fc-more') && ($('#fc-more').onclick = () => showMore(false)); $('#fc-all') && ($('#fc-all').onclick = () => showMore(true)); };
     bindMore();
@@ -3545,7 +3630,8 @@ function viewFC(){
   body.addEventListener('click', e => { const t = e.target.closest('.acc-tg'); if (!t) return; e.stopPropagation(); const box = t.closest('.acc'), k = t.dataset.tg, sh = !box.classList.contains('shut');
     box.classList.toggle('shut', sh); t.setAttribute('aria-expanded', !sh); (VIEW.mcOpen ||= {})[k] = !sh; }, true);
   if (fabFC) fabSync('Submit', 'check', () => $('#submit') && $('#submit').click());
-  body.onclick = e => { const h = e.target.closest('tr.mg > td.stick, tr.acc > td.stick, .acc-h, .mcode-h'); if (!h || e.target.closest('input, select, textarea, button, a')) return;
+  body.onclick = e => { const dd = e.target.closest('.accd'); if (dd) e.preventDefault(); const h = dd ? dd.closest('.acc-h') : e.target.closest('tr.mg > td.stick, tr.acc > td.stick, .acc-h, .mcode-h'); if (!h || (!dd && e.target.closest('input, select, textarea, button, a'))) return;
+    if (!dd && h.closest('.mcards.tcol') && h.parentElement.parentElement.classList.contains('tcol')) return;   // 4.61: Cả team điện thoại: chạm tên = mở / thu, chi tiết qua nút "Chi tiết"
     const box = h.closest('[data-mgk], [data-agk]'); if (!box) return; let code = box.dataset.mgk;
     if (!code){ const k = box.dataset.agk.split('|')[0], r = ROWS.find(x => x.cust_code === k); code = r ? (r.mc || r.cust_code) : k; }
     bvDetail(code, {brand: VIEW.fcBrand || ''}); };
@@ -4908,7 +4994,7 @@ function nlView(c){
   const LINES = new Map(); NL_VIEW = {rows, rep, team, all, shared, lines: LINES};
   const mn = MS.map(m => mlabel(D.settings.year, m)), groups = nlGroups(rows, tm), mgs = nlMerge(groups);
   const cntSt = k => withRows.filter(x => repStatus(x) === k).length;
-  const teamChip = `<span class="chip sb">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã submit${APPR() ? ` · ${cntSt('approved')} đã duyệt` : ''}</span>`;
+  const teamChip = `<span class="chip sb">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã nộp${APPR() ? ` · ${cntSt('approved')} đã duyệt` : ''}</span>`;
   const editableAny = shared ? all.some(canEditRow) : team ? isAdmin() : canEdit(rep);
   const shSw = shToggle(shared, c.shN);
   const saveInd = `<span class="save-ind" id="saveind">${shared && editableAny ? 'Nhập box cả account · tự chia theo ratio' : editableAny ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
@@ -5439,7 +5525,8 @@ function mChartHtml(a, u){
     <div class="sub cunit">Đơn vị: ${U.u} VND · % phasing trong quý${std ? ` (chuẩn ${std.map(x => Math.round(x * 100)).join(' / ')}%)` : ''}</div>`;
 }
 function mrBarsHtml(byRep){
-  const list = [...byRep].sort((x, y) => (VIEW.dRep ? (y.rep === VIEW.dRep) - (x.rep === VIEW.dRep) : 0) || (y.ach ?? -1) - (x.ach ?? -1)); const mx = Math.max(1, ...list.map(x => Math.max(x.fcv, x.tgt)));
+  // 4.61 (D15): MR chưa nhập lên đầu, rồi %Ach thấp → cao; đọc theo cột dọc (trái trước, phải sau)
+  const list = [...byRep].sort((x, y) => (VIEW.dRep ? (y.rep === VIEW.dRep) - (x.rep === VIEW.dRep) : 0) || (x.ach === null || x.ach === undefined ? -1 : x.ach) - (y.ach === null || y.ach === undefined ? -1 : y.ach) || y.tgt - x.tgt); const mx = Math.max(1, ...list.map(x => Math.max(x.fcv, x.tgt)));
   return list.map(x => `<div class="hb" data-tip="${esc(x.rep)}\nFC: ${big(x.fcv)}\nTarget: ${big(x.tgt)}\n%Ach FC: ${pct1(x.ach)}" style="${VIEW.dRep && VIEW.dRep !== x.rep ? 'opacity:.45' : ''}">
     <div class="nm"${VIEW.dRep === x.rep ? ' style="font-weight:700"' : ''}>${esc(x.rep)}</div><div class="hbm"><span class="hv">${ovNum(x.fcv).join(' ')}${x.tgt ? ` <span class="sub">/ ${ovNum(x.tgt).join(' ')}</span>` : ''}</span><div class="tr"><div class="b" style="width:${x.fcv / mx * 100}%"></div>${x.tgt ? `<div class="tk" style="left:calc(${x.tgt / mx * 100}% - 1px)"></div>` : ''}</div></div><div class="pc">${achHtml(x.ach)}</div></div>`).join('') || '<div class="sub">Không có dữ liệu</div>';
 }
@@ -5513,7 +5600,7 @@ const wkBad = s => s && ['late', 'miss', 'none'].includes(s.st);
 function wkChip(s, team){
   if (!s) return ''; const c = wkCfg(team), due = `hạn ${c.short} ${vnDm(s.due)}`;
   if (s.st === 'ok') return `<span class="chip ok" data-tip="${esc(`Submit lúc ${vnWhen(s.t)} · ${due}`)}">${vnHm(s.t)} ${DOW_S[vnP(s.t).dow]}</span>`;
-  if (s.st === 'late') return `<span class="chip no" data-tip="${esc(`Submit lúc ${vnWhen(s.t)} · ${due}`)}">Trễ ${durTxt(s.min)}</span>`;
+  if (s.st === 'late') return `<span class="chip wn" data-tip="${esc(`Submit lúc ${vnWhen(s.t)} · ${due}`)}">Trễ ${durTxt(s.min)}</span>`;
   if (s.st === 'open'){ const now = Date.now(), left = Math.max(0, Math.round((s.due - now) / 6e4)); return `<span class="chip lk" data-tip="${esc(now <= s.due - WK_OPEN ? `Nhận Submit tuần này từ ${vnWhen(s.due - WK_OPEN)} · ${due}` : `Chưa Submit · ${due} · còn ${durTxt(left)}`)}">Chưa nộp</span>`; }
   const [t, k] = WK_ST[s.st]; return `<span class="chip ${k}" data-tip="${esc(s.st === 'lock' ? `FC đã duyệt (khoá), MR không cần Submit · ${due}` : s.st === 'plock' ? `Kỳ đang khoá nhập lúc tới hạn · ${due}` : `Chưa Submit · ${due}`)}">${t}</span>`;
 }
@@ -5708,7 +5795,7 @@ async function mbExcel(title){
 function mbLive(byRep, base){
   const st = new Map(); if (canWk()) for (const t of TEAMS){ const B = wkBook(t), i = B.dues.indexOf(B.last); if (i >= 0) B.reps.forEach(x => st.set(x.rep, [x.w[i], t])); }
   return byRep.map(x => { const by = new Map(); x.rows.forEach(r => { if (!by.has(r.brand)) by.set(r.brand, []); by.get(r.brand).push(r); });
-    const s = st.get(x.rep); return {rep: x.rep, repHtml: `<a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a>`, wkHtml: s ? wkChip(s[0], s[1]) : '', cells: new Map([...by].map(([b, rs]) => [b, mbGY(rs)])), tot: mbGY(x.rows)}; });
+    const s = st.get(x.rep); return {rep: x.rep, repHtml: `${repLink(x.rep)}`, wkHtml: s ? wkChip(s[0], s[1]) : '', cells: new Map([...by].map(([b, rs]) => [b, mbGY(rs)])), tot: mbGY(x.rows)}; });
 }
 // Số FC theo brand của 1 MR từ dòng đang tính (ghi lúc Submit)
 function snapRows(rep){
@@ -5765,6 +5852,8 @@ const dTr = v => v === null || v === undefined || !isFinite(v) ? '<span class="m
 const dPct = (d, b) => d === null || !b || Math.abs(d) < 5e5 ? '' : Math.abs(d / b) < 5e-4 ? (d > 0 ? '+<0.1%' : '−<0.1%') : `${d >= 0 ? '+' : '−'}${(Math.abs(d / b) * 100).toFixed(1)}%`;
 const dTxt = v => v === null || v === undefined || !isFinite(v) ? '–' : Math.abs(v) < 5e5 ? '0' : (v > 0 ? '+' : '−') + big(Math.abs(v));
 let WKM = null;   // dữ liệu tuần đang xem (cho copy / Excel)
+/* 4.61 (feat L3): tên MR chỉ là link khi người xem mở được FC của MR đó (RFFM / admin, hoặc chính mình). CFO thấy tên thường */
+const repLink = (rep, bold) => { const t = bold ? `<b>${esc(rep)}</b>` : esc(rep); return isReviewer() || (ME && rep === ME.rep_name) ? `<a href="#" data-open="${esc(rep)}"${bold ? '' : ` data-tip="Mở FC của ${esc(rep)}"`}>${t}</a>` : `<span>${t}</span>`; };
 /* 4.60 (rà soát BA #11): ghi chú cạnh account đổi số kèm ngày ghi, để không đọc nhầm ghi chú cũ thành lý do đổi số tuần này */
 function wkNote(rs, withReason){ const r = rs.filter(r => norm(r.f.note)).sort((a, b) => String(b.f.note_at || '').localeCompare(String(a.f.note_at || '')))[0];
   if (r) return (r.f.note_at ? `ghi chú ${vnDm(Date.parse(r.f.note_at))}: ` : 'ghi chú: ') + norm(r.f.note);
@@ -5842,11 +5931,11 @@ async function wkMount(el, o = {}){
     return `<tr class="wkx"><td class="l stick"></td><td class="l" colspan="${rev ? 8 : 7}"><div class="wkxb"><div><b>Theo brand</b>${x.bs.length ? x.bs.map(y => `<span class="wkxi">${esc(titleW(y.b))} ${y.v0 === null ? '–' : trU(y.v0)} → ${y.v1 === null ? '–' : trU(y.v1)} ${dTr(y.d)}</span>`).join('') : ' <span class="muted">chưa có số</span>'}</div>
       ${rev ? `<div><b>Account đổi số (sửa box)</b>${dn.concat(up).length ? dn.concat(up).map(a => `<span class="wkxi"><a href="#" data-bv="${esc(a.mc)}">${esc(a.name)}</a> ${dTr(a.d)}${a.note ? ` <span class="sub">· ${esc(a.note.slice(0, 60))}</span>` : ''}</span>`).join('') : ' <span class="muted">không có account đổi số ≥ 0.5 tr</span>'}</div>` : ''}</div></td></tr>`; };
   const table = `<div class="tw wktw"><table class="t nosort wkt2"><thead><tr>${th('rep', 'MR', 'l stick')}${th('st', 'Nộp tuần', 'l')}${th('prev', prevLbl, '', 'FC quý tại mốc 17:00 ngày hạn tuần trước')}${th('cur', curLbl, '', closed ? 'FC quý chốt 17:00 ngày hạn tuần này' : 'Số hiện tại, chốt lúc 17:00 ngày hạn')}${th('d', 'Δ', '', 'Δ = số tuần này − số chốt tuần trước (dòng dưới: %)')}${rev ? th('ed', 'Sửa số', '', 'Phần Δ do MR / admin sửa box. Phần còn lại là sales mới / giá / ratio') : ''}${th('ach', '%Ach')}<th class="l">Brand đổi nhiều nhất</th><th data-tip="Số tuần trong ${P[4].label}: đúng giờ · trễ · không nộp">Cả quý<div class="sub">đúng · trễ · không</div></th></tr></thead>
-    <tbody>${list.map(x => `<tr class="wkr${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><td class="l stick"><button type="button" class="wkxt" aria-expanded="${!!(VIEW.wkOpen && VIEW.wkOpen.has(x.rep))}">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? '▾' : '▸'}</button> <a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td>
+    <tbody>${list.map(x => `<tr class="wkr${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><td class="l stick"><button type="button" class="wkxt" aria-expanded="${!!(VIEW.wkOpen && VIEW.wkOpen.has(x.rep))}">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? '▾' : '▸'}</button> ${repLink(x.rep)}</td>
       <td class="l">${wkChip(x.s, team)}</td><td>${nz(x.prev)}</td><td>${nz(x.cur)}${sub(x)}${aft(x)}</td><td>${dTr(x.d)}${dPct(x.d, x.prev) ? `<div class="sub">${dPct(x.d, x.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(x.ed)}</td>` : ''}<td>${x.ach === null ? `<span class="muted">${x.nofc ? 'chưa nhập' : '–'}</span>` : achHtml(x.ach)}</td>
       <td class="l">${x.top ? `${esc(titleW(x.top.b))} ${dTr(x.top.d)}` : '<span class="muted">–</span>'}</td><td><span class="wq ok">${x.q.ok}</span> · <span class="wq ${x.q.late ? 'no' : ''}">${x.q.late}</span> · <span class="wq ${x.q.miss ? 'no' : ''}">${x.q.miss}</span></td></tr>${detail(x)}`).join('') || `<tr><td class="l" colspan="9"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
       <tr class="tot"><td class="l stick">Tổng team</td><td class="l">${nOk}/${M.length} đúng giờ</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}${dPct(T.d, T.prev) ? `<div class="sub">${dPct(T.d, T.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(T.ed)}</td>` : ''}<td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td></td><td></td></tr></tbody></table></div>`;
-  const cards = `<div class="mrcards">${list.map(x => `<div class="mrc wkc${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><div class="mrh"><a href="#" data-open="${esc(x.rep)}"><b>${esc(x.rep)}</b></a>${wkChip(x.s, team)}</div>
+  const cards = `<div class="mrcards">${list.map(x => `<div class="mrc wkc${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><div class="mrh">${repLink(x.rep, true)}${wkChip(x.s, team)}</div>
       <div class="mrk"><div><span class="sub">${esc(curLbl)}</span><b>${nz(x.cur)}</b></div><div><span class="sub">Δ</span><b>${dTr(x.d)}</b></div><div><span class="sub">Δ %</span><b>${dPct(x.d, x.prev) || '–'}</b></div><div><span class="sub">%Ach</span><b>${x.ach === null ? (x.nofc ? 'chưa nhập' : '–') : achHtml(x.ach)}</b></div></div>
       ${x.top ? `<div class="sub">${esc(titleW(x.top.b))} ${dTr(x.top.d)}${x.after ? ` · sau chốt ${dTxt(x.after)}` : ''} <button type="button" class="wkxt lnk">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? 'Thu gọn' : 'Chi tiết'}</button></div>` : ''}
       ${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? `<table class="t nosort"><tbody>${detail(x)}</tbody></table>` : ''}</div>`).join('') || '<div class="sub">Không có MR ở nhóm này.</div>'}
@@ -5871,10 +5960,10 @@ async function wkMount(el, o = {}){
   const rb = (thisC && thisC.rb) || (prevC && prevC.rb);
   // 4.56 (user 11/12): CFO / RFFM cần xem FC theo MR × brand (số mới nhất, không đợi Submit) như trước 4.53
   const snapReps = B.reps.map(x => x.rep), missSnap = isAdmin() ? snapReps.filter(r => !(D.snaps || []).some(s => s.period === PK && s.rep_name === r) && ALLROWS.some(x => x.rep_name === r && !x.nl)) : [];
-  const mbCard = `<div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">FC theo MR × brand · ${P[4].label}</h3><span class="grow"></span>${missSnap.length ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa có số: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR</button>` : ''}<button class="btn sm" id="wk-mbxl">${ico('download')} Excel</button></div>
-      <div class="sub" style="margin-bottom:6px">Số mới nhất MR đã lưu, không đợi Submit.</div>
-      ${rev ? mbTableHtml(mbLive(snapReps.map(rep => ({rep, rows: ALLROWS.filter(r => r.rep_name === rep && !r.nl)}))), {}) : mbTableHtml(snapList(snapReps), {snap: true, empty: 'Chưa có số FC.'})}</div>`;
-  el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span>
+  // 4.61 (D14): bảng MR × brand 60+ dòng thu gọn mặc định với RFFM / admin (CFO mở sẵn), nhớ theo máy
+  const mbCard = det('mb', `FC theo MR × brand · ${P[4].label}`, `<div class="bar" style="margin:6px 0 4px"><span class="sub">Số mới nhất MR đã lưu, không đợi Submit.</span><span class="grow"></span>${missSnap.length ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa có số: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR</button>` : ''}<button class="btn sm" id="wk-mbxl">${ico('download')} Excel</button></div>
+      ${rev ? mbTableHtml(mbLive(snapReps.map(rep => ({rep, rows: ALLROWS.filter(r => r.rep_name === rep && !r.nl)}))), {}) : mbTableHtml(snapList(snapReps), {snap: true, empty: 'Chưa có số FC.'})}`, !rev);
+  el.innerHTML = `<div class="card"><div class="bar wkhd" style="margin-bottom:6px"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span>
         <button class="btn sm" id="wk-copy" data-tip="Tin nhắn gửi nhóm Zalo: nộp đúng giờ / trễ / chưa nộp, FC team và thay đổi so với tuần trước">${ico('copy')} Copy Zalo</button>
         <button class="btn sm" id="wk-slide" data-tip="Bảng MR (tr VND) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy slide</button>
         ${rev ? `<button class="btn sm" id="wk-xl">${ico('download')} Excel</button>` : ''}</div>
@@ -5968,17 +6057,19 @@ function viewDashTeam(){
     x.vsPace = x.filled && x.pace >= 1e6 ? x.fcv / x.pace - 1 : null; x.nNote = ac.filter(o => o.notes.length).length; });
   const tabs = dTabs(), accs = accAnalysis(sel), T = tabs.some(([k]) => k === VIEW.dTab) ? VIEW.dTab : 'ov', nHi = accs.filter(o => o.level === 'hi').length;
   const nWk = canWk() ? wkBadNow(vTeams()) : 0, nLs = tabs.some(([k]) => k === 'ls') ? lstLateN() : 0;
-  v.innerHTML = `<div class="bar filters"><h2 style="margin:0">Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2><span class="grow"></span>
-      <label class="fl wide">MR <select id="d-rep"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
-      ${T === 'nl' || T === 'wk' || T === 'ls' ? '' : `<label class="fl">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fl">Channel <select id="d-c"><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label>`}
+  const noBC = T === 'nl' || T === 'wk' || T === 'ls';   // 4.61 (D2): ô Brand / Channel luôn ở chỗ cũ, tab không dùng thì khoá thay vì ẩn → thanh lọc + tab không nhảy
+  v.innerHTML = `<div class="dhd"><div class="dh1"><h2>Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2>
       <button class="btn" id="d-exp" data-tip="File gồm cả team đang xem (không theo bộ lọc MR / brand / kênh). Sheet đầu là Summary để đưa lên slide.">${ico('download')} <span class="dt">Xuất </span>Excel<span class="dt"> cả team</span></button></div>
-    <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}${k === 'ls' && nLs ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLs}</span>` : ''}</button>`).join('')}</div>
+    <div class="dh2"><div class="dflt"><label class="fl"><span class="flb">MR</span><select id="d-rep" aria-label="MR"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      <label class="fl${noBC ? ' off' : ''}"${noBC ? ' data-tip="Tab này không lọc theo brand"' : ''}><span class="flb">Brand</span><select id="d-b" aria-label="Brand"${noBC ? ' disabled' : ''}><option value="">Mọi brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label class="fl${noBC ? ' off' : ''}"${noBC ? ' data-tip="Tab này không lọc theo kênh"' : ''}><span class="flb">Kênh</span><select id="d-c" aria-label="Kênh"${noBC ? ' disabled' : ''}><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
+    <div class="dnav" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-dt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'risk' && nHi ? `<span class="n" data-tip="Account rủi ro cao">${nHi}</span>` : ''}${k === 'wk' && nWk ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWk}</span>` : ''}${k === 'ls' && nLs ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLs}</span>` : ''}</button>`).join('')}</div></div></div>
     <div id="dt"></div>`;
   $('#d-rep').onchange = e => { VIEW.dRep = e.target.value; viewDashTeam(); };
   $('#d-b') && ($('#d-b').onchange = e => { VIEW.dBrand = e.target.value; viewDashTeam(); });
   $('#d-c') && ($('#d-c').onchange = e => { VIEW.dCh = e.target.value; viewDashTeam(); });
   $('#d-exp').onclick = e => exportExcel(e.currentTarget);
+  { const on = v.querySelector('.dnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
   $$('[data-dt]').forEach(b => b.onclick = () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); });
   const c = {a, sel, base, byRep, accs, el: $('#dt')};
   ({ov: dashOV, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
@@ -6083,10 +6174,11 @@ function ovHeroHtml(c){
         <a href="#" class="ovt" data-go="fy"><span class="l">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + ASOF_DM} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span><span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>
         ${ovWkTiles(c)}
       </div>
-      <div class="ovch"><div class="ovcl"><div class="ovst">FC và sales theo tháng</div><a href="#" class="ovpill" data-go="mr">Xem By MR ↗</a>
+      <div class="ovch"><div class="ovcl"><div class="ovst">FC và sales theo tháng</div>
         <div class="ovgr ${a.gLy > 0 ? 'up' : a.gLy < 0 ? 'down' : ''}">${gl}</div><div class="sub">FC quý so với cùng kỳ năm trước (LYSP)</div>
         ${gap ? `<div class="ovgap">${gap}</div>` : ''}${(() => { const n = c.sel.filter(r => !r.nl).length, f = c.sel.filter(r => !r.nl && r.filled).length, z = (c.byRep || []).filter(x => x.n && !x.filled).length; if (!n) return '';   // 4.51 (R4): độ phủ FC
-          return `<div class="ovcov${f / n < .9 ? ' warn' : ''}" data-tip="Dòng chưa nhập được tính FC = Act. QTD">Đã nhập <b>${f}/${n}</b> dòng${z ? ` · <b>${z} MR</b> chưa nhập` : ''}${f < n ? ' · dòng trống tính FC = Act.' : ''}</div>`; })()}</div>
+          const ev = c.sel.filter(r => !r.nl && !r.filled).reduce((t, r) => t + num(r.fcv), 0);   // 4.61 (BA #10): phần FC quý đang nằm ở dòng chưa nhập
+          return `<div class="ovcov${f / n < .9 ? ' warn' : ''}" data-tip="Dòng chưa nhập được tính FC = Act. QTD">Đã nhập <b>${f}/${n}</b> dòng${z ? ` · <b>${z} MR</b> chưa nhập` : ''}${f < n ? ` · <b>${sv(ev)}</b> FC quý ở dòng trống (tính = Act.)` : ''}</div>`; })()}</div>
         <div class="ovcr"><div class="ovms" role="img" aria-label="FC và sales từng tháng ${P[4].label} so với cùng kỳ">${bars}</div>
           <div class="ovleg"><span><i class="ly"></i>Cùng kỳ năm trước</span><span><i class="ac"></i>Sales thực tế</span><span><i class="rm"></i>FC còn lại</span></div></div></div>
     </section>
@@ -6242,7 +6334,7 @@ function dashOV(c){
   const {a, byRep, accs} = c, cnt = k => byRep.filter(x => x.st === k).length, nSub = cnt('submitted') + cnt('approved'), n = byRep.length || 1;
   const open = VIEW.dRep ? 0 : TGT_OPEN.filter(t => !VIEW.dBrand || brandOf(t.sku) === VIEW.dBrand).reduce((x, t) => x + num(t.value), 0);
   const seg = (k, col) => cnt(k) ? `<i style="width:${cnt(k) / n * 100}%;background:${col}" data-tip="${STATUS[k][0]}: ${cnt(k)} MR"></i>` : '';
-  const third = `<div class="kpi"><div class="l">Tracking submit FC</div><div class="v">${nSub}/${byRep.length} <span class="sub" style="font-size:13px;font-weight:500">MR đã submit</span></div><div class="segbar">${seg('approved', 'var(--ok)')}${seg('submitted', 'var(--s1)')}${seg('returned', 'var(--bad)')}</div><div class="d">duyệt ${cnt('approved')} · chờ duyệt ${cnt('submitted')} · trả lại ${cnt('returned')} · chưa submit ${cnt('draft')}${cnt('submitted') ? ` · <a href="#" data-go="mr" data-mrf="pending">Duyệt →</a>` : ''}</div></div>`;
+  const third = `<div class="kpi"><div class="l">Nộp FC quý</div><div class="v">${nSub}/${byRep.length} <span class="sub" style="font-size:13px;font-weight:500">MR đã nộp</span></div><div class="segbar">${seg('approved', 'var(--ok)')}${seg('submitted', 'var(--s1)')}${seg('returned', 'var(--bad)')}</div><div class="d">duyệt ${cnt('approved')} · chờ duyệt ${cnt('submitted')} · trả lại ${cnt('returned')} · chưa submit ${cnt('draft')}${cnt('submitted') ? ` · <a href="#" data-go="mr" data-mrf="pending">Duyệt →</a>` : ''}</div></div>`;
   const hi = accs.filter(o => o.level === 'hi').sort(byRisk), hm = accs.filter(o => o.level === 'hi' || o.level === 'md');
   const mrs = byRep.filter(x => x.short > 0).sort((x, y) => y.short - x.short), tps = topicAgg(accs), nNote = accs.filter(o => o.notes.length).length;
   const opt = accs.filter(isOpt).sort((x, y) => y.over - x.over), nBelow = byRep.filter(x => x.filled && x.ach !== null && x.ach < 0.9).length,
@@ -6265,7 +6357,7 @@ function dashOV(c){
         <div class="sub">Gap lớn nhất: ${downs.map(o => `${lnk(o)} <span class="gap neg">−${big(o.short)}</span>`).join(' · ') || '–'}</div></section>`;
   const dimT = VIEW.dimT === 'atype' ? 'atype' : 'channel';
   c.el.innerHTML = `${ovHeroHtml(c)}
-    <div class="card ovmr"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">FC vs target by MR</h3><span class="grow"></span><div class="legend" style="margin:0"><span><i style="background:var(--s1)"></i>FC</span><span><i class="tick"></i>Target</span></div><a href="#" class="ovpill" data-go="mr">Xem By MR ↗</a></div><div id="ch-rep">${mrBarsHtml(byRep)}</div></div>
+    <div class="card ovmr"><div class="bar" style="margin-bottom:6px"><h3 style="margin:0">FC vs target by MR</h3><span class="grow"></span><div class="legend" style="margin:0"><span><i style="background:var(--s1)"></i>FC</span><span><i class="tick"></i>Target</span></div><a href="#" class="ovpill" data-go="mr">Xem By MR ↗</a></div><div id="ch-rep" style="--rows:${Math.ceil(byRep.length / 2)}">${mrBarsHtml(byRep)}</div></div>
     ${fyTableHtml()}
     ${skmHtml(c)}
     ${tradeCardHtml(c.sel, true)}
@@ -6298,9 +6390,9 @@ function dashMR(c){
   const dwH = x => x.dw ? `<span class="${x.dw.d > 0 ? 'good' : x.dw.d < 0 ? 'bad' : 'muted'}-t" data-tip="So với FC chốt 17:00 ${ddmm(x.dw.day)}">${x.dw.d > 0 ? '+' : x.dw.d < 0 ? '−' : ''}${trU(Math.abs(x.dw.d))}</span>` : '<span class="muted">–</span>';
   const chips = Object.entries(MRF).map(([k, [l, f]]) => { const n = byRep.filter(f).length; return `<button class="fchip${VIEW.mrF === k ? ' on' : ''}${k === 'pending' && n ? ' hot' : ''}" data-mrf="${k}">${l}${k === 'all' ? '' : ` <span class="wkn">${n}</span>`}</button>`; }).join('');
   const table = `<div class="tw mrw"><table class="t nosort mrt"><thead><tr>${th('rep', 'MR', 'l stick')}${AP ? th('st', 'Trạng thái', 'l') : ''}${th('tgt', 'Target')}${th('fcv', 'FC')}${th('ach', '%Ach FC', 'h-ach')}${th('achQ', '%Ach QTD', 'h-ach', 'Màu so với phasing: % sales quý thường đạt tới ngày dữ liệu')}${th('gLy', 'Gr vs LYSP', 'h-gr', `FC ${P[4].label} vs sales ${P[0].label}`)}${th('gQ', `Gr vs ${P[3].label}`, 'h-gr')}${AP ? th('dw', 'Δ vs chốt tuần', '', 'FC hiện tại so với FC chốt 17:00 ngày hạn FC tuần gần nhất') : ''}<th data-tip="${esc(YL.tip)}">${YL.fc}</th><th class="h-gr" data-tip="${esc(YL.tip)}">${YL.gr}</th>${th('fill', 'Nhập FC', '', 'Dòng đã nhập FC / tổng dòng · dòng lệch nhiều chưa có lý do')}${AP && isReviewer() ? '<th class="l">Duyệt</th>' : ''}</tr></thead>
-      <tbody>${rows.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-open="${esc(x.rep)}" data-tip="Mở FC của ${esc(x.rep)}">${esc(x.rep)}</a></td>${AP ? `<td class="l">${stPill(x)}</td>` : ''}<td>${trU(x.tgt)}</td><td>${trU(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td>${AP ? `<td>${dwH(x)}</td>` : ''}<td>${yR.get(x.rep).filled ? trU(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td>${AP && isReviewer() ? `<td class="l nw">${acts(x)}</td>` : ''}</tr>`).join('') || `<tr><td class="l" colspan="13"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
+      <tbody>${rows.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick">${repLink(x.rep)}</td>${AP ? `<td class="l">${stPill(x)}</td>` : ''}<td>${trU(x.tgt)}</td><td>${trU(x.fcv)}</td><td>${achHtml(x.ach)}</td><td>${achQHtml(x.achQ)}</td><td>${grHtml(x.gLy)}</td><td>${grHtml(x.gQ)}</td>${AP ? `<td>${dwH(x)}</td>` : ''}<td>${yR.get(x.rep).filled ? trU(yR.get(x.rep).fy) : '–'}</td><td>${grHtml(yR.get(x.rep).g)}</td><td>${x.filled}/${x.n}${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</td>${AP && isReviewer() ? `<td class="l nw">${acts(x)}</td>` : ''}</tr>`).join('') || `<tr><td class="l" colspan="13"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
       <tr class="tot"><td class="l stick">Tổng team</td>${AP ? '<td></td>' : ''}<td>${trU(t.tgt)}</td><td>${trU(t.fcv)}</td><td>${achHtml(t.ach)}</td><td>${achQHtml(t.achQ)}</td><td>${grHtml(t.gLy)}</td><td>${grHtml(t.gQ)}</td>${AP ? '<td></td>' : ''}<td>${yT.filled ? trU(yT.fy) : '–'}</td><td>${grHtml(yT.g)}</td><td>${t.filled}/${t.n}</td>${AP && isReviewer() ? '<td></td>' : ''}</tr></tbody></table></div>`;
-  const cards = `<div class="mrcards">${rows.map(x => `<div class="mrc"><div class="mrh"><a href="#" data-open="${esc(x.rep)}"><b>${esc(x.rep)}</b></a>${AP ? stPill(x) : ''}</div>
+  const cards = `<div class="mrcards">${rows.map(x => `<div class="mrc"><div class="mrh">${repLink(x.rep, true)}${AP ? stPill(x) : ''}</div>
       <div class="mrk"><div><span class="sub">FC</span><b>${trU(x.fcv)}</b></div><div><span class="sub">%Ach</span><b>${achHtml(x.ach)}</b></div><div><span class="sub">Gr LYSP</span><b>${grHtml(x.gLy)}</b></div>${AP ? `<div><span class="sub">Δ tuần</span><b>${dwH(x)}</b></div>` : `<div><span class="sub">%Ach QTD</span><b>${achQHtml(x.achQ)}</b></div>`}</div>
       <div class="sub">Nhập ${x.filled}/${x.n} dòng${x.need ? ` · <span class="warn">${x.need} cần lý do</span>` : ''}</div>${acts(x) ? `<div class="mra">${acts(x)}</div>` : ''}</div>`).join('') || '<div class="sub">Không có MR ở nhóm này.</div>'}</div>`;
   c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3>${AP ? `<span class="story" style="margin:0"><b>${cnt('submitted')}</b> chờ duyệt · ${cnt('approved')} đã duyệt · ${cnt('draft') + cnt('returned')} chưa submit / trả lại</span>` : `<span class="story" style="margin:0">Số hiện tại so với target · ${byRep.filter(x => x.filled && x.ach !== null && x.ach < .9).length} MR dưới 90%${byRep.some(x => !x.filled && x.tgt > 0) ? ` · ${byRep.filter(x => !x.filled && x.tgt > 0).length} MR chưa nhập FC` : ''}</span>`}<span class="grow"></span><button class="btn sm" id="mr-copy" data-tip="Copy bảng (MR · FC · Target · %Ach · Gr) dán thẳng vào PowerPoint / Excel">${ico('copy')} Copy cho slide</button>${canWk() ? '<a href="#" data-go="wk" class="sub">FC tuần →</a>' : ''}</div>
@@ -6393,7 +6485,7 @@ function dashRisk(c){
     <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Risk accounts</h3><span class="grow"></span><input type="search" id="rk-q" placeholder="Tìm account / MR / Note" value="${esc(VIEW.rkQ)}">
         <select id="rk-t"><option value="">Mọi issue</option>${tps.map(t => `<option ${t.t === VIEW.rkTopic ? 'selected' : ''}>${esc(t.t)}</option>`).join('')}</select><button class="btn sm" id="rk-copy">${ico('copy')} Copy tóm tắt cho họp</button></div>
       <div class="flt"><span class="sub">Mức:</span>${[['hm', 'Cao + Trung bình'], ['hi', 'Cao'], ['md', 'Trung bình'], ['lo', 'Theo dõi'], ['all', 'Tất cả']].map(([k, l]) => `<button class="fchip ${LV === k ? 'on' : ''}" data-lvset="${k}">${l}</button>`).join('')}
-        <span class="sub" style="margin-left:8px">Tín hiệu:</span>${SIGS.map(([k, l]) => `<button class="fchip ${VIEW.rkSig === k ? 'on' : ''}" data-sig="${k}">${l}</button>`).join('')}</div>
+        <span class="grow"></span><select id="rk-sig" aria-label="Tín hiệu"><option value="">Mọi tín hiệu</option>${SIGS.map(([k, l]) => `<option value="${k}" ${VIEW.rkSig === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div id="rk-l"></div></div>
     <div class="card"><h3>Issue từ Note MR</h3>
       ${tps.length ? `<div class="tw"><table class="t"><thead><tr><th class="l stick">Nhóm issue</th><th>Số account</th><th>Note</th><th>Target</th><th>FC</th><th class="h-ach">Gap vs target</th><th class="l">Account gap lớn nhất</th></tr></thead><tbody>
@@ -6421,7 +6513,7 @@ function dashRisk(c){
   };
   draw();
   $$('[data-lvset]', c.el).forEach(b => b.onclick = () => { const k = b.dataset.lvset; VIEW.rkLv = VIEW.rkLv === k && b.classList.contains('lvk') ? 'hm' : k; VIEW.rkN = 25; dashRisk(c); });
-  $$('[data-sig]', c.el).forEach(b => b.onclick = () => { VIEW.rkSig = VIEW.rkSig === b.dataset.sig ? '' : b.dataset.sig; if (VIEW.rkSig && VIEW.rkLv === 'hm') VIEW.rkLv = 'all'; VIEW.rkN = 25; dashRisk(c); });
+  $('#rk-sig', c.el).onchange = e => { VIEW.rkSig = e.target.value; if (VIEW.rkSig && VIEW.rkLv === 'hm') VIEW.rkLv = 'all'; VIEW.rkN = 25; dashRisk(c); };
   $('#rk-t').onchange = e => { VIEW.rkTopic = e.target.value; if (VIEW.rkTopic && VIEW.rkLv === 'hm') VIEW.rkLv = 'all'; VIEW.rkN = 25; dashRisk(c); };
   let tq; $('#rk-q').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { VIEW.rkQ = e.target.value; VIEW.rkN = 25; draw(); }, 250); };
   $('#rk-copy').onclick = () => copyText(riskText(accs, a));
@@ -6998,10 +7090,10 @@ function viewDash(){
     : T === 'ls' ? '<div id="d-ls"></div>'
     : `<div id="d-tq">${hasTq ? '' : '<div class="card"><h3>Tender quota</h3><div class="sub">Không có account nào của bạn có gói thầu trong file Tender Data.</div></div>'}</div>`;
   v.innerHTML = `
-    <div class="bar filters"><h2 style="margin:0">Dashboard của tôi · ${P[4].label}</h2><span class="grow"></span>
-      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Brand <select id="d-b"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
-      <label class="fl${T === 'wk' || T === 'ls' ? ' hidden' : ''}">Channel <select id="d-c"><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
-    <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}${k === 'ls' && nLsM ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLsM}</span>` : ''}</button>`).join('')}</div>
+    <div class="dhd"><div class="dh1"><h2>Dashboard của tôi · ${P[4].label}</h2></div><div class="dh2"><div class="dflt">
+      <label class="fl${T === 'wk' || T === 'ls' ? ' off' : ''}"><span class="flb">Brand</span><select id="d-b" aria-label="Brand"${T === 'wk' || T === 'ls' ? ' disabled' : ''}><option value="">Mọi brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label class="fl${T === 'wk' || T === 'ls' ? ' off' : ''}"><span class="flb">Kênh</span><select id="d-c" aria-label="Kênh"${T === 'wk' || T === 'ls' ? ' disabled' : ''}><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
+    <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}${k === 'ls' && nLsM ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLsM}</span>` : ''}</button>`).join('')}</div></div></div>
     <div id="dt">${body}</div>`;
   $$('[data-mt]').forEach(b => b.onclick = () => { VIEW.mTab = b.dataset.mt; viewDash(); });
   if (T === 'ls') lstMount($('#d-ls'));
@@ -7352,7 +7444,7 @@ async function importFCFile(file, opts, log){
     + `${lostFC.length ? `<br>• ${lostFC.length} dòng có FC nhưng chưa có trong app: bỏ qua (bật đồng bộ phân bổ để tạo).` : ''}${skip.length ? `<br>• Bỏ qua ${skip.length} dòng theo lựa chọn tên REP.` : ''}<br>• ${clear.length ? `Xóa FC trong app ở ${clear.length} dòng file để trống / toàn 0 (${big(clear.reduce((x, o) => x + o._v, 0))}).` : `Không đụng tới ${zero} dòng FC trống / toàn 0.`}`
     + `${MST.includes('closed') ? `<br>• Tháng đã chốt (${MS.filter((m, i) => MST[i] === 'closed').map(m => mlabel(D.settings.year, m)).join(', ')}): giữ khoá = Act., không lấy số trong file.` : ''}`
     + `${remOff.length ? `<br>${ico('alert')} File tính FC tháng đang chạy từ ${remOff[0].rem}, dữ liệu app hiện đến ${ASOF_DM}: phần còn lại trong file được cộng với đơn đã lên đến ${ASOF_DM}.` : ''}`
-    + `${locked.length ? `<br>${ico('alert')} ${locked.length} MR đã submit hoặc đã duyệt: số trong file sẽ thay số họ đã submit.` : ''}</span>`)) throw new Error('Đã hủy nạp FC');
+    + `${locked.length ? `<br>${ico('alert')} ${locked.length} MR đã nộp${APPR() ? ' hoặc đã duyệt' : ''}: số trong file sẽ thay số họ đã nộp.` : ''}</span>`)) throw new Error('Đã hủy nạp FC');
   if (upd.length) D.mapping = await STORE.upsertMapping(upd, false);
   if (create.length){
     D.mapping = await STORE.upsertMapping(create.map(t => ({team: VIEW.team === 'ALL' ? teamOfRep(t.rep) : VIEW.team, rep_name: t.rep, cust_code: t.code, cust_name: t.name || D.mapping.find(m => m.cust_code === t.code)?.cust_name || t.code, brand: D.prices.some(p => p.sku === t.sku) ? PRICE_BRAND(t.sku) : t.brand || PRICE_BRAND(t.sku), sku: t.sku, ratio: t.ratio, channel: t.channel || D.mapping.find(m => m.cust_code === t.code)?.channel || null, status: 'active'})), false);
@@ -7365,7 +7457,7 @@ async function importFCFile(file, opts, log){
     + `${opts.sync && (create.length || upd.length) ? `\n• Đồng bộ phân bổ theo file: tạo ${create.length} dòng còn thiếu, cập nhật Sales ratio ${upd.length} dòng${zeroed ? ` (${zeroed} dòng của MR khác về 0%)` : ''}.` : ''}`
     + `${lostFC.length ? `\n• Bỏ qua ${lostFC.length} dòng có FC nhưng chưa có trong app.` : ''}${skip.length ? `\n• Bỏ qua ${skip.length} dòng theo lựa chọn tên REP.` : ''}`
     + `\n• ${clear.length ? `Xóa FC ở ${clear.length} dòng file để trống / toàn 0.` : `Không đụng tới ${zero} dòng FC trống / toàn 0.`}${zeroNote ? ` ${zeroNote} dòng FC = 0 có Note được ghi là FC = 0 kèm Note.` : ''}${frac ? `\n• ${frac} dòng có số box lẻ đã làm tròn.` : ''}`
-    + `${badRatio ? `\n⚠ ${badRatio} account × SKU trong file có tổng Sales ratio ≠ 1 (theo chính file): kiểm tra ở Admin → Phân bổ.` : ''}${locked.length ? `\n• Đã thay số của MR đã submit/duyệt: ${locked.join(', ')}.` : ''}`);
+    + `${badRatio ? `\n⚠ ${badRatio} account × SKU trong file có tổng Sales ratio ≠ 1 (theo chính file): kiểm tra ở Admin → Phân bổ.` : ''}${locked.length ? `\n• Đã thay số của MR đã nộp: ${locked.join(', ')}.` : ''}`);
 }
 async function importArchive(file, log, team = TEAMS[0]){
   const wb = await readWorkbook(file); const f = findSheet(wb, ['FC lịch sử'], ['Kỳ', 'REP Name', 'Cust Code']); if (!f) throw new Error('Cần các cột Kỳ, REP Name, Cust Code, SKU, Sales ratio, FC tháng 1-3 (box)');
@@ -7623,9 +7715,9 @@ function viewAdmin(){
     A.innerHTML = `<div class="adm">
       <div class="card"><h3>Kỳ FC & quy tắc</h3><div class="fgrid">
         <div class="fld"><label for="s-y">Kỳ FC</label><div class="fctl"><input type="number" id="s-y" value="${s.year}" style="width:84px" aria-label="Năm"><span>Quý</span><select id="s-q" aria-label="Quý">${[1, 2, 3, 4].map(q => `<option ${q === +s.quarter ? 'selected' : ''}>${q}</option>`).join('')}</select></div></div>
-        <div class="fld"><label for="s-d">Deadline submit</label><div class="fctl"><input type="date" id="s-d" value="${s.deadline || ''}"></div></div>
+        <div class="fld"><label for="s-d">Hạn nộp FC quý</label><div class="fctl"><input type="date" id="s-d" value="${s.deadline || ''}"></div></div>
         <div class="fld full"><label class="ck"><input type="checkbox" id="s-l" ${s.locked ? 'checked' : ''}> Khoá nhập (MR chỉ xem)</label></div>
-        ${MODE === 'demo' || D.dbv >= 26 ? (() => { const [ny, nq] = nextYQ(s.year, s.quarter); return `<div class="fld full nqset"><label class="ck"><input type="checkbox" id="s-no" ${s.next_open ? 'checked' : ''}> Mở FC quý sau <b>${qlabel(ny, nq)}</b> cho MR nhập (submit, duyệt riêng)</label>
+        ${MODE === 'demo' || D.dbv >= 26 ? (() => { const [ny, nq] = nextYQ(s.year, s.quarter); return `<div class="fld full nqset"><label class="ck"><input type="checkbox" id="s-no" ${s.next_open ? 'checked' : ''}> Mở FC quý sau <b>${qlabel(ny, nq)}</b> cho MR nhập (nộp riêng với quý này)</label>
           <div class="fctl" style="margin-top:6px"><span>Hạn nhập FC ${qlabel(ny, nq)}</span><input type="date" id="s-nd" value="${s.next_deadline || ''}"></div>
           <div class="sub" style="margin-top:4px">Khi đổi Kỳ FC sang ${qlabel(ny, nq)}, số MR đã nhập giữ nguyên để sửa tiếp; ô này tự tắt. Target ${qlabel(ny, nq)}: chọn kỳ ${qlabel(ny, nq)} ở ô chọn kỳ trên cùng rồi nạp file target như thường.</div></div>`; })() : ''}
         <div class="fld full"><label for="s-rp">Cảnh báo khi FC lệch TB 2Q</label><div class="fctl"><input type="number" id="s-rp" value="${Math.round(RULE.pct * 100)}" style="width:64px"><span>%, với dòng từ</span><input type="number" id="s-rm" value="${Math.round(RULE.min / 1e6)}" style="width:72px" aria-label="Ngưỡng tr/quý"><span>tr/quý</span></div></div>

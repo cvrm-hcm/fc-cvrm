@@ -80,7 +80,7 @@ async def main():
         check('mobile: nút Submit nằm ở thanh cố định đáy màn hình, chỉ 1 nút', m['bar'] == 'fixed' and m['submitInBar'] and m['nSubmit'] == 1, json.dumps(m))
         check('mobile: không tràn ngang', m['sw'] <= 390, m['sw'])
         await pm.click('.tab[data-tab="dash"]'); await pm.wait_for_timeout(300)
-        d = await pm.evaluate("({sw: document.documentElement.scrollWidth, f: [...document.querySelectorAll('.filters .fl select')].map(s => Math.round(s.getBoundingClientRect().width))})")
+        d = await pm.evaluate("({sw: document.documentElement.scrollWidth, f: [...document.querySelectorAll('.dflt .fl select')].map(s => Math.round(s.getBoundingClientRect().width))})")
         check('mobile Dashboard: 2 ô lọc chung 1 hàng, không tràn', d['sw'] <= 390 and len(d['f']) == 2 and all(w < 200 for w in d['f']), json.dumps(d))
         check('không lỗi JS', not errs, errs[:3])
         await b.close()
