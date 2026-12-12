@@ -2950,7 +2950,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.59';
+const APP_VER = '4.59.1';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5994,13 +5994,14 @@ function ovTodo(c){
   if (!APPR()){   // 4.53: RFFM / admin chỉ cần biết ai chưa nộp / trễ FC tuần
     if (canWk()) try { for (const t of vTeams().filter(x => TEAMS.includes(x))){ const B = wkBook(t), now = Date.now(), go = () => { VIEW.dTab = 'wk'; VIEW.wkTeam = t; VIEW.wkDue = null; VIEW.wkF = 'bad'; viewDashTeam(); scrollTo({top: 0}); };
       if (B.open && B.open - now < 2 * DAY){ const i = B.dues.indexOf(B.open), n = B.reps.filter(x => x.w[i] && x.w[i].st !== 'ok').length; if (n) it.push({k: 'wk', ic: 'clock', btn: 'Xem FC tuần', t: `${teamName(t)}: ${n}/${B.reps.length} MR chưa nộp FC tuần`, d: `Hạn ${B.cfg.short} ${vnDm(B.open)} · còn ${durTxt(Math.max(0, Math.round((B.open - now) / 6e4)))}`, go}); }
-      if (B.last){   // 4.59: hiện tới khi qua hạn tuần kế (trước chỉ 3 ngày) const i = B.dues.indexOf(B.last), l = B.reps.filter(x => x.w[i] && x.w[i].st === 'late').length, m = B.reps.filter(x => x.w[i] && ['miss', 'none'].includes(x.w[i].st)).length;
-        if (l + m) it.push({k: 'wk', ic: 'bell', btn: 'Xem FC tuần', t: `${teamName(t)} hạn ${vnDm(B.last)}: ${l} trễ · ${m} chưa nộp`, d: `${B.reps.length - l - m}/${B.reps.length} MR đúng giờ. Xem FC tuần để có danh sách và Copy Zalo.`, go}); } } } catch(e){ console.warn(e); }
+      if (B.last){ const i = B.dues.indexOf(B.last), l = B.reps.filter(x => x.w[i] && x.w[i].st === 'late').length, m = B.reps.filter(x => x.w[i] && ['miss', 'none'].includes(x.w[i].st)).length;
+        if (l + m) it.push({k: 'wk', ic: 'bell', btn: 'Xem FC tuần', t: `${teamName(t)} hạn ${vnDm(B.last)}: ${l} trễ · ${m} không nộp`, d: `${B.reps.length - l - m}/${B.reps.length} MR đúng giờ. Xem FC tuần để có danh sách và Copy Zalo.`, go}); } } } catch(e){ console.warn(e); }
     const X = c.todoX || {};   // 4.59 (rà soát D2): 4 thẻ nhỏ cũ gộp vào Cần xử lý
     if (X.nNoFc) it.push({k: 'nofc', ic: 'edit', btn: 'Xem By MR', t: `${X.nNoFc} MR chưa nhập FC ${P[4].label}`, d: `Dòng trống đang tính FC = Act. QTD. ${X.nBelow ? `Thêm ${X.nBelow} MR dưới 90% target.` : ''}`, go: () => { VIEW.dTab = 'mr'; viewDashTeam(); scrollTo({top: 0}); }});
     else if (X.nBelow) it.push({k: 'low', ic: 'alert', btn: 'Xem By MR', t: `${X.nBelow} MR dưới 90% target`, d: (X.lowMr || []).slice(0, 3).map(x => `${x.rep} ${pct1(x.ach)}`).join(' · '), go: () => { VIEW.dTab = 'mr'; viewDashTeam(); scrollTo({top: 0}); }});
     if (X.hi && X.hi.length) it.push({k: 'risk', ic: 'alert', btn: 'Xem account', t: `${X.hi.length} account rủi ro cao`, d: `Gap vs target ${big(X.hi.reduce((t, o) => t + o.short, 0))}. ${X.hi.slice(0, 2).map(o => bvName(o.name)).join(', ')}`, go: () => { VIEW.dTab = 'risk'; VIEW.rkLv = 'hi'; VIEW.rkSig = ''; VIEW.rkTopic = ''; VIEW.rkQ = ''; VIEW.rkN = 25; viewDashTeam(); scrollTo({top: 0}); }});
     if (X.opt && X.opt.length) it.push({k: 'opt', ic: 'chart', btn: 'Xem account', t: `${X.opt.length} account FC cao hơn TB 2Q`, d: `Cao hơn ${big(X.opt.reduce((t, o) => t + o.over, 0))}, kiểm tra có cơ sở không.`, go: () => { VIEW.dTab = 'risk'; VIEW.rkLv = 'all'; VIEW.rkSig = 'opt'; VIEW.rkTopic = ''; VIEW.rkQ = ''; VIEW.rkN = 25; viewDashTeam(); scrollTo({top: 0}); }});
+    // 4.59: việc FC tuần (đã trễ / sắp tới hạn) hiện tới khi qua hạn tuần kế, trước chỉ 3 ngày
     const PR = {wk: 0, nofc: 1, low: 1, rs: 2, risk: 3, opt: 4}; it.sort((p, q) => (PR[p.k] ?? 5) - (PR[q.k] ?? 5));
     return it; }
   if (!it.some(x => x.k === 'wk')){ const dr = byRep.filter(x => x.st === 'draft' || x.st === 'returned').length;

@@ -2,6 +2,9 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+## 4.59.1 — Sửa lỗi Cần xử lý
+- Lỗi 4.59: việc FC tuần trễ / không nộp không hiện ở Cần xử lý (khai báo biến bị dính vào comment → ReferenceError bị bắt im lặng).
+
 ## 4.59 — Overview gọn lại (RFFM / admin)
 - Ô số đầu trang: FC quý (+ FC FY) · Act. QTD vs phasing · **FC đổi vs chốt 17:00 tuần trước** (cùng định nghĩa tab FC tuần) · **Nộp FC tuần** (x/y đã nộp tuần này, tuần trước bao nhiêu trễ / không nộp). Bỏ dòng "7 ngày qua" (2 định nghĩa thay đổi FC).
 - Cột trái: Tổng quan + Hụt ở đâu (bridge target → FC). Cột phải: Cần xử lý + Hoạt động gần đây.
