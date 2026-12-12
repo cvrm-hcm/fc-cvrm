@@ -2,6 +2,16 @@
 
 App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện), thay cho file Excel dùng chung. Chạy trên GitHub Pages + Supabase.
 
+
+## 4.60 (12/12/2026) — sửa theo rà soát 5 agent (P0 + P1)
+- File mẫu Account chỉ gồm dòng của team đang chọn; nạp file bỏ dòng SKU của team khác và báo số dòng bỏ.
+- Nạp raw sales / Tender: hỏi lại khi file ít hơn hẳn dữ liệu đang có (dòng hoặc giá trị giảm > 30%, hoặc file cũ hơn ngày dữ liệu).
+- Ô "FC đổi vs tuần trước": so với lần chốt 17:00 gần nhất đã qua (từ hạn nộp tới 17:00 vẫn so chốt tuần trước); bấm mở đúng tuần có cùng mốc so, giữ lọc MR. Không dựng số chốt cho mốc 17:00 chưa tới.
+- CFO: MR "chưa nhập" tính theo số dòng đã nhập trong số FC đã lưu.
+- Trạng thái nộp: Không nộp (đỏ) > Trễ / chưa nộp trong 24h (cam nhạt); ô Overview tách "chưa nộp" khỏi "không nộp".
+- Forecast theo brand: Excel và Copy ghi rõ bộ lọc brand / kênh / MR.
+- FC Input: hỏi lại khi 1 tháng > 5 lần TB tháng 2 quý gần nhất hoặc > 1 tỷ / dòng; nhắc khi dán số thập phân vào ô box.
+- FC tuần: ghi chú cạnh account đổi số kèm ngày ghi.
 ## 4.59.2 — Sửa CSS Listing
 - Lỗi từ 4.50: 1 comment CSS không đóng (`.b-no … /* 4.50 (D07)`) nuốt 58 rule của Listing (chú thích, thang màu trạng thái, ô ngày, thẻ mobile). Đã đóng comment; test nên kiểm số `/*` = `*/`.
 
