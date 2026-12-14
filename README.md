@@ -4,6 +4,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.62 (14/12/2026) — ô nạp raw theo màu team
+- Admin → ô Raw sales: CVRM nền xanh + nhãn CVRM, WHC nền hồng + nhãn WHC, để không nạp nhầm ô (14/12 nạp raw WHC sai; FC WHC đã khôi phục về 13:30 bằng fc_history, bản sao trong bak_fc_whc_20261214 / bak_fchist_whc_20261214).
 ## 4.61 (12/12/2026) — rà design, P2 còn lại
 - Dashboard: đầu trang cố định 2 hàng (tiêu đề + Excel / tab + lọc). Tab không lọc brand / kênh thì khoá ô lọc thay vì ẩn → tab và lọc không nhảy. Điện thoại: 1 hàng lọc, tab cuộn ngang.
 - Màn ≥ 1600px: nội dung canh trái theo header, rộng tới 1680px. Sidebar máy tính: nhãn canh trái, badge cùng dòng.

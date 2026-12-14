@@ -1724,6 +1724,16 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 
 @media (max-width:760px){.lv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lv3 .kpi{padding:10px 12px;min-width:0}.lv3 .kpi .d{display:none}.lv3 .kpi .l{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv3 .kpi .v{font-size:20px}
   #rk-q,#rk-t{flex:1 1 100%;width:100%}}
+
+/* 4.62: ô nạp raw theo team: CVRM xanh, WHC hồng */
+.rawc{border:2px solid transparent}
+.rawc .rawtg{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:999px;margin-right:6px;vertical-align:3px;color:#fff}
+.rawc-cvrm{background:#e6effb;border-color:#9db8e3}
+.rawc-cvrm .rawtg{background:#284a84}
+.rawc-cvrm .drop{background:#f4f8fe;border-color:#9db8e3}
+.rawc-whc{background:#fbe9f0;border-color:#e3a3bd}
+.rawc-whc .rawtg{background:#a83d6a}
+.rawc-whc .drop{background:#fef5f8;border-color:#e3a3bd}
 </style>
 </head>
 <body>
@@ -3028,7 +3038,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.61';
+const APP_VER = '4.62';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -7693,7 +7703,8 @@ function buildExport(ExcelJS){
 // Ô nạp raw sales của 1 team: thay sales của team đó, ngày dữ liệu riêng, tự trừ sales vào FC của team đó
 const expTeam = () => VIEW.team === 'ALL' ? TEAMS.map(teamName).join(' + ') : teamName(VIEW.team);   // tên team trong file Excel xuất
 function rawCard(t){ const sx = sid(t), multi = TEAMS.length > 1, tm = multi ? ' ' + esc(teamName(t)) : '', n = D.sales.filter(r => (r.team || TEAMS[0]) === t).length, ao = teamAsOf(t);
-  return `<div class="card"><h3>3. Raw sales${tm} (export Power BI)</h3><div class="drop">File export nguyên bản${multi ? ` của team${tm}: chỉ lấy SKU của team${tm}, sales team khác giữ nguyên` : ''}. Tự dò cột theo tên, lưu theo tháng, bỏ dòng Total.<br><input type="file" id="u-s${sx}" accept=".xlsx,.xls,.xlsm"></div>
+  // 4.62: mỗi team 1 màu nền + nhãn team để không nạp nhầm ô (sếp nạp raw WHC nhầm 14/12)
+  return `<div class="card rawc rawc-${esc(String(t).toLowerCase())}"><h3><span class="rawtg">${esc(teamName(t))}</span> 3. Raw sales${tm}</h3><div class="drop">File export Power BI nguyên bản${multi ? ` của team${tm}: chỉ lấy SKU của team${tm}, sales team khác giữ nguyên` : ''}. Tự dò cột theo tên, lưu theo tháng, bỏ dòng Total.<br><input type="file" id="u-s${sx}" accept=".xlsx,.xls,.xlsm"></div>
     <div class="bar" style="margin-top:8px"><label><input type="checkbox" id="u-keep${sx}" checked> Tự trừ sales mới vào FC ${multi ? 'team' + tm : 'của team'}, giữ FC quý từng dòng</label></div>
     <div class="sub" style="margin-top:2px">Sales tháng vượt FC tháng (đơn lên sớm): trừ vào tháng còn lại gần nhất. Tháng chốt thấp hơn FC (đơn trễ): cộng vào tháng còn lại gần nhất. Dòng chưa nhập FC để nguyên; không tính là sửa sau submit. MR thấy dấu tự dời ở dòng được dời.</div><div class="log" id="l-s${sx}">${n ? `Đang có ${nf0.format(n)} dòng (khách × SKU × tháng)${ao ? `, sales đến ${ddmm(ao)}` : ''}.` : 'Chưa có dữ liệu.'}</div></div>`; }
 function missingAccounts(){ const keys = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)), ts = vTeams(); return D.seen.filter(s => ts.includes(s.team || TEAMS[0]) && !keys.has(`${s.cust_code}|${s.sku}`)).sort((a, b) => b.value - a.value); }
