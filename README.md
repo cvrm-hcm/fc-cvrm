@@ -5,6 +5,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.63 (15/12/2026) — báo SKU raw chưa khớp tên
+- Nạp raw: dòng có SKU cùng brand của team nhưng tên khác bảng giá (vd SKU_Name Firialta thật ≠ tên dự kiến trên app) trước bị bỏ qua im lặng; giờ log báo đầu tiên: tên SKU trong raw, số dòng, box, giá trị chưa được tính.
 ## 4.62 (14/12/2026) — ô nạp raw theo màu team
 - Admin → ô Raw sales: CVRM nền xanh + nhãn CVRM, WHC nền hồng + nhãn WHC, để không nạp nhầm ô (14/12 nạp raw WHC sai; FC WHC đã khôi phục về 13:30 bằng fc_history, bản sao trong bak_fc_whc_20261214 / bak_fchist_whc_20261214).
 ## 4.61 (12/12/2026) — rà design, P2 còn lại

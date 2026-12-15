@@ -3038,7 +3038,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.62';
+const APP_VER = '4.63';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -7191,13 +7191,15 @@ async function importSales(file, log, team = TEAMS[0]){
   const skus = teamSkus(team); if (!skus.size) throw new Error(`Chưa có SKU nào của team ${teamName(team)}: chọn Team ${teamName(team)} ở header rồi nạp Bảng giá (bước 1) hoặc danh sách account (bước 2) trước.`);
   const kws = norm(D.settings.exclude_keywords).split(','); const tf = teamInfo(team).team_filter || (team === TEAMS[0] ? D.settings.team_filter : '') || team, tfl = lc(tf);
   const ag = new Map(); const seen = new Map(); const qt = new Map(); const cust = new Map(), trLog = new Map(); let n = 0, skip = 0, maxD = null;
+  // 4.63: SKU cùng brand của team nhưng tên trong raw khác bảng giá (vd Firialta tên dự kiến ≠ SKU_Name thật) → không bỏ qua im lặng, báo trong log
+  const tBr = new Set([...skus].map(brandOf).concat(D.prices.filter(p => (p.team || TEAMS[0]) === team).map(p => norm(p.brand).toUpperCase()))), unk = new Map();
   const dupL = [], dupQk = +D.settings.year * 4 + +D.settings.quarter - 1;   // 4.33: dòng raw để rà đơn trùng (quý FC + quý trước)
   for (let i = f.hi + 1; i < f.rows.length; i++){
     const r = f.rows[i]; const y = num(r[c.y]); const dt = c.date >= 0 ? excelDate(r[c.date]) : null; const mo = c.m >= 0 && num(r[c.m]) ? num(r[c.m]) : (dt ? dt.getMonth() + 1 : 0);
     if (!r[c.code] || !y || !mo){ skip++; continue; } n++;
     if (dt && (!maxD || dt > maxD)) maxD = dt;
     { const cc = norm(r[c.code]); if (cc){ const o = cust.get(cc) || {cust_code: cc}; o.cust_name = norm(r[c.name]) || o.cust_name; if (c.ch >= 0 && r[c.ch]) o.channel = norm(r[c.ch]); if (c.g2 >= 0 && r[c.g2]) o.cust_group = norm(r[c.g2]); if (c.g3 >= 0 && r[c.g3]) o.sector = norm(r[c.g3]); if (AD.cols.length) o.address = AD.of(r) || o.address || ''; cust.set(cc, o); } }   // danh mục khách hàng (mọi SKU)
-    const sku = norm(r[c.sku]); if (!skus.has(sku)) continue;
+    const sku = norm(r[c.sku]); if (!skus.has(sku)){ if (tBr.has(brandOf(sku))){ const u = unk.get(sku) || {n: 0, v: 0, q: 0}; u.n++; u.v += num(r[c.val]); u.q += c.qty >= 0 ? num(r[c.qty]) : 0; unk.set(sku, u); } continue; }
     const code = norm(r[c.code]); const v = num(r[c.val]); const qn = c.qty >= 0 ? num(r[c.qty]) : 0; const k = `${code}|${sku}|${y}|${mo}`; const o = ag.get(k) || [0, 0, 0, 0, null, null, 0]; o[0] += v; o[1] += qn; if (dt && (!o[4] || dt > o[4])) o[4] = dt;
     if (dt && qn > 0){ if (!o[5] || dt < o[5]){ o[5] = dt; o[6] = qn; } else if (+dt === +o[5]) o[6] += qn; }   // 4.39: đơn đầu tháng (ngày + box) → first order
     ag.set(k, o);
@@ -7227,7 +7229,8 @@ async function importSales(file, log, team = TEAMS[0]){
   if (cust.size && (MODE === 'demo' || D.dbv >= 7)){ const list = [...cust.values()].map(o => ({...o, segment: segOf(o.channel, o.cust_group, o.sector)})); const cn = k => list.filter(o => o.segment === k).length, chn = k => list.filter(o => chOfRaw(o, o.segment) === k).length;
     try { await STORE.saveCustomers(list); const nAd = list.filter(o => o.address).length; custTxt = `\nDanh mục khách hàng: ${nf0.format(list.length)} mã. ${AD.cols.length ? `Địa chỉ (cột ${AD.cols.join(' + ')}): ${nf0.format(nAd)} mã.` : 'Raw không có cột địa chỉ (Customer Address / Địa chỉ…): Tra cứu chưa hiện địa chỉ.'} Type: BV công ${cn('gov')} · BV tư ${cn('priv')} · Clinic ${cn('clinic')}. Kênh: Tender ${chn('Tender')} · Self-pay ${chn('Self-pay')} · Clinic ${chn('Clinic')}.`; } catch(e){ custTxt = `\nChưa lưu được danh mục khách hàng: ${e.message}`; } }
   const trTxt = trLog.size ? `\nBán giá trade (đơn giá = giá chương trình ±2%): ${[...trLog].map(([k, q]) => `${k} ${nf0.format(q)} box`).join(' · ')}${MODE === 'cloud' && D.dbv < 15 ? ' · chưa lưu được (database cần bản 15)' : ''}.` : (D.promos || []).length ? '\nChưa thấy dòng nào bán giá trade.' : '';
-  log(`Đọc ${nf0.format(n)} dòng (bỏ ${skip} dòng Total/trống). Lưu ${nf0.format(rows.length)} dòng (khách × SKU × tháng).${maxD ? ` Sales đến ${dmy(maxD)}.` : ''}${trTxt}\nSales team ${tf}: ${[...qt].sort((x, y) => x[0] - y[0]).map(([k, val]) => `${qlabel(Math.floor((k - 1) / 4), (k - 1) % 4 + 1)} ${big(val)}`).join(' · ')}${custTxt}${dupTxt}`);
+  const unkTxt = unk.size ? `\n⚠ SKU trong raw CHƯA KHỚP tên SKU trên app, sales các dòng này CHƯA được tính: ${[...unk].map(([k, u]) => `"${k}" ${u.n} dòng · ${nf0.format(u.q)} box · ${big(u.v)}`).join(' | ')}. Sửa tên SKU trên app cho khớp raw (giữ FC) rồi nạp lại file.` : '';
+  log(`${unkTxt ? unkTxt.slice(1) + '\n' : ''}Đọc ${nf0.format(n)} dòng (bỏ ${skip} dòng Total/trống). Lưu ${nf0.format(rows.length)} dòng (khách × SKU × tháng).${maxD ? ` Sales đến ${dmy(maxD)}.` : ''}${trTxt}\nSales team ${tf}: ${[...qt].sort((x, y) => x[0] - y[0]).map(([k, val]) => `${qlabel(Math.floor((k - 1) / 4), (k - 1) % 4 + 1)} ${big(val)}`).join(' · ')}${custTxt}${dupTxt}`);
 }
 /* Tự trừ sales mới vào FC (giữ FC quý): chụp FC quý (box) từng dòng trước khi nạp raw sales; nạp xong, phần sales
    vượt / thấp hơn FC tháng tự dời sang tháng còn mở để FC quý từng dòng giữ nguyên.
