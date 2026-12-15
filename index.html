@@ -3038,7 +3038,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.63';
+const APP_VER = '4.64';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5214,7 +5214,8 @@ function dashNL(c){
   const drawBV = () => {
     const q = lc(VIEW.nlbQ || ''), S = VIEW.nlbSeg ?? 'all';
     const gs = nlMerge(nlGroups(sel, true)).map(M => ({name: M.name, code: M.mc, codes: M.codes.map(x => x.code), multi: M.multi, rs: M.rs, g: M.g, seg: M.seg}))   // gộp theo merge code
-      .filter(x => (S === 'all' || x.seg === S) && (!q || lc(`${x.name} ${x.codes.join(' ')} ${[...new Set(x.rs.map(r => r.rep_name))].join(' ')}`).includes(q)));
+      .filter(x => (S === 'all' || x.seg === S) && (!q || lc(`${x.name} ${x.codes.join(' ')} ${[...new Set(x.rs.map(r => r.rep_name))].join(' ')}`).includes(q)))
+      .sort((p, q2) => (num(q2.g.act[4]) - num(p.g.act[4])) || (num(q2.g.fcv) - num(p.g.fcv)) || p.name.localeCompare(q2.name));   // 4.64 (user 15/12): nơi có sales lên đầu, sales cao → thấp; chưa có sales thì theo FC; không xếp theo type BV
     const N = VIEW.nlbN || 30, list = gs.slice(0, N), tt = nlAgg(gs.flatMap(x => x.rs));
     const skuCols = skus.length > 1 ? skus : [];   // 1 SKU: cột SKU trùng FC (box) → bỏ (bản 4.17)
     const skuTd = (g, p) => { const v2 = g.sku.get(p.sku); return `<td>${v2 && Math.round(v2.box) ? nf0.format(Math.round(v2.box)) : '<span class="muted">–</span>'}</td>`; };

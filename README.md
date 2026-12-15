@@ -6,6 +6,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.64 (15/12/2026) — New launch By BV xếp theo sales
+- Dashboard → New launch → By BV / phòng khám: xếp Act. QTD cao → thấp (nơi có sales lên đầu), chưa có sales thì theo FC; không còn nhóm theo type BV. Lọc type BV vẫn giữ.
+- Live 15/12: đổi tên SKU Firialta theo raw: FIRIALTA 10MG 2X14'S, FIRIALTA 20MG 2X14'S (prices, mapping, fc_archive; bản sao bak_firialta_sku_20261215).
 ## 4.63 (15/12/2026) — báo SKU raw chưa khớp tên
 - Nạp raw: dòng có SKU cùng brand của team nhưng tên khác bảng giá (vd SKU_Name Firialta thật ≠ tên dự kiến trên app) trước bị bỏ qua im lặng; giờ log báo đầu tiên: tên SKU trong raw, số dòng, box, giá trị chưa được tính.
 ## 4.62 (14/12/2026) — ô nạp raw theo màu team
