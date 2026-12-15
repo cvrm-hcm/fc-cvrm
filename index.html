@@ -2558,8 +2558,13 @@ let NLROWS = [], NLSKU = new Set(), CUST = new Map(), MERGE = new Map(), ACC = n
    (raw: Customer Local Group 2 = Clinic Pharmacy / Clinic Phar Dept) tính giá Self-pay. Clinic = PK, PM mua qua sub-dis. */
 const PCH = ['Tender', 'Self-pay', 'Clinic'], PCH_KEY = {'Tender': 'price_tender', 'Self-pay': 'price_selfpay', 'Clinic': 'price_clinic'};
 let PRICES = new Map();
-function priceCh(code, ch){ if (ch !== 'Clinic') return PCH.includes(ch) ? ch : ''; return /clinic ?phar/i.test(CUST.get(code)?.cust_group || '') ? 'Self-pay' : 'Clinic'; }
-function pchOfCode(code){ const a = ACC.get(code); if (a && a.ch) return priceCh(code, a.ch); const c = CUST.get(code); if (!c) return ''; const t = segOf(c.channel, c.cust_group, c.sector); return t ? priceCh(code, chOfRaw(c, t)) : ''; }
+// Kênh giá (bản 4.13, 4.66 theo bảng giá Firialta 15/12): Hospital (BV, policlinic / PKĐK, NTBV) = Tender / Self-pay; Retail (phòng mạch, IDP, nhà thuốc lẻ / chuỗi) = cột Giá Clinic
+const isRetailPh = c => !!c && (/^pharmacy$/i.test(norm(c.channel)) || /^vn:pharmacy(\s|$)|pharmacy chain|^vn:chain/i.test(norm(c.cust_group)));
+function priceCh(code, ch){ if (ch === 'Self-pay' && isRetailPh(CUST.get(code))) return 'Clinic';
+  if (ch !== 'Clinic') return PCH.includes(ch) ? ch : ''; return /clinic ?phar/i.test(CUST.get(code)?.cust_group || '') ? 'Self-pay' : 'Clinic'; }
+// Mã chưa có trong raw, chưa có kênh: New launch theo type BV MR chọn: phòng khám đa khoa (policlinic) giá Hospital, phòng mạch / PK BS giá Retail
+const pchGuess = m => m.segment === 'clinic' ? (/đa khoa|da khoa|pkđk|pkdk|poli/i.test(nlAscii(m.cust_name || '') + ' ' + (m.cust_name || '')) ? 'Self-pay' : 'Clinic') : m.segment === 'priv' ? 'Self-pay' : '';
+function pchOfCode(code){ const a = ACC.get(code); if (a && a.ch) return priceCh(code, a.ch); const c = CUST.get(code); if (!c){ const m = (D.mapping || []).find(x => x.cust_code === code && x.segment); return m ? pchGuess(m) : ''; } const t = segOf(c.channel, c.cust_group, c.sector); return t ? priceCh(code, chOfRaw(c, t)) : ''; }
 function priceOf(sku, pch){ const p = PRICES.get(sku); if (!p) return undefined; return num(p[PCH_KEY[pch]]) || num(p.price); }   // SKU chưa có trong bảng giá: undefined
 const pchLabel = pc => pc === 'Clinic' ? 'Clinic (PK qua sub-dis)' : pc || 'Giá chung';
 // Giá gợi ý theo raw: giá/box phổ biến nhất (làm tròn 100đ) theo SKU × kênh giá trong quý đang FC + quý trước; base = phổ biến nhất ở BV (Tender + Self-pay)
@@ -2873,7 +2878,7 @@ function build0(){
     r.team = m.team || SKU_TEAM.get(m.sku) || repTeam.get(lc(m.rep_name)) || TEAMS[0]; if (!TEAMS.includes(r.team)) r.team = TEAMS[0]; r.mst = TC[r.team].mst;
     r.nl = NLSKU.has(m.sku); const ac = ACC.get(m.cust_code); r.atype = ac?.type || null; r.chFile = m.channel || null;
     r.channel = ac?.ch || (['Tender', 'Self-pay', 'Clinic'].includes(m.channel) ? m.channel : null); r.chSrc = ac?.ch ? ac.src : r.channel ? 'file' : '';
-    r.pch = priceCh(m.cust_code, r.channel); r.price = priceOf(m.sku, r.pch);   // giá/box theo kênh của account (bản 4.13)
+    r.pch = r.channel ? priceCh(m.cust_code, r.channel) : pchGuess(m); r.price = priceOf(m.sku, r.pch);   // giá/box theo kênh của account (bản 4.13); chưa có kênh → đoán theo type BV (4.66)
     r.promo = promoFor(m.sku, r.channel) || null; r.trOn = MS.map((mo, i) => !!r.promo && r.promo.on[i]);   // chương trình trade theo SKU × kênh (bản 4.22.1)
     r.segment = m.segment || (r.nl ? r.atype || CUST.get(m.cust_code)?.segment : null) || null;
     const mg = MERGE.get(m.cust_code); r.mg = !!mg; r.mc = mg ? mg.merge_code : m.cust_code; r.mn = mg ? mg.merge_name : m.cust_name;
@@ -3047,7 +3052,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.65';
+const APP_VER = '4.66';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
