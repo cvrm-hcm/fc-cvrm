@@ -1734,6 +1734,15 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 .rawc-whc{background:#fbe9f0;border-color:#e3a3bd}
 .rawc-whc .rawtg{background:#a83d6a}
 .rawc-whc .drop{background:#fef5f8;border-color:#e3a3bd}
+
+/* 4.65: New launch Cả team trên điện thoại: BV thu gọn */
+.mcards.ntcol .nlacc:not(.open)>:not(.acc-h){display:none}
+.mcards.ntcol .nlacc>.nlh{cursor:pointer;position:relative;padding-left:28px}
+.mcards.ntcol .nlacc>.nlh::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink2);border-bottom:1.5px solid var(--ink2);transform:translateY(-70%) rotate(-45deg);transition:transform .15s}
+.mcards.ntcol .nlacc.open>.nlh::before{transform:translateY(-50%) rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.mcards.ntcol .nlacc>.nlh::before{transition:none}}
+
+.nlt tr[data-nl]>td:nth-child(3){white-space:normal;min-width:150px;max-width:230px;font-size:12px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -3038,7 +3047,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.64';
+const APP_VER = '4.65';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4992,23 +5001,33 @@ const nlChip = x => { const c = x.rs[0].channel; return c ? `<span class="chip l
 
 /* ---------- FC Input → New launch ---------- */
 function nlView(c){
-  const {v, rep, team, isOwner, acts, notes, withRows} = c, mob = MOBILE(), ts = c.ts, shared = !!c.shared, tm = team || shared;
+  const {v, rep, team, isOwner, acts, withRows} = c, mob = MOBILE(), ts = c.ts, shared = !!c.shared, tm = team || shared;
+  // 4.65 (user 15/12): Cả team giống In-market: 1 dòng = account × SKU (cộng mọi MR), admin nhập box cả account, app tự chia theo ratio; lọc Địa bàn từng MR (full account, số mọi MR)
+  const lm = shared || team; let notes = c.notes || '';
   const skus = nlSkus(ts), canRow = r => shared ? canEditRow(r) : isAdmin() || (!team && canEdit(r.rep_name));
   const canAcc = !shared && (isAdmin() || (!team && canEdit(rep)));   // thêm BV, đổi kênh, xoá BV
   // Địa bàn chung (bản 4.18): dòng New launch của mình có MR khác cùng phụ trách + dòng của đồng nghiệp ở đó
-  const all = shared ? (() => { const mineSh = NLROWS.filter(r => r.shared && r.rep_name === rep), ks = new Set(mineSh.map(r => r.cust_code + '|' + r.sku));
-      return mineSh.concat(CO_ROWS.filter(r => r.nl && ks.has(r.cust_code + '|' + r.sku))); })() : NLROWS.filter(r => team || r.rep_name === rep), brands = [...new Set(all.map(r => r.brand))].sort();
+  let all = shared ? (() => { const mineSh = NLROWS.filter(r => r.shared && r.rep_name === rep), ks = new Set(mineSh.map(r => r.cust_code + '|' + r.sku));
+      return mineSh.concat(CO_ROWS.filter(r => r.nl && ks.has(r.cust_code + '|' + r.sku))); })() : NLROWS.filter(r => team || r.rep_name === rep);
+  const terrReps = team ? [...new Set(all.map(r => r.rep_name))].sort((a, b) => a.localeCompare(b)) : [];
+  if (team && VIEW.fcTerr && !terrReps.includes(VIEW.fcTerr)) VIEW.fcTerr = '';
+  if (team && VIEW.fcTerr){ const ks = new Set(all.filter(r => r.rep_name === VIEW.fcTerr).map(r => r.cust_code + '|' + r.sku)); all = all.filter(r => ks.has(r.cust_code + '|' + r.sku)); }
+  const brands = [...new Set(all.map(r => r.brand))].sort();
   if (VIEW.nlBrand && !brands.includes(VIEW.nlBrand)) VIEW.nlBrand = '';
   const q = lc(VIEW.nlQ || ''), S = VIEW.nlSeg ?? 'all';
   const rows = all.filter(r => (!VIEW.nlBrand || r.brand === VIEW.nlBrand) && (S === 'all' || (S === 'self' ? r.self_add : (r.segment || '') === S)) && (!q || lc(`${r.cust_name} ${r.cust_code} ${r.sku}${tm ? ' ' + r.rep_name : ''}`).includes(q)));
   const LINES = new Map(); NL_VIEW = {rows, rep, team, all, shared, lines: LINES};
   const mn = MS.map(m => mlabel(D.settings.year, m)), groups = nlGroups(rows, tm), mgs = nlMerge(groups);
+  if (team) mgs.sort((x, y) => num(y.g.act[4]) - num(x.g.act[4]) || y.g.fcv - x.g.fcv || y.g.box - x.g.box || y.sz - x.sz || x.name.localeCompare(y.name));   // 4.65: Cả team xếp nơi có sales trước (như Dashboard New launch), không chia khối theo type BV
   const cntSt = k => withRows.filter(x => repStatus(x) === k).length;
   const teamChip = `<span class="chip sb">${cntSt('submitted') + cntSt('approved')}/${withRows.length} MR đã nộp${APPR() ? ` · ${cntSt('approved')} đã duyệt` : ''}</span>`;
   const editableAny = shared ? all.some(canEditRow) : team ? isAdmin() : canEdit(rep);
   const shSw = shToggle(shared, c.shN);
-  const saveInd = `<span class="save-ind" id="saveind">${shared && editableAny ? 'Nhập box cả account · tự chia theo ratio' : editableAny ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
+  const saveInd = `<span class="save-ind" id="saveind">${lm && editableAny ? 'Nhập box cả account · tự chia theo ratio' : team ? 'Chỉ xem · cộng cả team' : editableAny ? (mob ? 'Nhập box · tự lưu' : 'Nhập box · tự lưu · Enter / ↓ xuống dòng dưới') : 'Chỉ xem'}</span>`;
   const addBtn = id => canAcc && skus.length ? `<button class="btn${id === 'nl-add2' ? ' pri' : ''}" id="${id}">${ico('plus')} Thêm BV / phòng khám</button>` : '';
+  if (team && isAdmin() && all.length) notes += `<div class="note">Cả team: mỗi dòng là BV × SKU cộng mọi MR. Nhập box cả account, app tự chia cho từng MR theo ratio (cột MR · ratio), ai lưu sau thì số đó được dùng. Thêm / xoá BV, đổi type BV áp cho mọi MR của BV đó.</div>`;
+  if (team && VIEW.fcTerr){ const me = VIEW.fcTerr, a1 = nlAgg(all), mine = nlAgg(all.filter(r => r.rep_name === me)), nM = new Set(all.map(r => r.rep_name)).size;
+    notes += `<div class="note terrn">${ico('user')} <span>Địa bàn ${esc(me)} ở Cả team là số <b>cả account</b>${nM > 1 ? ` (cộng ${nM} MR cùng phụ trách)` : ''}: FC ${trU(a1.fcv)} · ${nf0.format(Math.round(a1.box))} box · Act. QTD ${trU(a1.act[4])}. <b>Phần của ${esc(me)} theo ratio</b>: FC ${trU(mine.fcv)} · ${nf0.format(Math.round(mine.box))} box · Act. QTD ${trU(mine.act[4])} = số ở màn hình <a href="#" data-open="${esc(me)}">FC của ${esc(me)}</a>.</span></div>`; }
   v.innerHTML = `
     <div class="bar filters fchead">${canSeeAll() ? `<label class="fl wide">MR <select id="f-rep"><option value="${TEAM}" ${team ? 'selected' : ''}>Cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === rep ? 'selected' : ''}>${stMark(r)}${esc(r)}</option>`).join('')}</select></label>` : ''}
       <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${c.modeSw}${shSw}<span class="grow"></span>${shared ? '' : team ? teamChip : `<span class="stchips">${statusChip(rep)}${wkMineChip(rep)}</span>`} ${mob ? '' : acts.join(' ')}</div>
@@ -5017,6 +5036,7 @@ function nlView(c){
     <details class="card nlcmd" ${(VIEW.nlCmOpen ?? !MOBILE()) ? 'open' : ''}><summary>Xem theo kênh × tháng</summary><div id="nl-cm">${nlChMonthHtml(all, 'nl-cm')}</div></details>
     <div class="bar filters fbar nlbar"><input type="search" id="nl-q" placeholder="Tìm BV, mã KH${tm ? ', MR' : ''}" value="${esc(VIEW.nlQ || '')}" style="flex:1 1 180px">
       <select id="nl-seg" aria-label="Type BV"><option value="all">Tất cả type BV</option>${SEGS.map(([k, l, d]) => `<option value="${k}" ${S === k ? 'selected' : ''}>${l} · ${d}</option>`).join('')}${all.some(r => !r.segment) || S === '' ? `<option value="" ${S === '' ? 'selected' : ''}>Chưa chọn type</option>` : ''}${all.some(r => r.self_add) || S === 'self' ? `<option value="self" ${S === 'self' ? 'selected' : ''}>Địa bàn tự add (${new Set(all.filter(r => r.self_add).map(r => r.cust_code)).size})</option>` : ''}</select>
+      ${team ? `<select id="nl-terr" aria-label="Địa bàn"><option value="">Địa bàn: cả team</option>${terrReps.map(r => `<option value="${esc(r)}" ${r === VIEW.fcTerr ? 'selected' : ''}>Địa bàn ${esc(r)}</option>`).join('')}</select>` : ''}
       ${brands.length > 1 ? `<select id="nl-b" aria-label="Brand"><option value="">Tất cả brand</option>${brands.map(b => `<option ${b === VIEW.nlBrand ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
       ${addBtn('nl-add')}${addedOn() ? '<button class="btn" id="nl-added" data-tip="Xem lại BV / phòng khám đã add, gỡ dòng điền nhầm">' + ico('list') + '<span class="dt"> Đã add</span></button>' : ''}<span class="grow"></span>${mob && acts.length === 1 ? '' : saveInd}</div>
     <div id="fc-body" class="nlbody"></div>${mob && acts.length ? `<div class="mact">${acts.length === 1 ? saveInd + '<span class="grow"></span>' : ''}${acts.join(' ')}</div>` : ''}
@@ -5043,45 +5063,51 @@ function nlView(c){
     const box = `<input class="box" inputmode="numeric" data-nk="${esc(L.k)}" data-i="${i}" value="${has ? L.rows.reduce((s2, r) => s2 + num(pick(r)), 0) : ''}" ${ed ? '' : 'disabled'} data-tip="${esc(ed ? `${mn[i]}: box cả account${st === 'current' ? ` từ ${k0.nextDM}` : ''}, app chia theo ratio` : 'FC của 1 MR đã duyệt / kỳ đã khoá: chỉ xem')}" aria-label="${esc(`${r0.cust_name} · ${nlSku(r0.sku)} · ${mn[i]}`)}">`;
     return st === 'current' ? `<span class="cur"><span class="pre" data-tip="${esc(`Đơn cả account đã lên đến ${k0.asofDM}: ${nf0.format(mtd)} box`)}">${mtd ? nf0.format(mtd) + '+' : ''}</span>${box}</span>` : box; };
   const lMine = L => L.rows.find(r => r.rep_name === ME.rep_name) || L.rows[0];
-  const lTr = L => { const g = nlAgg(L.rows); return `<tr data-nl="${esc(L.k)}"><td class="l stick">&nbsp;&nbsp;${skuLbl(L.rows[0])}</td><td></td><td class="l sub">${lMRs(L)}</td>${[0, 1, 2].map(i => `<td class="in">${lIn(L, i)}</td>`).join('')}<td data-lbox="${esc(L.k)}">${g.box ? nf0.format(Math.round(g.box)) : '–'}</td><td data-lfcv="${esc(L.k)}">${trU(g.fcv)}</td><td class="act">${trU(g.act[4])}</td><td class="in l">${noteInp(lMine(L))}</td>${canAcc ? '<td></td>' : ''}</tr>`; };
+  const lTr = L => { const g = nlAgg(L.rows); return `<tr data-nl="${esc(L.k)}"><td class="l stick">&nbsp;&nbsp;${skuLbl(L.rows[0])}</td><td></td><td class="l sub">${lMRs(L)}</td>${[0, 1, 2].map(i => `<td class="in">${lIn(L, i)}</td>`).join('')}<td data-lbox="${esc(L.k)}">${g.box ? nf0.format(Math.round(g.box)) : '–'}</td><td data-lfcv="${esc(L.k)}">${trU(g.fcv)}</td><td class="act">${trU(g.act[4])}</td><td class="in l">${team ? `<span class="nt">${teamNt(L)}</span>` : noteInp(lMine(L))}</td>${canAcc ? '<td></td>' : ''}</tr>`; };
   const lCard = L => { const g = nlAgg(L.rows); return `<div class="sku" data-nl="${esc(L.k)}"><div class="n">${skuLbl(L.rows[0])} <span class="sub">· ${lMRs(L)}</span></div><div class="meta"><span>QTD: ${trU(g.act[4])}</span><span>FC: <b data-lbox="${esc(L.k)}">${g.box ? nf0.format(Math.round(g.box)) : '–'}</b> box · <b data-lfcv="${esc(L.k)}">${trU(g.fcv)}</b></span></div>
-        <div class="ins">${[0, 1, 2].map(i => `<div><label>${mn[i]} <span>${mLbl(ck(L.rows[0]), i)}</span></label>${lIn(L, i)}</div>`).join('')}</div>${noteInp(lMine(L))}</div>`; };
+        <div class="ins">${[0, 1, 2].map(i => `<div><label>${mn[i]} <span>${mLbl(ck(L.rows[0]), i)}</span></label>${lIn(L, i)}</div>`).join('')}</div>${team ? (teamNt(L) ? `<div class="sub nt">${teamNt(L)}</div>` : '') : noteInp(lMine(L))}</div>`; };
   const a0 = nlAgg(rows), nAcc = mgs.length;
   if (!all.length) body.innerHTML = `<div class="card nlempty"><div class="nle-t">Chưa có BV / phòng khám nào cho ${esc(nlBrands(ts))}</div><div class="sub">${team ? 'Chưa MR nào thêm BV. ' : ''}Thêm các BV, phòng khám ${team ? 'MR' : 'bạn'} dự kiến có đơn trong ${P[4].label}, rồi nhập FC theo box. Chưa có target nên FC không tính %Ach.</div>${addBtn('nl-add2')}</div>`;
   else if (!rows.length) body.innerHTML = '<div class="card sub">Không có BV nào theo bộ lọc này.</div>';
   else if (mob){
     const card = (x, sub) => `<div class="acc nlacc${sub ? ' nlsub' : ''}" data-nacc="${esc(x.code)}">
       <div class="acc-h nlh"><span class="nlh-n">${sub ? '↳ ' : ''}<span data-tip="${esc(codeKind(x.code))} ${esc(codeVis(x.code))}">${esc(x.name)}</span>${saChip(x.rs.find(r => r.self_add))}${mrN(x) ? `<span class="sub">${mrN(x).replace(' · ', '')}</span>` : ''}</span><span class="nlh-v"><span><b data-nag="fcv">${trU(x.g.fcv)}</b></span><span class="sub"><span data-nag="box">${nf0.format(Math.round(x.g.box))}</span> box</span></span><span class="nlh-c">${sub ? nlChip(x) : ''}${segCell(x)}${rmBtn(x)}</span></div>
-      ${shared ? lineOf(x.rs).map(lCard).join('') : x.rs.map(r => `<div class="sku"><div class="n">${skuLbl(r)}${team ? ` <span class="sub">· ${esc(r.rep_name)}</span>` : ''}</div><div class="meta"><span>QTD: ${trU(r.act[4])}</span><span>FC: <b data-fbox="${r.id}">${nlBox(r)}</b> box · <b data-fcv="${r.id}">${trU(r.fcv)}</b></span></div>
+      ${lm ? lineOf(x.rs).map(lCard).join('') : x.rs.map(r => `<div class="sku"><div class="n">${skuLbl(r)}${team ? ` <span class="sub">· ${esc(r.rep_name)}</span>` : ''}</div><div class="meta"><span>QTD: ${trU(r.act[4])}</span><span>FC: <b data-fbox="${r.id}">${nlBox(r)}</b> box · <b data-fcv="${r.id}">${trU(r.fcv)}</b></span></div>
         <div class="ins">${[0, 1, 2].map(i => `<div><label>${mn[i]} <span>${mLbl(ck(r), i)}</span></label>${inp(r, i)}</div>`).join('')}</div>${noteInp(r)}${rowPeerNotes(r)}</div>`).join('')}</div>`;
-    body.innerHTML = `<div class="mstot"><b>Subtotal</b><span class="sub">${nAcc} BV</span><span>FC <b data-nst="fcv">${nlBig(a0.fcv)}</b></span><span><b data-nst="box">${nf0.format(Math.round(a0.box))}</b> box</span></div><div class="mcards">${mgs.map((M, gi) => `${gi && mgs[gi - 1].seg === M.seg ? '' : `<div class="nlsegm ${M.seg || 'none'}">${esc(M.seg ? segName(M.seg) + ' · ' + segLong(M.seg) : 'Chưa chọn type')} <span class="sub">· ${mgs.filter(y => y.seg === M.seg).length} BV</span></div>`}${M.multi
+    body.innerHTML = `<div class="mstot"><b>Subtotal</b><span class="sub">${nAcc} BV</span><span>FC <b data-nst="fcv">${nlBig(a0.fcv)}</b></span><span><b data-nst="box">${nf0.format(Math.round(a0.box))}</b> box</span></div><div class="mcards${team ? ' ntcol' : ''}">${mgs.map((M, gi) => `${gi && mgs[gi - 1].seg === M.seg ? '' : `<div class="nlsegm ${M.seg || 'none'}">${esc(M.seg ? segName(M.seg) + ' · ' + segLong(M.seg) : 'Chưa chọn type')} <span class="sub">· ${mgs.filter(y => y.seg === M.seg).length} BV</span></div>`}${M.multi
       ? `<div class="nlmgm" data-nmg="${esc(M.mc)}"><div class="nlmg-h"><span>${esc(M.name)}</span><span><b data-nag="fcv">${trU(M.g.fcv)}</b> · <span data-nag="box">${nf0.format(Math.round(M.g.box))}</span> box</span></div>${M.codes.map(x => card(x, true)).join('')}</div>`
       : card(M.codes[0], false)}`).join('')}</div>`;
   } else {
     const cols = 8 + (tm ? 1 : 0) + (canAcc ? 1 : 0);
-    const head = `<tr><th class="l stick">BV / phòng khám · SKU</th><th class="l">Type BV</th>${tm ? `<th class="l">MR${shared ? ' · ratio' : ''}</th>` : ''}${mn.map((x, i) => `<th class="${MST[i] === 'closed' ? 'closed' : ''}">${mHead(i)}</th>`).join('')}<th>FC (box)</th><th>FC</th><th data-tip="Act. từ đầu quý đến ngày dữ liệu">Act. QTD</th><th class="l">Note</th>${canAcc ? '<th></th>' : ''}</tr>`;
+    const head = `<tr><th class="l stick">BV / phòng khám · SKU</th><th class="l">Type BV</th>${tm ? `<th class="l">MR${lm ? ' · ratio' : ''}</th>` : ''}${mn.map((x, i) => `<th class="${MST[i] === 'closed' ? 'closed' : ''}">${mHead(i)}</th>`).join('')}<th>FC (box)</th><th>FC</th><th data-tip="Act. từ đầu quý đến ngày dữ liệu">Act. QTD</th><th class="l">Note</th>${canAcc ? '<th></th>' : ''}</tr>`;
     const mSum = (a, i) => { const v2 = Math.round(a.boxM[i]); return v2 ? nf0.format(v2) : '–'; };
     const stot = `<tr class="stot"><td class="l stick">Subtotal <span class="sub">· ${nAcc} BV</span></td><td></td>${tm ? '<td></td>' : ''}${[0, 1, 2].map(i => `<td data-nsm="${i}">${mSum(a0, i)}</td>`).join('')}<td data-nst="box">${nf0.format(Math.round(a0.box))}</td><td data-nst="fcv">${trU(a0.fcv)}</td><td>${trU(a0.act[4])}</td><td class="l sub">${a0.accFC.size}/${nAcc} BV có FC</td>${canAcc ? '<td></td>' : ''}</tr>`;
     let html = '';
     let segPrev = null;
     for (const M of mgs){
-      if (M.seg !== segPrev){ segPrev = M.seg; const gs = mgs.filter(y => y.seg === M.seg), sa = nlAgg(gs.flatMap(y => y.rs)); html += `<tr class="nlsegh ${M.seg || 'none'}"><td class="l stick" colspan="${cols}">${esc(M.seg ? segName(M.seg) + ' · ' + segLong(M.seg) : 'Chưa chọn type')} <span class="sub">· ${gs.length} BV · FC ${nlBig(sa.fcv)} · ${nf0.format(Math.round(sa.box))} box</span></td></tr>`; }
+      if (!team && M.seg !== segPrev){ segPrev = M.seg; const gs = mgs.filter(y => y.seg === M.seg), sa = nlAgg(gs.flatMap(y => y.rs)); html += `<tr class="nlsegh ${M.seg || 'none'}"><td class="l stick" colspan="${cols}">${esc(M.seg ? segName(M.seg) + ' · ' + segLong(M.seg) : 'Chưa chọn type')} <span class="sub">· ${gs.length} BV · FC ${nlBig(sa.fcv)} · ${nf0.format(Math.round(sa.box))} box</span></td></tr>`; }
       if (M.multi) html += `<tr class="mg" data-nmg="${esc(M.mc)}"><td class="l stick">${esc(M.name)}${mrN(M) ? `<span class="sub">${mrN(M)}</span>` : ''}</td><td></td>${tm ? '<td></td>' : ''}${[0, 1, 2].map(i => `<td data-nam="${i}">${mSum(M.g, i)}</td>`).join('')}<td data-nag="box">${nf0.format(Math.round(M.g.box))}</td><td data-nag="fcv">${trU(M.g.fcv)}</td><td>${trU(M.g.act[4])}</td><td></td>${canAcc ? '<td></td>' : ''}</tr>`;
      for (const x of M.codes){
       html += `<tr class="acc${M.multi ? ' mcode' : ''}" data-nacc="${esc(x.code)}"><td class="l stick">${M.multi ? '<span class="mgi">↳</span>' : ''}<span data-tip="${esc(codeKind(x.code))} ${esc(codeVis(x.code))}">${esc(x.name)}</span> ${saChip(x.rs.find(r => r.self_add))}${mrN(x) ? ` <span class="sub">${mrN(x)}</span>` : ''} ${M.multi ? nlChip(x) : ''}</td><td class="l">${segCell(x)}</td>${tm ? '<td></td>' : ''}${[0, 1, 2].map(i => `<td data-nam="${i}">${mSum(x.g, i)}</td>`).join('')}<td data-nag="box">${nf0.format(Math.round(x.g.box))}</td><td data-nag="fcv">${trU(x.g.fcv)}</td><td>${trU(x.g.act[4])}</td><td></td>${canAcc ? `<td>${rmBtn(x)}</td>` : ''}</tr>`;
-      if (shared){ for (const L of lineOf(x.rs)) html += lTr(L); continue; }
+      if (lm){ for (const L of lineOf(x.rs)) html += lTr(L); continue; }
       for (const r of x.rs) html += `<tr><td class="l stick">&nbsp;&nbsp;${skuLbl(r)}</td><td></td>${team ? `<td class="l sub">${esc(r.rep_name)}</td>` : ''}${[0, 1, 2].map(i => `<td class="in">${inp(r, i)}</td>`).join('')}<td data-fbox="${r.id}">${nlBox(r)}</td><td data-fcv="${r.id}">${trU(r.fcv)}</td><td class="act">${trU(r.act[4])}</td><td class="in l">${noteInp(r)}${rowPeerNotes(r)}</td>${canAcc ? '<td></td>' : ''}</tr>`;
      }
     }
     body.innerHTML = `<div class="tw"><table class="t nlt" data-cols="${cols}"><thead>${head}${stot}</thead><tbody>${html}</tbody></table></div>`;
     fixStot($('table.t', body));
   }
+  // 4.65: Cả team trên điện thoại: BV thu gọn 1 dòng, chạm tên để mở SKU (như In-market)
+  if (mob && team){ const op = VIEW.nlTeamOpen || (VIEW.nlTeamOpen = new Set());
+    $$('.mcards.ntcol .nlacc', body).forEach(a2 => { if (op.has(a2.dataset.nacc)) a2.classList.add('open'); const h = a2.querySelector('.nlh'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', a2.classList.contains('open') ? 'true' : 'false'); });
+    body.addEventListener('click', e => { const h = e.target.closest('.mcards.ntcol .nlacc > .nlh'); if (!h || e.target.closest('select, button, a, input')) return; const a2 = h.parentElement, on = a2.classList.toggle('open'); h.setAttribute('aria-expanded', on ? 'true' : 'false'); on ? op.add(a2.dataset.nacc) : op.delete(a2.dataset.nacc); });
+    body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.mcards.ntcol .nlh')){ e.preventDefault(); e.target.click(); } }); }
   // Sự kiện
   $('#f-rep') && ($('#f-rep').onchange = e => { VIEW.fcRep = e.target.value; viewFC(); });
   $$('[data-fm]', v).forEach(b => b.onclick = () => { VIEW.fcMode = b.dataset.fm; lsSet('fcapp_mode', VIEW.fcMode); viewFC(); });
   let qt; $('#nl-q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { VIEW.nlQ = e.target.value; viewFC(); const q2 = $('#nl-q'); q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }, 350); };
   $('#nl-seg').onchange = e => { VIEW.nlSeg = e.target.value; viewFC(); };
   $('#nl-b') && ($('#nl-b').onchange = e => { VIEW.nlBrand = e.target.value; viewFC(); });
+  $('#nl-terr') && ($('#nl-terr').onchange = e => { VIEW.fcTerr = e.target.value; viewFC(); });
   ['#nl-add', '#nl-add2'].forEach(id => $(id) && ($(id).onclick = () => nlAddDialog(rep, team)));
   $('#nl-added') && ($('#nl-added').onclick = () => addedDialog(team ? '' : rep));
   $('#submit') && ($('#submit').onclick = () => submitFlow(rep));

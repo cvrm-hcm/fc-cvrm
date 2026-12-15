@@ -7,6 +7,12 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.65 (15/12/2026) — FC Input New launch Cả team như In-market
+- Cả team (admin): mỗi dòng = BV × SKU cộng mọi MR, cột MR · ratio; admin nhập box cả account, app tự chia cho từng MR theo ratio (ai lưu sau thắng). RFFM chỉ xem.
+- Lọc "Địa bàn <MR>": hiện full account MR đó phụ trách, số của mọi MR, kèm dòng so số cả account với phần của MR theo ratio.
+- Cả team xếp BV có sales trước (Act. QTD → FC), không chia khối theo type BV. Note: hiện ghi chú của từng MR (chỉ xem).
+- Điện thoại, Cả team: BV thu gọn 1 dòng, chạm để mở SKU.
 ## 4.64 (15/12/2026) — New launch By BV xếp theo sales
 - Dashboard → New launch → By BV / phòng khám: xếp Act. QTD cao → thấp (nơi có sales lên đầu), chưa có sales thì theo FC; không còn nhóm theo type BV. Lọc type BV vẫn giữ.
 - Live 15/12: đổi tên SKU Firialta theo raw: FIRIALTA 10MG 2X14'S, FIRIALTA 20MG 2X14'S (prices, mapping, fc_archive; bản sao bak_firialta_sku_20261215).
