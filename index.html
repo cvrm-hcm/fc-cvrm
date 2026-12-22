@@ -1746,6 +1746,8 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 
 /* 4.69: hộp lệch ratio trên điện thoại: nút dài xuống dòng, không bị cắt */
 @media (max-width:760px){.rtacts{flex-direction:column;align-items:stretch}.rtacts .btn{white-space:normal;height:auto;min-height:44px;flex:0 0 auto;width:100%;line-height:1.35;text-align:center}}
+.pkl{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px;max-height:300px;overflow:auto}.pkb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:44px;padding:8px 10px;border:1px solid #d5dbe6;border-radius:10px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:0 0 auto}.pkb:hover,.pkb:focus-visible{border-color:#24478f;background:#f5f8ff}.pkb b{font-weight:600;color:#1b2437;overflow-wrap:anywhere}.pkm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lk-co{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3057,7 +3059,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.71';
+const APP_VER = '4.72';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4037,32 +4039,36 @@ const selfCols = (v, rep) => selfOn() ? {self_add: isSelfAdd(rep), ...(v.address
 function saTip(x){ const w = memName(x.added_by); return `MR tự add trên app${w ? ' · ' + w : ''}${x.added_at ? ' · ' + ddmm(x.added_at) : ''}${x.cust_code ? ` · ${codeKind(x.cust_code)} ${codeVis(x.cust_code)}` : ''}${x.address ? '\nĐịa chỉ: ' + x.address : ''}`; }
 const saChip = x => x && x.self_add ? `<span class="chip sa" data-tip="${esc(saTip(x))}">tự add</span>` : '';
 // Ô Code + Tên PK / BV (+ địa chỉ) dùng chung cho Thêm BV (New launch) và Đề xuất account
-function accFieldsHtml(p, o = {}){
-  return `<label class="sub" for="${p}-code">Code <span class="muted">· mã KH, chưa có mã thì SĐT phòng khám / BS</span></label>
+function accFieldsHtml(p, o = {}){   // 4.72: tên đứng đầu, gõ tên → bấm chọn account có sẵn, code tự điền
+  return `<label class="sub" for="${p}-name">Tên PK / BV <span class="muted">· gõ tên rồi bấm chọn, code tự điền</span></label>
+    <input id="${p}-name" autocomplete="off" placeholder="vd: Hồng Bàng, PK BS Lan" value="${esc(o.name || '')}">
+    <div class="own sub" id="${p}-own" aria-live="polite"></div>
+    <label class="sub" for="${p}-code">Code <span class="muted">· mã KH, chưa có mã thì SĐT phòng khám / BS</span></label>
     <input id="${p}-code" list="${p}-codes" autocomplete="off" placeholder="vd: 30190512 hoặc 0903 456 789" value="${esc(o.code || '')}"><datalist id="${p}-codes"></datalist>
-    <label class="sub" for="${p}-name">Tên PK / BV</label>
-    <input id="${p}-name" autocomplete="off" placeholder="vd: PK Tim mạch BS Lan" value="${esc(o.name || '')}">
     ${selfOn() ? `<label class="sub" for="${p}-addr">Địa chỉ <span class="muted">· không bắt buộc, giúp đồng đội tra cứu</span></label>
-    <input id="${p}-addr" autocomplete="off" placeholder="Số nhà, đường, quận" value="${esc(o.address || '')}">` : ''}
-    <div class="own sub" id="${p}-own" aria-live="polite"></div>`;
+    <input id="${p}-addr" autocomplete="off" placeholder="Số nhà, đường, quận" value="${esc(o.address || '')}">` : ''}`;
 }
 function accFields(bg, p, o = {}){
   const $c = $(`#${p}-code`, bg), $n = $(`#${p}-name`, bg), $a = $(`#${p}-addr`, bg), own = $(`#${p}-own`, bg), dl = $(`#${p}-codes`, bg);
   const known = new Map(); CUST.forEach((c, code) => { if (c.cust_name) known.set(code, c.cust_name); }); D.mapping.forEach(m => { if (m.cust_name && !known.has(m.cust_code)) known.set(m.cust_code, m.cust_name); }); (D.seen || []).forEach(x => { if (x.cust_name && !known.has(x.cust_code)) known.set(x.cust_code, x.cust_name); });
   const fill = () => { const q = fold($c.value); dl.innerHTML = [...known].filter(([c, n]) => !q || lc(c).startsWith(q) || fold(n).includes(q)).slice(0, 300).map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join(''); };
   STORE.customerNames().then(list => { list.forEach(([c, n]) => { if (n && !known.has(c)) known.set(c, n); }); fill(); }).catch(() => {});
-  let autoName = '', seq = 0, tm = null, last = null;
+  let autoName = '', autoCode = '', autoAddr = '', seq = 0, tm = null, last = [];
   const read = () => { const raw = norm($c.value), m = raw.match(/^(\S+)\s+·\s+/), r0 = m && known.has(m[1]) ? m[1] : raw, ph = phoneNorm(r0);
     const code = known.has(r0) ? r0 : isPhone(ph) ? ph : r0;
     return {code, name: norm($n.value), address: $a ? norm($a.value) : '', known: known.has(code), phone: isPhone(code)}; };
   const ownTxt = x => x.reps.map(r => `<span class="chip own${r.rep === o.rep ? ' me' : ''}" data-tip="${esc(`${r.brands || ''}${r.n ? ` · ${r.n} SKU` : ''}${r.direct ? '' : ' · qua account gộp'}${r.prop ? ' · đang đề xuất' : ''}${r.self ? ' · tự add' + (r.by ? ' bởi ' + r.by : '') : ''}`)}">${esc(r.rep)}${r.team && TEAMS.length > 1 ? ' · ' + esc(r.team) : ''}</span>`).join(' ');
+  const pickList = (v, res, head) => { const L = res.slice(0, 6);
+    return `${head}<div class="pkl">${L.map(x => `<button type="button" class="pkb" data-pk="${esc(x.cust_code)}"><b>${esc(x.cust_name || x.cust_code)}</b><span class="pkm"><span class="chip cd">${esc(codeVis(x.cust_code))}</span>${x.reps.length ? ownTxt(x) : '<span class="ow ok">Chưa ai phụ trách</span>'}</span>${(x.alt || []).length ? `<span class="pkm muted">Tên khác: ${esc(x.alt[0])}</span>` : ''}</button>`).join('')}</div>${res.length > 6 ? `<span class="muted">Còn ${res.length >= 30 ? 'nhiều' : res.length - 6} kết quả, gõ thêm để lọc.</span>` : ''}`; };
   const show = (v, res) => { const hit = res.find(x => x.cust_code === v.code) || res.find(x => v.phone && codeKey(x.cust_code) === codeKey(v.code));
+    if (hit){ if (hit.cust_code !== v.code){ $c.value = hit.cust_code; v = {...v, code: hit.cust_code}; } known.set(hit.cust_code, hit.cust_name || hit.cust_code); }   // gõ SĐT có số 0 mà raw lưu không có 0: dùng đúng code trong raw
     if (hit && !v.name){ $n.value = hit.cust_name || ''; autoName = $n.value; }
-    if (hit && $a && !$a.value && hit.address) $a.value = hit.address;
+    if (hit && $a && !$a.value && hit.address){ $a.value = hit.address; autoAddr = hit.address; }
     if (hit && hit.reps.length) own.innerHTML = `<span class="ow warn">${ico('alert')} ${esc(hit.cust_name || v.code)} đã có người phụ trách:</span> ${ownTxt(hit)}${hit.reps.some(r => r.rep === o.rep) ? '' : '<br>Vẫn thêm được nếu bạn cùng phụ trách (địa bàn chung).'}`;
     else if (hit) own.innerHTML = `<span class="ow ok">${ico('check')} Có trong danh mục, chưa ai phụ trách.</span>${hit.address ? ` <span class="muted">${esc(hit.address)}</span>` : ''}`;
-    else { const sim = v.name.length >= 3 ? res.filter(x => x.reps.length).slice(0, 3) : [];
-      own.innerHTML = `<span class="ow ok">${ico('check')} ${v.phone ? 'SĐT' : 'Code'} mới, chưa ai phụ trách.</span>${sim.length ? `<br><span class="ow warn">Tên gần giống:</span> ${sim.map(x => `${esc(x.cust_name)} <span class="muted">(${esc(codeVis(x.cust_code))})</span> ${ownTxt(x)}`).join(' · ')}` : ''}`; }
+    else { const digits = v.phone || /^\d{5,}$/.test(v.code), nw = `<span class="ow ok">${ico('check')} ${v.phone ? 'SĐT' : 'Code'} mới, chưa ai phụ trách.</span>`;
+      own.innerHTML = res.length ? pickList(v, res, digits ? nw + '<br><span class="ow warn">Có tên gần giống, bấm để dùng account có sẵn:</span>' : '<span class="muted">Bấm chọn account:</span>')
+        : digits ? nw : `<span class="muted">Chưa có “${esc(v.name || v.code)}” trong danh mục TPHCM. Nhập code hoặc SĐT phòng khám / BS để thêm mới.</span>`; }
     if (o.onHit) o.onHit(hit, v); };
   const check = () => { clearTimeout(tm); tm = setTimeout(async () => { const v = read(), q = v.code || v.name; if ((v.code || '').length < 3 && v.name.length < 3){ own.innerHTML = ''; return; }
     if (v.known && !norm($n.value)){ $n.value = known.get(v.code); autoName = $n.value; }
@@ -4070,10 +4076,12 @@ function accFields(bg, p, o = {}){
     try { const a = v.code ? await STORE.findAccount(v.code) : [], b = v.name.length >= 3 ? await STORE.findAccount(v.name) : [];
       if (my !== seq) return; const seen = new Set(), res = [...a, ...b].filter(x => !seen.has(x.cust_code) && seen.add(x.cust_code)); last = res; show(read(), res); }
     catch(e){ if (my === seq) own.innerHTML = selfOn() ? `<span class="muted">Chưa kiểm tra được: ${esc(e.message)}</span>` : ''; } }, 320); };
-  $c.addEventListener('input', () => { fill(); if (autoName && $n.value === autoName){ $n.value = ''; autoName = ''; } check(); });
-  $n.addEventListener('input', () => { autoName = ''; check(); });
-  fill(); if (o.code || o.name) check(); setTimeout(() => (o.code ? $n : $c)?.focus(), 30);
-  const error = () => { const v = read(); if (!v.code) return 'Cần Code: mã KH, chưa có mã thì SĐT phòng khám / BS.'; if (!v.name) return 'Cần tên PK / BV.';
+  own.addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (!b) return; const x = last.find(r => r.cust_code === b.dataset.pk); if (!x) return;
+    clearTimeout(tm); seq++; known.set(x.cust_code, x.cust_name || x.cust_code); $c.value = autoCode = x.cust_code; $n.value = autoName = x.cust_name || x.cust_code; if ($a && (!$a.value || $a.value === autoAddr)) $a.value = autoAddr = x.address || ''; $$('.msg.err', bg).forEach(m => m.textContent = ''); show(read(), [x]); });
+  $c.addEventListener('input', () => { autoCode = ''; fill(); if (autoName && $n.value === autoName){ $n.value = ''; autoName = ''; } check(); });
+  $n.addEventListener('input', () => { autoName = ''; if (autoCode && $c.value === autoCode){ $c.value = autoCode = ''; if ($a && $a.value === autoAddr) $a.value = autoAddr = ''; } check(); });
+  fill(); if (o.code || o.name) check(); setTimeout(() => $n?.focus(), 30);
+  const error = () => { const v = read(); if (!v.code) return last.length ? 'Bấm chọn 1 account trong danh sách gợi ý, hoặc nhập Code / SĐT nếu là account mới.' : 'Cần Code: mã KH, chưa có mã thì SĐT phòng khám / BS.'; if (!v.name) return 'Cần tên PK / BV.';
     if (!v.known && !v.phone && !/^\d{5,}$/.test(v.code) && !/^NEW-/.test(v.code)) return 'Code mới phải là SĐT phòng khám / BS (9–11 số) hoặc mã KH có trong raw sales.'; return ''; };
   return {read, error, known};
 }
@@ -4088,7 +4096,7 @@ function lookupDialog(q0 = ''){
   const addBtns = (pre, i) => { const o = addNewOpts(); if (!o.length) return ''; return `<span class="lk-add">${o.map(([k, l]) => `<button class="btn sm${k === 'nl' ? ' pri' : ''}" data-lka="${k}" data-i="${i}">${ico('plus')} ${l}</button>`).join(' ')}</span>`; };
   const card = (x, i) => `<div class="lk"><div class="lk-h"><b>${esc(x.cust_name || '(chưa có tên)')}</b> <span class="chip cd" data-tip="${esc(codeKind(x.cust_code))}">${esc(codeVis(x.cust_code))}</span>${x.segment ? ' ' + segChip(x.segment) : ''}${x.in_raw ? '' : ' <span class="muted">· chưa có trong raw sales</span>'}</div>
       <div class="lk-a">${x.address ? ico('pin') + ' ' + esc(x.address) : `<span class="muted">${x.district ? esc(x.district) : 'Chưa có địa chỉ'}</span>`}${x.city_known === false ? ' <span class="muted">· chưa rõ tỉnh / thành</span>' : ''}${x.merge_code && x.merge_code !== x.cust_code ? ` <span class="muted">· thuộc account ${esc(x.merge_name || x.merge_code)}</span>` : ''}</div>${(x.alt || []).length ? `<div class="lk-a muted">Tên khác trong raw: ${esc(x.alt.slice(0, 2).join(' · '))}</div>` : ''}
-      <div class="lk-o">${x.reps.length ? `<span class="muted">Phụ trách:</span> ${owners(x)}` : `<span class="ow ok">Chưa có ai phụ trách</span>${addNewOpts().length ? ' · bạn có muốn add new không?' : ''} ${addBtns(x, i)}${ordersOn() && x.in_raw ? ` <button class="btn sm" data-lko="${i}" aria-expanded="false">🧾 Đơn gần nhất</button>` : ''}`}</div>${x.reps.length ? '' : `<div class="lko" id="lko-${i}" hidden></div>`}</div>`;
+      <div class="lk-o">${x.reps.length ? `<span class="muted">Phụ trách:</span> ${owners(x)}${addNewOpts().length ? `<span class="lk-co"><span class="muted">Bạn cùng phụ trách?</span> ${addBtns(x, i)}</span>` : ''}` : `<span class="ow ok">Chưa có ai phụ trách</span>${addNewOpts().length ? ' · bạn có muốn add new không?' : ''} ${addBtns(x, i)}${ordersOn() && x.in_raw ? ` <button class="btn sm" data-lko="${i}" aria-expanded="false">🧾 Đơn gần nhất</button>` : ''}`}</div>${x.reps.length ? '' : `<div class="lko" id="lko-${i}" hidden></div>`}</div>`;
   const run = () => { clearTimeout(tm); tm = setTimeout(async () => { const q = norm(Q.value), my = ++seq;
     if (q.length < 2){ R.innerHTML = '<div class="sub lk-tip">Gõ ít nhất 2 ký tự.</div>'; return; }
     R.innerHTML = '<div class="sub">Đang tìm…</div>';

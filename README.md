@@ -13,6 +13,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## Bản 4.72 (22/12/2026)
+- Add New launch / Đề xuất In-market: gõ tên PK / BV, bấm chọn trong danh sách gợi ý, code + địa chỉ + type tự điền. Không cần chép code.
+- Tra cứu địa bàn: account đã có người phụ trách vẫn có nút Add new (cùng phụ trách).
+- Gõ SĐT có số 0 mà danh mục đã có mã không số 0: app dùng đúng code trong raw.
+
 ## Bản 4.71 (22/12/2026)
 - Tra cứu địa bàn: tìm theo mọi tên từng có của 1 mã (BV đổi tên), tên viết tắt (BV, PK, PM, NT, ĐHYD…), SĐT có hoặc không có số 0 đầu.
 - Chỉ hiện account TPHCM (và mọi account trong địa bàn team). Mã chưa rõ tỉnh có ghi chú.
