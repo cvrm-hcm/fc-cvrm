@@ -13,6 +13,14 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.86 (23/12/2026) · rà soát bằng dữ liệu thật
+- Quý sau: Overview hiện số MR đã / chưa nộp FC quý sau (trước báo "Team đã nộp đủ" khi chưa ai nhập); tên không có tài khoản (NEW MR) tách riêng, có nút mở FC Input.
+- FC Input quý sau: account mới nhận luôn hiện dù chưa có sales; có dòng "Đang ẩn N account" + nút Hiện tất cả; tìm kiếm ra cả dòng đang ẩn.
+- Forecast Q1–Q3: Gr so với cùng số quý năm trước (YTD), không so 1 quý với cả năm. Q4 giữ nguyên.
+- Chưa có target: ẩn biểu đồ Hụt ở đâu, bảng Account xếp theo sales gần nhất.
+- New launch: đếm BV theo account (merge code) cho khớp bảng; mã chưa có trong raw tự vào kênh theo type BV.
+- Dashboard MR: thẻ Account dưới target / FC cao hơn TB 2Q không còn tràn khi tên BV dài.
+
 ## 4.85 (22/12/2026)
 - Tên SKU đậm, có chấm màu theo brand (Xarelto tím, Adalat đỏ, Firialta vàng; WHC mỗi brand 1 màu). Quota thành chữ nhỏ dưới tên, chỉ có màu khi hết quota, RR cao hoặc sắp hết hạn.
 
