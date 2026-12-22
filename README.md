@@ -12,6 +12,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.70 (22/12/2026) — New launch: hỏi đổi FC cho partner ngay khi nhập
+- MR nhập New launch ở FC của tôi, partner chưa nhập: hỏi "Đổi FC cho partner luôn không?" (Có = chia theo ratio của đúng SKU đó; Không = chỉ lưu số của mình, Submit bình thường). Chỉ đổi số FC, không đổi ratio.
+- Partner đã nhập mà lệch quá ±2 box: chọn 1 trong 2 như In-market.
 ## 4.69 (22/12/2026) — New launch khớp ratio như In-market
 - New launch dùng cùng quy tắc ratio địa bàn chung (4.46): nhập lệch quá ±2 box so với partner → chọn "theo số partner" hoặc "giữ, đổi số partner theo ratio"; partner chưa nhập thì kiểm lúc Submit.
 - FC của tôi · New launch: dòng cảnh báo "n ô lệch ratio" + nút Chia lại theo ratio. Submit chặn cả dòng New launch lệch.
