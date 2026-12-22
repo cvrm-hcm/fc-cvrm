@@ -24,7 +24,7 @@ async def main():
         await pg.evaluate(f"VIEW.tab = 'fc'; VIEW.fcRep = {json.dumps(rep)}; render()"); await pg.wait_for_timeout(500)
         n = await pg.locator('[data-rv]').count(); chip = await pg.inner_text('.stchips') if await pg.locator('.stchips').count() else ''
         check('FC Input của MR đã nộp: không có nút Duyệt / Trả lại, chip "Đã nộp"', n == 0 and 'Đã nộp' in chip, f'{n} {chip[:60]}')
-        await pg.evaluate("VIEW.tab = 'dash'; VIEW.dTab = 'wk'; render()"); await pg.wait_for_timeout(4000)
+        await pg.evaluate("VIEW.tab = 'dash'; VIEW.dTab = 'wk'; VIEW.wkDue = wkBook(wkTeams()[0]).last; render()"); await pg.wait_for_timeout(4000)   # 4.68: mặc định là tuần này → chọn tuần đã qua
         w = await pg.evaluate("""(() => ({th: [...document.querySelectorAll('.wkt2 thead th')].map(t => t.innerText.split('\\n')[0]), k: document.querySelectorAll('.wkk .kpi').length, rows: document.querySelectorAll('.wkt2 tr.wkr').length, T: WKM && WKM.T, pIn: !!(WKM && WKM.pDue), brand: document.querySelectorAll('[data-wkdet="brand"] tbody tr').length, acc: !!document.querySelector('[data-wkdet="acc"]'), tr: !!document.querySelector('#tr-c')}))()""")
         check('FC tuần (RFFM): 4 KPI, bảng MR có Chốt trước / Chốt này / Δ / Sửa số', w['k'] >= 4 and w['rows'] > 5 and any(x.startswith('Δ') for x in w['th']) and 'Sửa số' in w['th'] and any(x.startswith('Chốt') for x in w['th']), json.dumps(w['th'], ensure_ascii=False))
         check('FC tuần: có số chốt tuần trước (RFFM tự dựng lại trên máy), Δ = chốt này − chốt trước', w['T'] and w['T']['prev'] is not None and w['T']['d'] == w['T']['cur'] - w['T']['prev'], json.dumps(w['T']))

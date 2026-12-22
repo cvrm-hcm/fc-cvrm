@@ -10,6 +10,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.68 (22/12/2026) — FC tuần: mở tuần này từ thứ 2, MR × brand theo số chốt
+- Mặc định mở tuần này ngay từ thứ 2 (trước: tuần đã qua hạn gần nhất); app mở sẵn qua tuần mới cũng tự chuyển. Nút "Xem FC tuần" ở Cần xử lý mở đúng tuần của việc đó.
+- Bảng FC theo MR × brand + Excel: tuần đã qua 17:00 lấy số chốt của tuần đó (FC, target, Act. QTD trong fc_wk_hist); chỉ tuần chưa chốt dùng số hiện tại. Áp cho RFFM / admin / CFO.
 ## 4.67 (22/12/2026) — FC tuần tải nhanh
 - FC tuần (RFFM / admin): hiện số chốt ngay, không chờ tải lịch sử sửa FC (fc_history); cột Sửa số ghi "…" rồi tự điền.
 - fcRebuild: xếp lịch sử theo dòng 1 lần mỗi lượt tải (trước xếp lại toàn bộ cho từng account); nhiều chỗ cùng cần thì dùng chung 1 lượt tải.
