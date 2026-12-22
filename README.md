@@ -9,6 +9,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.67 (22/12/2026) — FC tuần tải nhanh
+- FC tuần (RFFM / admin): hiện số chốt ngay, không chờ tải lịch sử sửa FC (fc_history); cột Sửa số ghi "…" rồi tự điền.
+- fcRebuild: xếp lịch sử theo dòng 1 lần mỗi lượt tải (trước xếp lại toàn bộ cho từng account); nhiều chỗ cùng cần thì dùng chung 1 lượt tải.
 ## 4.66 (15/12/2026) — giá Firialta Hospital / Retail
 - Giá net Firialta (trước VAT): Hospital (BV, policlinic) 868,000 / 1,036,000; Retail (phòng mạch, IDP, nhà thuốc) 929,600 / 1,108,800 (cột Giá Clinic).
 - Kênh giá: nhà thuốc lẻ / chuỗi (Channel Pharmacy, Group 2 VN:Pharmacy) tính giá Retail (trước tính như Self-pay). Policlinic (VN:Clinic Pharmacy) giữ giá Hospital.

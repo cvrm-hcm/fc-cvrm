@@ -3052,7 +3052,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.66';
+const APP_VER = '4.67';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5913,7 +5913,7 @@ async function wkMount(el, o = {}){
   const due = VIEW.wkDue, di = B.dues.indexOf(due), open = due > now, cl = wkCloseAt(due), closed = cl <= now;
   const day = vnDayIso(due), pDue = di > 0 ? B.dues[di - 1] : null, pDay = pDue ? vnDayIso(pDue) : null, [q0] = wkQRange(), pIn = pDue && wkCloseAt(pDue) >= q0;
   if (isCFO() && !open) lsSet(`fcapp_wkseen_${team}_${due}`, 1);
-  if (rev && !el.dataset.wkload){ el.dataset.wkload = '1'; el.innerHTML = '<div class="card"><div class="sub">Đang tải số chốt các tuần…</div></div>'; await wkEnsure(team, [closed ? day : null, pIn ? pDay : null]); delete el.dataset.wkload; if (!document.body.contains(el)) return; }
+  if (rev && !el.dataset.wkload && [closed ? day : null, pIn ? pDay : null].some(d => d && !wkCloseRows(team, d))){ el.dataset.wkload = '1'; el.innerHTML = '<div class="card"><div class="sub">Đang tải số chốt các tuần…</div></div>'; await wkEnsure(team, [closed ? day : null, pIn ? pDay : null]); delete el.dataset.wkload; if (!document.body.contains(el)) return; }
   // số hiện tại (rep × brand): RFFM / admin từ dòng FC; CFO từ fc_snap
   const liveL = rev ? (() => { const m = new Map(); for (const r of ALLROWS) if (!r.nl && r.team === team){ const k = r.rep_name + '|' + r.brand; m.set(k, (m.get(k) || 0) + num(r.fcv)); } return [...m].map(([k, v]) => ({rep_name: k.split('|')[0], brand: k.split('|')[1], fcv: v})); })()
     : (D.snaps || []).filter(s => s.period === PK).map(s => ({rep_name: s.rep_name, brand: s.brand, fcv: num(s.fcv)}));
@@ -5923,7 +5923,11 @@ async function wkMount(el, o = {}){
   const refRB = refL ? wkSumBy(refL, x => x.rep_name + '|' + x.brand) : null, prevRB = prevL ? wkSumBy(prevL, x => x.rep_name + '|' + x.brand) : null;
   const refB = refL ? wkSumBy(refL, x => x.brand) : null, prevB = prevL ? wkSumBy(prevL, x => x.brand) : null;
   // Δ sửa số (RFFM / admin): dựng lại FC tại 2 mốc từ lịch sử sửa, giá + Act. hiện tại → chỉ còn phần box bị sửa
-  let H = null; if (rev && prevL){ try { H = await wkhHist(); } catch(e){ H = null; } if (!document.body.contains(el)) return; }
+  // 4.67: không chờ lịch sử sửa: hiện số chốt ngay, tải xong thì vẽ lại 1 lần để điền phần sửa số
+  let H = null, hWait = false; if (rev && prevL){ H = wkhCached();
+    if (!H && el.dataset.wkhErr !== '1'){ hWait = true; const tk = el.dataset.wktk = String(Math.random());
+      wkhHist().then(() => { if (document.body.contains(el) && el.dataset.wktk === tk) wkMount(el, o); }, () => { el.dataset.wkhErr = '1'; if (document.body.contains(el) && el.dataset.wktk === tk) wkMount(el, o); }); } else delete el.dataset.wktk; }
+  const edH = v => hWait ? '<span class="muted" data-tip="Đang tải lịch sử sửa FC">…</span>' : dTr(v);
   const tA = pDue ? wkCloseAt(pDue) : null, tB = closed ? cl : now;
   const edOf = rs => H && tA ? (v => v[1] - v[0])(fcRebuild(rs, H, [tA, tB])) : null;
   const teamRows = rev ? ALLROWS.filter(r => !r.nl && r.team === team) : [];
@@ -5974,9 +5978,9 @@ async function wkMount(el, o = {}){
       ${rev ? `<div><b>Account đổi số (sửa box)</b>${dn.concat(up).length ? dn.concat(up).map(a => `<span class="wkxi"><a href="#" data-bv="${esc(a.mc)}">${esc(a.name)}</a> ${dTr(a.d)}${a.note ? ` <span class="sub">· ${esc(a.note.slice(0, 60))}</span>` : ''}</span>`).join('') : ' <span class="muted">không có account đổi số ≥ 0.5 tr</span>'}</div>` : ''}</div></td></tr>`; };
   const table = `<div class="tw wktw"><table class="t nosort wkt2"><thead><tr>${th('rep', 'MR', 'l stick')}${th('st', 'Nộp tuần', 'l')}${th('prev', prevLbl, '', 'FC quý tại mốc 17:00 ngày hạn tuần trước')}${th('cur', curLbl, '', closed ? 'FC quý chốt 17:00 ngày hạn tuần này' : 'Số hiện tại, chốt lúc 17:00 ngày hạn')}${th('d', 'Δ', '', 'Δ = số tuần này − số chốt tuần trước (dòng dưới: %)')}${rev ? th('ed', 'Sửa số', '', 'Phần Δ do MR / admin sửa box. Phần còn lại là sales mới / giá / ratio') : ''}${th('ach', '%Ach')}<th class="l">Brand đổi nhiều nhất</th><th data-tip="Số tuần trong ${P[4].label}: đúng giờ · trễ · không nộp">Cả quý<div class="sub">đúng · trễ · không</div></th></tr></thead>
     <tbody>${list.map(x => `<tr class="wkr${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><td class="l stick"><button type="button" class="wkxt" aria-expanded="${!!(VIEW.wkOpen && VIEW.wkOpen.has(x.rep))}">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? '▾' : '▸'}</button> ${repLink(x.rep)}</td>
-      <td class="l">${wkChip(x.s, team)}</td><td>${nz(x.prev)}</td><td>${nz(x.cur)}${sub(x)}${aft(x)}</td><td>${dTr(x.d)}${dPct(x.d, x.prev) ? `<div class="sub">${dPct(x.d, x.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(x.ed)}</td>` : ''}<td>${x.ach === null ? `<span class="muted">${x.nofc ? 'chưa nhập' : '–'}</span>` : achHtml(x.ach)}</td>
+      <td class="l">${wkChip(x.s, team)}</td><td>${nz(x.prev)}</td><td>${nz(x.cur)}${sub(x)}${aft(x)}</td><td>${dTr(x.d)}${dPct(x.d, x.prev) ? `<div class="sub">${dPct(x.d, x.prev)}</div>` : ''}</td>${rev ? `<td>${edH(x.ed)}</td>` : ''}<td>${x.ach === null ? `<span class="muted">${x.nofc ? 'chưa nhập' : '–'}</span>` : achHtml(x.ach)}</td>
       <td class="l">${x.top ? `${esc(titleW(x.top.b))} ${dTr(x.top.d)}` : '<span class="muted">–</span>'}</td><td><span class="wq ok">${x.q.ok}</span> · <span class="wq ${x.q.late ? 'no' : ''}">${x.q.late}</span> · <span class="wq ${x.q.miss ? 'no' : ''}">${x.q.miss}</span></td></tr>${detail(x)}`).join('') || `<tr><td class="l" colspan="9"><span class="muted">Không có MR ở nhóm này.</span></td></tr>`}
-      <tr class="tot"><td class="l stick">Tổng team</td><td class="l">${nOk}/${M.length} đúng giờ</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}${dPct(T.d, T.prev) ? `<div class="sub">${dPct(T.d, T.prev)}</div>` : ''}</td>${rev ? `<td>${dTr(T.ed)}</td>` : ''}<td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td></td><td></td></tr></tbody></table></div>`;
+      <tr class="tot"><td class="l stick">Tổng team</td><td class="l">${nOk}/${M.length} đúng giờ</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}${dPct(T.d, T.prev) ? `<div class="sub">${dPct(T.d, T.prev)}</div>` : ''}</td>${rev ? `<td>${edH(T.ed)}</td>` : ''}<td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td></td><td></td></tr></tbody></table></div>`;
   const cards = `<div class="mrcards">${list.map(x => `<div class="mrc wkc${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? ' on' : ''}" data-wkr="${esc(x.rep)}"><div class="mrh">${repLink(x.rep, true)}${wkChip(x.s, team)}</div>
       <div class="mrk"><div><span class="sub">${esc(curLbl)}</span><b>${nz(x.cur)}</b></div><div><span class="sub">Δ</span><b>${dTr(x.d)}</b></div><div><span class="sub">Δ %</span><b>${dPct(x.d, x.prev) || '–'}</b></div><div><span class="sub">%Ach</span><b>${x.ach === null ? (x.nofc ? 'chưa nhập' : '–') : achHtml(x.ach)}</b></div></div>
       ${x.top ? `<div class="sub">${esc(titleW(x.top.b))} ${dTr(x.top.d)}${x.after ? ` · sau chốt ${dTxt(x.after)}` : ''} <button type="button" class="wkxt lnk">${VIEW.wkOpen && VIEW.wkOpen.has(x.rep) ? 'Thu gọn' : 'Chi tiết'}</button></div>` : ''}
@@ -5988,8 +5992,8 @@ async function wkMount(el, o = {}){
     return {b, v0, v1, d: v1 !== null && v0 !== null ? v1 - v0 : null, ed: rev && v0 !== null ? edOf(rs) : null, tgt, ach: v1 !== null && tgt ? v1 / tgt : null}; }).filter(y => (y.v0 || 0) + (y.v1 || 0) > 0).sort((p, q) => (p.d ?? 0) - (q.d ?? 0));
   WKM.BR = BR;
   const brandT = `<div class="tw"><table class="t nosort"><thead><tr><th class="l stick">Brand</th><th>${esc(prevLbl)}</th><th>${esc(curLbl)}</th><th>Δ</th><th>Δ %</th>${rev ? '<th data-tip="Phần Δ do sửa box">Sửa số</th><th>Target</th><th class="h-ach">%Ach</th><th>Gap</th>' : ''}</tr></thead><tbody>
-      ${BR.map(y => `<tr><td class="l stick">${esc(titleW(y.b))}</td><td>${nz(y.v0)}</td><td>${nz(y.v1)}</td><td>${dTr(y.d)}</td><td class="sub">${dPct(y.d, y.v0) || '–'}</td>${rev ? `<td>${dTr(y.ed)}</td><td>${trU(y.tgt)}</td><td>${y.ach === null ? '–' : achHtml(y.ach)}</td><td>${y.v1 !== null && y.tgt ? dTr(y.v1 - y.tgt) : '–'}</td>` : ''}</tr>`).join('')}
-      <tr class="tot"><td class="l stick">Tổng</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}</td><td class="sub">${dPct(T.d, T.prev) || '–'}</td>${rev ? `<td>${dTr(T.ed)}</td><td>${trU(T.tgt)}</td><td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td>${T.cur !== null && T.tgt ? dTr(T.cur - T.tgt) : '–'}</td>` : ''}</tr></tbody></table></div>`;
+      ${BR.map(y => `<tr><td class="l stick">${esc(titleW(y.b))}</td><td>${nz(y.v0)}</td><td>${nz(y.v1)}</td><td>${dTr(y.d)}</td><td class="sub">${dPct(y.d, y.v0) || '–'}</td>${rev ? `<td>${edH(y.ed)}</td><td>${trU(y.tgt)}</td><td>${y.ach === null ? '–' : achHtml(y.ach)}</td><td>${y.v1 !== null && y.tgt ? dTr(y.v1 - y.tgt) : '–'}</td>` : ''}</tr>`).join('')}
+      <tr class="tot"><td class="l stick">Tổng</td><td>${nz(T.prev)}</td><td>${nz(T.cur)}</td><td>${dTr(T.d)}</td><td class="sub">${dPct(T.d, T.prev) || '–'}</td>${rev ? `<td>${edH(T.ed)}</td><td>${trU(T.tgt)}</td><td>${T.ach === null ? '–' : achHtml(T.ach)}</td><td>${T.cur !== null && T.tgt ? dTr(T.cur - T.tgt) : '–'}</td>` : ''}</tr></tbody></table></div>`;
   // Account đổi số nhiều nhất (RFFM / admin)
   const ACC = rev && H && tA ? (() => { const g = new Map(); teamRows.forEach(r => { const kk = r.mc || r.cust_code; if (!g.has(kk)) g.set(kk, []); g.get(kk).push(r); });
     return [...g].map(([mc, rs]) => ({mc, name: bvName(rs[0].mn || rs[0].cust_name), reps: [...new Set(rs.map(r => r.rep_name))], brands: [...new Set(rs.filter(r => Math.abs(num(r.fcv)) > 0).map(r => titleW(r.brand)))], d: edOf(rs), fcv: rs.reduce((t, r) => t + num(r.fcv), 0), tgt: rs.reduce((t, r) => t + num(r.tgt), 0),
@@ -6242,14 +6246,21 @@ const vnDayIso = t => { const p = vnP(t); return `${p.y}-${String(p.m).padStart(
 const wkCloseAt = due => { const p = vnP(due); return vnAt(p.y, p.m, p.d, 17, 0); };
 const wkCloses = (team, now = Date.now()) => { const [q0, q1] = wkQRange(); return wkDues(team, now).map(d => ({due: d, at: wkCloseAt(d), day: vnDayIso(d)})).filter(x => x.at >= q0 && x.at < q1); };
 // FC của 1 nhóm dòng tại các mốc ts: số box mỗi dòng = giá trị cũ của lần sửa đầu tiên sau mốc (không có thì số hiện tại), tính lại như FC Input
+// 4.67 (user 22/12: "chốt số tuần load lâu"): xếp lịch sử theo dòng 1 lần cho mỗi lượt tải; trước đây xếp lại toàn bộ lịch sử cho từng account
+const HIDX = new WeakMap();
+function histIdx(H){ if (!H) return new Map(); let by = HIDX.get(H); if (by) return by; by = new Map();
+  for (const h of H){ const k = String(h.mapping_id); let l = by.get(k); if (!l) by.set(k, l = []); l.push({t: Date.parse(h.changed_at), h}); }
+  for (const l of by.values()) l.sort((x, y) => x.t - y.t || String(x.h.changed_at).localeCompare(String(y.h.changed_at)));
+  HIDX.set(H, by); return by; }
 function fcRebuild(rows, H, ts){
-  const by = new Map(); for (const h of H || []){ const k = String(h.mapping_id); if (!by.has(k)) by.set(k, []); by.get(k).push(h); }
-  for (const l of by.values()) l.sort((x, y) => String(x.changed_at).localeCompare(String(y.changed_at)));
-  return ts.map(t => rows.reduce((sum, r) => { const l = by.get(String(r.id)), n = l && l.find(h => Date.parse(h.changed_at) > t); if (!n) return sum + num(r.fcv);
+  const by = histIdx(H);
+  return ts.map(t => rows.reduce((sum, r) => { const l = by.get(String(r.id)), e = l && l.find(x => x.t > t), n = e && e.h; if (!n) return sum + num(r.fcv);
     return sum + num(derive({...r, f: {...r.f, m1: n.old_m1, m2: n.old_m2, m3: n.old_m3}}).fcv); }, 0));
 }
-let WKH_H = null;
-async function wkhHist(){ const [q0] = wkQRange(); if (WKH_H && WKH_H.k === PK && Date.now() - WKH_H.at < 120e3) return WKH_H.h; const h = await STORE.fcTrendHist(PK, new Date(q0).toISOString()); WKH_H = {k: PK, at: Date.now(), h}; return h; }
+let WKH_H = null, WKH_P = null;
+const wkhCached = () => WKH_H && WKH_H.k === PK && Date.now() - WKH_H.at < 120e3 ? WKH_H.h : null;
+async function wkhHist(){ const [q0] = wkQRange(); if (WKH_H && WKH_H.k === PK && Date.now() - WKH_H.at < 120e3) return WKH_H.h; if (WKH_P && WKH_P.k === PK) return WKH_P.p;   // đang tải thì dùng chung 1 lượt
+  const k = PK, me = {k, p: STORE.fcTrendHist(k, new Date(q0).toISOString()).then(h => { WKH_H = {k, at: Date.now(), h}; return h; }).finally(() => { if (WKH_P === me) WKH_P = null; })}; WKH_P = me; return me.p; }
 // Số chốt của 1 MR (hoặc cả nhóm MR) ở 1 mốc từ bảng: null nếu chưa có
 function wkhVal(team, day, reps, brands){ const l = (D.wkHist || []).filter(x => x.team === team && x.day === day && reps.has(x.rep_name) && (!brands || brands.has(x.brand)));
   return l.length ? {v: l.reduce((t, x) => t + num(x.fcv), 0), rb: l.some(x => x.src === 'rebuild')} : null; }
