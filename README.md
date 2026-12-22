@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.82 (22/12/2026)
+- Admin: account có sale nhưng chỉ thuộc địa bàn quý sau không còn được gợi ý gán vào quý này.
+
 ## 4.81 (22/12/2026) · DB 32
 - New launch có thêm kênh / type **Pharmacy around** (nhà thuốc quanh BV): FC Input, bộ lọc, By type, Kênh × tháng, By MR, Excel. Tính giá Retail.
 - Import địa bàn: cột Channel ghi "Pharmacy around" thì tự vào kênh này.

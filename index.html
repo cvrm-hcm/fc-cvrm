@@ -3149,7 +3149,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.81';
+const APP_VER = '4.82';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -7946,7 +7946,8 @@ function rawCard(t){ const sx = sid(t), multi = TEAMS.length > 1, tm = multi ? '
   return `<div class="card rawc rawc-${esc(String(t).toLowerCase())}"><h3><span class="rawtg">${esc(teamName(t))}</span> 3. Raw sales${tm}</h3><div class="drop">File export Power BI nguyên bản${multi ? ` của team${tm}: chỉ lấy SKU của team${tm}, sales team khác giữ nguyên` : ''}. Tự dò cột theo tên, lưu theo tháng, bỏ dòng Total.<br><input type="file" id="u-s${sx}" accept=".xlsx,.xls,.xlsm"></div>
     <div class="bar" style="margin-top:8px"><label><input type="checkbox" id="u-keep${sx}" checked> Tự trừ sales mới vào FC ${multi ? 'team' + tm : 'của team'}, giữ FC quý từng dòng</label></div>
     <div class="sub" style="margin-top:2px">Sales tháng vượt FC tháng (đơn lên sớm): trừ vào tháng còn lại gần nhất. Tháng chốt thấp hơn FC (đơn trễ): cộng vào tháng còn lại gần nhất. Dòng chưa nhập FC để nguyên; không tính là sửa sau submit. MR thấy dấu tự dời ở dòng được dời.</div><div class="log" id="l-s${sx}">${n ? `Đang có ${nf0.format(n)} dòng (khách × SKU × tháng)${ao ? `, sales đến ${ddmm(ao)}` : ''}.` : 'Chưa có dữ liệu.'}</div></div>`; }
-function missingAccounts(){ const keys = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)), ts = vTeams(); return D.seen.filter(s => ts.includes(s.team || TEAMS[0]) && !keys.has(`${s.cust_code}|${s.sku}`)).sort((a, b) => b.value - a.value); }
+const nextOnly = () => { const o = new Map(); if (!terrOn() || NEXTQ()) return o; const now = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)); (D.mapAll || []).forEach(m => { const k = `${m.cust_code}|${m.sku}`; if (now.has(k)) return; const q = Object.keys(m.rq || {}).filter(x => x > PK && num(m.rq[x]) > 0).sort()[0]; if (q) o.set(k, q); }); return o; };   // 4.82: mã chỉ thuộc địa bàn quý sau, không gợi ý gán vào quý này
+function missingAccounts(all){ const nx = nextOnly(); const keys = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)), ts = vTeams(); return D.seen.filter(s => ts.includes(s.team || TEAMS[0]) && !keys.has(`${s.cust_code}|${s.sku}`) && (all || !nx.has(`${s.cust_code}|${s.sku}`))).sort((a, b) => b.value - a.value); }
 
 function viewAdmin(){
   useClock(vTeams());
@@ -8032,7 +8033,7 @@ function viewAdmin(){
     A.innerHTML = `<div class="card"><h3>Account có sales, đã gán MR nhưng chưa có trong danh sách FC</h3><div class="sub" style="margin-bottom:10px">Từ raw sales gần nhất (team ${esc(vTeams().map(teamName).join(', '))}). Bấm Thêm để tạo dòng FC cho MR, đủ các SKU của brand đó.</div>
       ${miss.length ? `<div class="tw"><table class="t"><thead><tr><th class="l"><input type="checkbox" id="m-all" checked></th><th class="l">Account</th><th class="l">Mã</th><th class="l">SKU</th><th class="l">MR trong data</th><th>Sales (tr)</th></tr></thead><tbody>
         ${miss.map((x, i) => `<tr><td class="l"><input type="checkbox" class="m-ck" data-i="${i}" checked></td><td class="l">${esc(x.cust_name)}</td><td class="l">${esc(x.cust_code)}</td><td class="l">${esc(x.sku)}</td><td class="l">${esc(x.rep_name)}</td><td>${trc(x.value)}</td></tr>`).join('')}</tbody></table></div>
-        <div class="bar" style="margin-top:10px"><button class="btn pri" id="m-add">Thêm các dòng đã chọn</button></div>` : '<div class="chip ok">Không có account nào bị thiếu</div>'}</div>
+        <div class="bar" style="margin-top:10px"><button class="btn pri" id="m-add">Thêm các dòng đã chọn</button></div>` : '<div class="chip ok">Không có account nào bị thiếu</div>'}${(() => { const n = new Set(missingAccounts(true).map(x => x.cust_code)).size - new Set(miss.map(x => x.cust_code)).size; return n > 0 ? `<div class="sub" style="margin-top:8px">${n} account có sale nhưng chỉ thuộc địa bàn ${qlabel(...nextYQ(D.settings.year, D.settings.quarter))}: không gán vào ${P[4].label}.</div>` : ''; })()}</div>
       <div class="card"><h3>Target có trong file nhưng chưa có dòng FC</h3><div class="sub" style="margin-bottom:10px">Từ file target ${P[4].label}. Dòng có MR: bấm Tạo dòng FC. Dòng "MR trống/Vacant": nạp lại file target và chọn MR nhận.</div>
       ${TGT_OPEN.length ? `<div class="tw"><table class="t"><thead><tr><th class="l">MR trong file</th><th class="l">Mã KH</th><th class="l">SKU</th><th>Target</th><th>Box</th></tr></thead><tbody>${[...TGT_OPEN].sort((x, y) => num(y.value) - num(x.value)).map(t => `<tr><td class="l">${esc(t.rep_name)}</td><td class="l">${esc(t.cust_code)} <span class="sub">${esc(D.mapping.find(m => m.cust_code === t.cust_code)?.cust_name || '')}</span></td><td class="l">${esc(t.sku)}</td><td>${trU(num(t.value))}</td><td>${nf0.format(Math.round(num(t.qty)))}</td></tr>`).join('')}</tbody></table></div>
         <div class="bar" style="margin-top:10px"><button class="btn pri" id="t-add">Tạo dòng FC cho các MR có trong danh sách</button></div>` : '<div class="chip ok">Mọi target đã có dòng FC</div>'}</div>`;
