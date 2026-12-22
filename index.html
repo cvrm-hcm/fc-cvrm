@@ -1743,6 +1743,9 @@ details.wkdet>summary::before{content:"▸";color:var(--ink3)}details.wkdet[open
 @media (prefers-reduced-motion:reduce){.mcards.ntcol .nlacc>.nlh::before{transition:none}}
 
 .nlt tr[data-nl]>td:nth-child(3){white-space:normal;min-width:150px;max-width:230px;font-size:12px;line-height:1.35}
+
+/* 4.69: hộp lệch ratio trên điện thoại: nút dài xuống dòng, không bị cắt */
+@media (max-width:760px){.rtacts{flex-direction:column;align-items:stretch}.rtacts .btn{white-space:normal;height:auto;min-height:44px;flex:0 0 auto;width:100%;line-height:1.35;text-align:center}}
 </style>
 </head>
 <body>
@@ -3052,7 +3055,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.68';
+const APP_VER = '4.69';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3783,12 +3786,12 @@ const isReopen = s => !!s && s.status === 'returned' && (s.review_note === REOPE
 const REQ_NOTE = 'Sang quý mới: FC quý sau đã duyệt trước đó chuyển về chờ duyệt lại';
 const RATIO_TOL = 2; let RATIO_OPEN = false, RP_CACHE = null, RATIO_HINT = false;   // 4.47: ô trống tính là 0
 function ratioPeers(r){
-  if (!RP_CACHE || RP_CACHE.a !== ALLROWS || RP_CACHE.c !== CO_ROWS){ const m = new Map(); for (const x of ALLROWS.concat(CO_ROWS || [])){ if (x.nl || x.status === 'proposed' || !(num(x.ratio) > 0)) continue; const k = x.cust_code + '|' + x.sku; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } RP_CACHE = {a: ALLROWS, c: CO_ROWS, m}; }
+  if (!RP_CACHE || RP_CACHE.a !== ALLROWS || RP_CACHE.c !== CO_ROWS){ const m = new Map(); for (const x of ALLROWS.concat(CO_ROWS || [])){ if (x.status === 'proposed' || !(num(x.ratio) > 0)) continue; const k = x.cust_code + '|' + x.sku; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } RP_CACHE = {a: ALLROWS, c: CO_ROWS, m}; }
   return (RP_CACHE.m.get(r.cust_code + '|' + r.sku) || []).filter(x => x.id !== r.id && x.rep_name !== r.rep_name);
 }
 const fcHas = (x, f) => x.f[f] !== null && x.f[f] !== undefined && x.f[f] !== '';
-function ratioState(r, i){
-  if (!r || r.nl || !(num(r.ratio) > 0) || num(r.ratio) >= 1) return null; if ((r.mst || MST)[i] === 'closed') return null;
+function ratioState(r, i){   // 4.69 (user 22/12): tính cả New launch
+  if (!r || !(num(r.ratio) > 0) || num(r.ratio) >= 1) return null; if ((r.mst || MST)[i] === 'closed') return null;
   const f = 'm' + (i + 1), ps = ratioPeers(r); if (!ps.length) return null;   // 4.47: ô trống = 0 (partner chưa nhập cũng tính là 0)
   const T = r.boxM[i] / num(r.ratio), offs = ps.map(p => ({p, exp: Math.max(0, Math.round(T * num(p.ratio))), cur: Math.round(p.boxM[i])})).filter(x => Math.abs(x.cur - x.exp) > RATIO_TOL);
   if (!offs.length) return null;
@@ -3811,6 +3814,8 @@ async function ratioCheck(id, f){
   if (st.offs.some(x => !fcHas(x.p, st.f))){ if (!RATIO_HINT){ RATIO_HINT = true; toast(`Địa bàn chung: ${st.offs.filter(x => !fcHas(x.p, st.f)).map(x => x.p.rep_name).join(', ')} chưa nhập tháng này. Khớp ratio sẽ được kiểm lúc Submit.`, 4500); } return true; }
   const back = document.activeElement; RATIO_OPEN = true; try { return await ratioDialog(r, st); } finally { RATIO_OPEN = false; if (back && back.isConnected && back.focus) back.focus({preventScroll: true}); }   // 4.50 (M6): trả focus về ô
 }
+// Vẽ lại tổng sau khi chỉnh ratio: New launch và In-market là 2 bảng khác nhau, Submit có thể xử lý dòng của bảng đang không mở
+function rtRefresh(r){ const onNl = !!$('#fc-body.nlbody'); if (!!r.nl !== onNl) return; if (r.nl){ if (NL_VIEW) nlRefresh(r); } else if (FC_VIEW) fcRefreshTotals(r); }
 async function ratioDialog(r, st, pos){
   const ae = document.activeElement; if (ae && ae.blur) ae.blur();   // 4.50 (M6): đóng bàn phím trước khi mở hộp
   const ml = mlabel(D.settings.year, MS[st.i]), ed = st.offs.every(x => canEditRow(x.p)), lock = st.offs.filter(x => !canEditRow(x.p));
@@ -3822,7 +3827,7 @@ async function ratioDialog(r, st, pos){
     <ul class="rtl">${st.offs.map(ln).join('')}</ul>
     <div class="sub">Số các MR cùng địa bàn phải khớp ratio (cho phép ±${RATIO_TOL} box do ratio lẻ; partner chưa nhập tính là 0). Chọn 1 trong 2:</div>
     ${lock.length ? `<div class="note warn" style="margin-top:8px">FC của ${lock.map(x => esc(x.p.rep_name)).join(', ')} đã duyệt / khoá: chỉ chọn được theo số partner.</div>` : ''}
-    ${(() => { const more = ratioOffList(ROWS.filter(x => x.rep_name === r.rep_name && x.cust_code === r.cust_code)).filter(o => !(o.r === r && o.i === st.i)).length;   // 4.51 (M4): áp 1 lần cho cả account
+    ${(() => { const more = ratioOffList(ALLROWS.filter(x => !!x.nl === !!r.nl && x.rep_name === r.rep_name && x.cust_code === r.cust_code)).filter(o => !(o.r === r && o.i === st.i)).length;   // 4.51 (M4): áp 1 lần cho cả account
       return more ? `<label class="rtall"><input type="checkbox" id="rt-all" checked> Áp cùng lựa chọn cho ${more} ô lệch khác của account này</label>` : ''; })()}
     <div class="acts rtacts"><button class="btn" data-a="0">Theo số ${esc(st.ref.rep_name)} · của bạn thành ${st.back} box (cả tháng)${st.fixP.some(x => canEditRow(x.p)) ? ', partner khác cũng khớp' : ''}</button>${ed ? `<button class="btn pri" data-a="1">Giữ ${Math.round(r.boxM[st.i])} box · đổi số partner theo ratio</button>` : ''}</div>`);
   bg.classList.add('rtbg');
@@ -3830,10 +3835,10 @@ async function ratioDialog(r, st, pos){
   const pick = await new Promise(res => bg.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b){ const c = $('#rt-all', bg); allAcc = !!(c && c.checked); bg.remove(); res(b.dataset.a); } }));   // bấm ra ngoài không đóng: bắt chọn
   if (pick === '1'){ for (const x of st.offs) fcSetMonth(x.p, st.f, x.exp); toast(`Đã đổi số ${ml} của ${st.offs.map(x => x.p.rep_name).join(', ')} theo ratio`, 3500); }
   else { fcSetMonth(r, st.f, st.back); for (const x of st.fixP) if (canEditRow(x.p)) fcSetMonth(x.p, st.f, x.exp); toast(`Đã đưa số ${ml} về đúng ratio theo ${st.ref.rep_name}: của bạn ${st.back} box`, 3500); }
-  if (allAcc){ let n = 0; for (const o of ratioOffList(ROWS.filter(x => x.rep_name === r.rep_name && x.cust_code === r.cust_code))){ const s2 = ratioState(o.r, o.i); if (!s2) continue; n++;
-      if (pick === '1' && s2.offs.every(x => canEditRow(x.p))) for (const x of s2.offs) fcSetMonth(x.p, s2.f, x.exp); else { fcSetMonth(o.r, s2.f, s2.back); for (const x of s2.fixP) if (canEditRow(x.p)) fcSetMonth(x.p, s2.f, x.exp); } fcRefreshTotals(o.r); }
+  if (allAcc){ let n = 0; for (const o of ratioOffList(ALLROWS.filter(x => !!x.nl === !!r.nl && x.rep_name === r.rep_name && x.cust_code === r.cust_code))){ const s2 = ratioState(o.r, o.i); if (!s2) continue; n++;
+      if (pick === '1' && s2.offs.every(x => canEditRow(x.p))) for (const x of s2.offs) fcSetMonth(x.p, s2.f, x.exp); else { fcSetMonth(o.r, s2.f, s2.back); for (const x of s2.fixP) if (canEditRow(x.p)) fcSetMonth(x.p, s2.f, x.exp); } rtRefresh(o.r); }
     if (n) toast(`Đã áp cùng lựa chọn cho ${n} ô lệch khác của ${bvName(r.cust_name)}`, 3500); }
-  fcRefreshTotals(r); const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(r.rep_name);
+  rtRefresh(r); const k = $('#fc-kpi'); if (k && !(FC_VIEW && FC_VIEW.team)) k.innerHTML = fcKpiHtml(r.rep_name);
   return true;
 }
 // Lần lượt xử lý mọi dòng lệch của 1 nhóm dòng (nút ở Việc cần xử lý, và trước khi Submit)
@@ -3919,7 +3924,8 @@ async function submitFlow(rep){
   if (ERR_IDS.size){ saveBar(); return toast(`Còn ${ERR_IDS.size} dòng chưa lưu được lên server. Bấm Thử lại ở dải đỏ, lưu xong mới submit`, 5000); }   // 4.50: không submit khi còn số chưa lưu
   const empty = rows.filter(r => r.unfilledHist);
   if (empty.length){ VIEW.fcFlt = 'empty'; viewFC(); setTimeout(() => { const i = $('#fc-body input.box[data-req]:placeholder-shown:not(:disabled)'); if (i){ i.scrollIntoView({block: 'center'}); i.focus({preventScroll: true}); } }, 60); return toast(`Còn ${empty.length} dòng có ô trống (ô viền cam). SKU có target / sales phải nhập đủ các tháng, không có đơn thì nhập 0, rồi mới submit`, 5000); }
-  if (ratioOffList(rows).length){ await ratioFixAll(rows); await flushSaves(); if (ratioOffList(rows).length) return; }   // 4.46: sau ô trống, trước lý do
+  const rtRows = rows.concat(NLROWS.filter(r => r.rep_name === rep));   // 4.69: khớp ratio cả dòng New launch
+  if (ratioOffList(rtRows).length){ await ratioFixAll(rtRows); await flushSaves(); if (ratioOffList(rtRows).length) return; }   // 4.46: sau ô trống, trước lý do
   const need = rows.filter(r => r.needReason);   // 4.47: thứ tự chặn: ô trống → lệch ratio → lý do (số đủ và đúng ratio rồi mới tính lệch TB 2Q)
   if (need.length){ VIEW.fcFlt = 'need'; viewFC(); const kh = need.filter(r => r.f.reason === OTHER).length, ch = need.length - kh;   // 4.51 (BA-13): tách "chưa chọn lý do" và "chọn Khác chưa ghi Note"
     setTimeout(() => { const el = $('#fc-body select.rs.bad, #fc-body input.note.need'); if (el){ el.scrollIntoView({block: 'center'}); el.focus({preventScroll: true}); } }, 60);
@@ -5037,6 +5043,7 @@ function nlView(c){
     <div class="bar filters fchead">${canSeeAll() ? `<label class="fl wide">MR <select id="f-rep"><option value="${TEAM}" ${team ? 'selected' : ''}>Cả team</option>${withRows.map(r => `<option value="${esc(r)}" ${r === rep ? 'selected' : ''}>${stMark(r)}${esc(r)}</option>`).join('')}</select></label>` : ''}
       <h2 style="margin:0">${shared ? 'Địa bàn chung' : team ? (VIEW.team === 'ALL' ? 'Cả 2 team' : TEAMS.length > 1 ? 'Cả team ' + esc(teamName(VIEW.team)) : 'Cả team') : isOwner ? 'FC của tôi' : esc(rep)} · ${P[4].label}</h2>${c.modeSw}${shSw}<span class="grow"></span>${shared ? '' : team ? teamChip : `<span class="stchips">${statusChip(rep)}${wkMineChip(rep)}</span>`} ${mob ? '' : acts.join(' ')}</div>
     ${notes}
+    <div id="nl-rt">${nlRatioHtml(rep, tm)}</div>
     <div id="nl-kpi">${nlStripHtml(all)}</div>
     <details class="card nlcmd" ${(VIEW.nlCmOpen ?? !MOBILE()) ? 'open' : ''}><summary>Xem theo kênh × tháng</summary><div id="nl-cm">${nlChMonthHtml(all, 'nl-cm')}</div></details>
     <div class="bar filters fbar nlbar"><input type="search" id="nl-q" placeholder="Tìm BV, mã KH${tm ? ', MR' : ''}" value="${esc(VIEW.nlQ || '')}" style="flex:1 1 180px">
@@ -5117,7 +5124,9 @@ function nlView(c){
   $('#nl-added') && ($('#nl-added').onclick = () => addedDialog(team ? '' : rep));
   $('#submit') && ($('#submit').onclick = () => submitFlow(rep));
   v.onclick = e => { const rm = e.target.closest('[data-nlrm]'); if (rm){ e.preventDefault(); return nlRemove(rm.dataset.nlrm); } onReviewClick(e); };
-  body.addEventListener('change', e => { const s = e.target.closest('[data-seg]'); if (s) nlSetSeg(s.dataset.seg, s.value); });
+  body.addEventListener('change', e => { const s = e.target.closest('[data-seg]'); if (s) return nlSetSeg(s.dataset.seg, s.value);
+    const t = e.target; if (t.matches('input.box[data-id]') && /^m[123]$/.test(t.dataset.f || '')) ratioCheck(Number(t.dataset.id), t.dataset.f); });   // 4.69: lệch ratio địa bàn chung, như In-market
+  $('#nl-rt').onclick = e => { if (!e.target.closest('[data-nlrt]')) return; e.preventDefault(); ratioFixAll(NLROWS.filter(r => r.rep_name === rep)); };
   body.addEventListener('input', e => e.target.dataset && e.target.dataset.nk !== undefined ? onNLShareInput(e.target) : onFCInput(e));
   body.addEventListener('keydown', onFCKey);
   body.addEventListener('focusin', e => { const t = e.target; if (t.matches('input.box')) setTimeout(() => { if (document.activeElement === t) try { t.select(); t.setSelectionRange(0, t.value.length); } catch(x){} }, 0);
@@ -5142,7 +5151,11 @@ function onNLShareInput(el){
   const ind = $('#saveind'); if (ind){ ind.className = 'save-ind'; ind.textContent = 'Đang lưu…'; }
   clearTimeout(kpiTimer); kpiTimer = setTimeout(() => nlRefresh(L.rows[0]), 250);
 }
+// 4.69: dòng New launch lệch ratio với partner (chỉ ở màn từng MR; Địa bàn chung / Cả team đã tự chia)
+function nlRatioHtml(rep, tm){ if (tm) return ''; const n = ratioOffList(NLROWS.filter(r => r.rep_name === rep)).length;
+  return n ? `<div class="note warn">${ico('alert')} <span><b>${n} ô lệch ratio</b> địa bàn chung: số ${ME && rep === ME.rep_name ? 'của bạn' : 'của ' + esc(rep)} và partner không khớp ratio (quá ±${RATIO_TOL} box, partner chưa nhập tính là 0). ${canEdit(rep) ? 'Khớp xong mới Submit được. <a href="#" data-nlrt="1"><b>Chia lại theo ratio</b></a>' : ''}</span></div>` : ''; }
 function nlRefresh(r){
+  { const z = $('#nl-rt'); if (z) z.innerHTML = nlRatioHtml(NL_VIEW.rep, NL_VIEW.team || NL_VIEW.shared); }
   const k = $('#nl-kpi'); if (k) k.innerHTML = nlStripHtml(NL_VIEW.all || NLROWS.filter(x => NL_VIEW.team || x.rep_name === NL_VIEW.rep));
   { const cm = $('#nl-cm'); if (cm) cm.innerHTML = nlChMonthHtml(NL_VIEW.all || NLROWS.filter(x => NL_VIEW.team || x.rep_name === NL_VIEW.rep), 'nl-cm'); }   // 4.51: kênh × tháng cập nhật khi nhập
   $$(`[data-fbox="${r.id}"]`).forEach(x => x.textContent = nlBox(r));

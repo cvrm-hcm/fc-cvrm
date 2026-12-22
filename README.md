@@ -11,6 +11,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+
+## 4.69 (22/12/2026) — New launch khớp ratio như In-market
+- New launch dùng cùng quy tắc ratio địa bàn chung (4.46): nhập lệch quá ±2 box so với partner → chọn "theo số partner" hoặc "giữ, đổi số partner theo ratio"; partner chưa nhập thì kiểm lúc Submit.
+- FC của tôi · New launch: dòng cảnh báo "n ô lệch ratio" + nút Chia lại theo ratio. Submit chặn cả dòng New launch lệch.
+- Hộp lệch ratio trên điện thoại: nút dài xuống dòng.
 ## 4.68 (22/12/2026) — FC tuần: mở tuần này từ thứ 2, MR × brand theo số chốt
 - Mặc định mở tuần này ngay từ thứ 2 (trước: tuần đã qua hạn gần nhất); app mở sẵn qua tuần mới cũng tự chuyển. Nút "Xem FC tuần" ở Cần xử lý mở đúng tuần của việc đó.
 - Bảng FC theo MR × brand + Excel: tuần đã qua 17:00 lấy số chốt của tuần đó (FC, target, Act. QTD trong fc_wk_hist); chỉ tuần chưa chốt dùng số hiện tại. Áp cho RFFM / admin / CFO.
