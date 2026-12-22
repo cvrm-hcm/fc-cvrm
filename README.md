@@ -13,6 +13,23 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## Bản 4.74 (22/12/2026) — sửa theo góp ý dùng thử vai Admin, MR, CFO
+**Admin**
+- Chuyển kỳ: 3 lựa chọn (Không chuyển / Chuyển, không chốt / Chốt rồi chuyển), chỉ chuyển từng quý một.
+- Ratio nhận 0,5 · 50% · 50; ngoài 0–100% thì báo, không lưu. File account: chặn ratio sai, hỏi lại khi tên MR hoặc SKU lạ, file rỗng không xoá địa bàn.
+- Bảng giá: file mẫu chỉ có SKU của team đang chọn; nạp file bỏ SKU của team khác; bỏ trống giá thì hỏi lại. Nút × xoá thành viên bấm được.
+- Số FC lớn bất thường ở Cả team / Địa bàn chung cũng hỏi lại, chọn trả về số cũ thì số cũ được ghi lại.
+- Chuông báo account có tổng ratio khác 100%.
+**MR**
+- Gõ 12.5 giữ 12 (trước thành 125). Chọn lý do Khác mở luôn ô Note. Tìm có dấu / viết tắt. SĐT thiếu số không thêm được.
+- Add New launch vào account đã có MR khác: có ô Ratio. Banner hạn FC tuần có nút "Số không đổi, nộp luôn".
+- FC quý sau: TB 2Q chỉ tính tháng đã chốt; tải lại trang vẫn ở quý đang nhập. Nút Back điện thoại đóng hộp trước.
+**CFO / FC tuần**
+- Excel MR × brand khớp tổng trên màn hình, có trạng thái nộp, giờ đúng múi giờ. CFO có nút Excel tuần.
+- Sang quý mới không báo "không nộp" các tuần quý cũ. MR đã nghỉ có dòng riêng để cộng khớp. Tuần đã chốt dùng target lúc chốt.
+- Tự làm mới sau 17:00; nhãn Tuần này / Tuần tới; tin Zalo có câu nhắc nộp.
+- Database bản 30: `migration_v30.sql` (đổi mã tự add có số 0 đầu về mã trong raw; khoá hàm nội bộ với người chưa đăng nhập).
+
 ## Bản 4.73 (22/12/2026)
 - Admin, đang xem FC quý sau: ghi rõ địa bàn (account, MR, ratio) dùng chung cho cả quý hiện tại.
 - Nạp account "Thay toàn bộ": hỏi lại trước khi xoá, ghi số dòng, số MR và số dòng đang có FC sẽ mất.
