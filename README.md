@@ -13,6 +13,13 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## Bản 4.80 (22/12/2026) — Địa bàn / ratio riêng từng quý
+- Đang xem FC quý sau: đổi MR, ratio, thêm, xoá, nạp file account chỉ áp dụng từ quý đó. Số quý hiện tại giữ nguyên. Đổi MR thì FC quý sau đi theo MR mới.
+- Admin → Phân bổ account (quý sau): bảng thay đổi so với quý hiện tại + Excel. MR thấy tóm tắt địa bàn của mình đổi gì.
+- Tra cứu địa bàn: ghi "từ Q1'27" cho MR phụ trách từ quý sau, "hết quý này" cho MR sắp bàn giao.
+- Sang quý mới app tự dùng địa bàn quý đó, không phải nạp lại.
+- Database bản 31: `migration_v31.sql` (cột `mapping.rq`, hàm `eff_ratio`). Bản 30.1: tự sao lưu mỗi đêm 23:30.
+
 ## Bản 4.74 (22/12/2026) — sửa theo góp ý dùng thử vai Admin, MR, CFO
 **Admin**
 - Chuyển kỳ: 3 lựa chọn (Không chuyển / Chuyển, không chốt / Chốt rồi chuyển), chỉ chuyển từng quý một.
