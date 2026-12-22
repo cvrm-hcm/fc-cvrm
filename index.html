@@ -1754,6 +1754,8 @@ th.srt .thb{width:100%}
 .shtg.on{color:#fff}.shtg.on .n{color:#fff}
 @media (max-width:760px){.toast{bottom:auto;top:calc(10px + env(safe-area-inset-top));z-index:400;width:max-content}.lse input.lsdi,.lsdi{width:132px;min-width:132px}.kmore{min-height:40px}.poa-i,.poa-g{min-height:40px}.flt .fchip{min-height:36px}}
 .tdf summary{cursor:pointer}.tdf table.t{background:#fff}
+.segc.pa,select.segsel.pa{background:#fdf0dc;color:#7a4a00}.segbar i.pa,.sbt i.pa,.segl i.pa{background:#d08a1e}.t tr.nlsegh.pa td,.nlsegm.pa{border-left-color:#d08a1e;color:#7a4a00}
+i.ch-Pharmacyaround,.nlcmbar i.ch-Pharmacyaround,.legend i.ch-Pharmacyaround{background:#d08a1e}
 </style>
 </head>
 <body>
@@ -1867,9 +1869,10 @@ const normReason = x => x ? (REASON_OLD[x] || x) : x;
 // Kênh (bản 4.12, theo raw): Tender = Khoa Dược BV công · Self-pay = NTBV BV công + BV tư · Clinic = phòng khám, PKĐK
 const CH_LABEL = {'Tender': 'Tender (Khoa Dược BV công)', 'Self-pay': 'Self-pay (NTBV, BV tư)', 'Clinic': 'Clinic (phòng khám)'};
 const chLabel = c => CH_LABEL[c] || c;
-const chSort = (x, y) => { const i = v => { const k = ['Tender', 'Self-pay', 'Clinic'].indexOf(v); return k >= 0 ? k : v === '(chưa gán)' ? 99 : 50; }; return i(x) - i(y) || String(x).localeCompare(String(y)); };
+const PA_CH = 'Pharmacy around';
+const chSort = (x, y) => { const i = v => { const k = ['Tender', 'Self-pay', 'Clinic', PA_CH].indexOf(v); return k >= 0 ? k : v === '(chưa gán)' ? 99 : 50; }; return i(x) - i(y) || String(x).localeCompare(String(y)); };
 const TYPE_LABEL = {gov: 'BV công', priv: 'BV tư', clinic: 'Clinic'};
-const typeLabel = t => TYPE_LABEL[t] || 'Chưa rõ type';
+const typeLabel = t => t === 'pa' ? 'Pharmacy around' : TYPE_LABEL[t] || 'Chưa rõ type';
 const typeSort = (x, y) => { const i = v => { const k = ['gov', 'priv', 'clinic'].indexOf(v); return k >= 0 ? k : 9; }; return i(x) - i(y); };
 const OTHER = REASONS[REASONS.length - 1];
 const DEMO_NOTES = ['Gap thầu, chờ kết quả thầu T12', '', '', 'Tồn kho BV ~2,000 hộp, sell-out chậm', '', '', '', 'Vượt quỹ BHYT, Khoa Dược tạm khoá thuốc đến hết T11', '', '', 'Gx trúng thầu, BS chuyển toa một phần', '', '', 'Thầu mới, first order est. T11', '', '', ''];
@@ -2972,6 +2975,7 @@ function build0(){
     r.pch = r.channel ? priceCh(m.cust_code, r.channel) : pchGuess(m); r.price = priceOf(m.sku, r.pch);   // giá/box theo kênh của account (bản 4.13); chưa có kênh → đoán theo type BV (4.66)
     r.promo = promoFor(m.sku, r.channel) || null; r.trOn = MS.map((mo, i) => !!r.promo && r.promo.on[i]);   // chương trình trade theo SKU × kênh (bản 4.22.1)
     r.segment = m.segment || (r.nl ? r.atype || CUST.get(m.cust_code)?.segment : null) || null;
+    if (r.segment === 'pa'){ r.channel = PA_CH; r.chSrc = 'file'; r.atype = 'pa'; r.pch = 'Clinic'; r.price = priceOf(m.sku, 'Clinic'); }   // nhà thuốc lẻ: giá Retail
     const mg = MERGE.get(m.cust_code); r.mg = !!mg; r.mc = mg ? mg.merge_code : m.cust_code; r.mn = mg ? mg.merge_name : m.cust_name;
     if (tHasRep.has(k)){ const x = tRep.get(`${lc(m.rep_name)}|${k}`) || [0, 0]; r.tgt = x[0]; r.tgtQ = x[1]; } else { const x = tAcc.get(k) || [0, 0]; r.tgt = x[0] * rt; r.tgtQ = x[1] * rt; }
     r.base = Math.round((r.qty[2] + r.qty[3]) / 6); r.baseV = (r.act[2] + r.act[3]) / 2;
@@ -3145,7 +3149,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.80';
+const APP_VER = '4.81';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5016,8 +5020,16 @@ function incSpDialog(){
      (Customer Local Group 3 Desc, Channel_name); MR / admin đổi được ở từng BV.
    - MR tự thêm BV / phòng khám dự kiến có đơn, nhập FC theo box như In-market (tháng chốt = Act.).
    ========================================================= */
-const SEGS = [['gov', 'Gov', 'BV công'], ['priv', 'Priv', 'BV tư'], ['clinic', 'Clinic', 'Phòng khám']];
-const SEG_KEYS = ['gov', 'priv', 'clinic', ''];   // '' = chưa chọn kênh
+const SEGS = [['gov', 'Gov', 'BV công'], ['priv', 'Priv', 'BV tư'], ['clinic', 'Clinic', 'Phòng khám'], ['pa', 'Pharmacy around', 'Nhà thuốc quanh BV']];   // 4.81 (user 22/12): pharmacy around là 1 kênh riêng
+// Pharmacy around phải đăng ký trước với Commex: không add new, không đổi type trên app; chỉ vào bằng file địa bàn do Admin import (user 22/12)
+const SEGS_SEL = SEGS.filter(([k]) => k !== 'pa');
+const PA_MSG = 'Pharmacy around phải đăng ký trước với Commex nên không add new được. App chỉ dùng các nhà thuốc có trong file địa bàn đã chốt.';
+const paHas = code => (D.mapAll || D.mapping).some(m => m.segment === 'pa' && m.cust_code === code);
+function paBlock(code, name, hit){ if ((hit && hit.segment === 'pa') || paHas(code)) return true;
+  if (/^vn:pharmacy(\s|$)|pharmacy chain|^vn:chain/i.test(norm(CUST.get(code)?.cust_group || ''))) return true;   // nhà thuốc lẻ theo raw
+  const n = nlAscii(norm(name || CUST.get(code)?.cust_name || '')).toLowerCase(); return !CUST.has(code) && /(^|\s)(nha thuoc|quay thuoc)(\s|$)|^nt\s/.test(n) && !/benh vien|\bbv|phong kham|\bpk|clinic|hospital/.test(n); }
+const segsUsed = () => SEGS.filter(([k]) => k !== 'pa' || NLROWS.some(r => r.segment === 'pa'));   // cột bảng: chỉ hiện Pharmacy around khi có
+const SEG_KEYS = ['gov', 'priv', 'clinic', 'pa', ''];   // '' = chưa chọn kênh
 const segName = s => (SEGS.find(x => x[0] === s) || [])[1] || 'Chưa chọn';
 const segOrd = s => { const k = SEGS.findIndex(x => x[0] === s); return k < 0 ? SEGS.length : k; };   // Gov → Priv → Clinic → chưa chọn
 const segLong = s => (SEGS.find(x => x[0] === s) || [])[2] || 'chưa chọn kênh';
@@ -5058,7 +5070,7 @@ function accSegs(){
     out.set(code, {type, ch, src: root || sib ? 'merge' : type || ch ? 'name' : ''}); }
   return out;
 }
-function parseSeg(v){ const x = lc(norm(v)); if (!x) return null;
+function parseSeg(v){ const x = lc(norm(v)); if (!x) return null; if (/pharmacy around|around|nhà thuốc quanh/.test(x)) return 'pa';
   if (/clinic|phòng khám|phong kham|^pk\b/.test(x)) return 'clinic';
   if (/gov|công|cong|nhà nước|nha nuoc/.test(x)) return 'gov';
   if (/priv|tư nhân|tu nhan|\btư\b|\btu\b/.test(x)) return 'priv'; return null; }
@@ -5083,7 +5095,7 @@ function nlAgg(rows){
     const k = a.sku.get(r.sku) || {box: 0, fcv: 0, boxM: [0, 0, 0]}; k.box += r.box; k.fcv += r.fcv; r.boxM.forEach((b, i) => k.boxM[i] += b); a.sku.set(r.sku, k); }
   return a;
 }
-const segMix = a => SEG_KEYS.filter(k => k || a.seg[''].acc.size).map(k => [k, a.seg[k]]);
+const segMix = a => SEG_KEYS.filter(k => k === 'pa' || !k ? a.seg[k].acc.size : true).map(k => [k, a.seg[k]]);
 /* 4.51 (user 06/12): FC New launch theo kênh × tháng — kênh = Tender (Khoa Dược) / Self-pay (NTBV) / Clinic theo raw, mỗi kênh tách SKU; đổi đơn vị box / tr */
 const NLCM = new Map();
 function nlChMonthHtml(rows, id){
@@ -5103,7 +5115,7 @@ function nlChMonthHtml(rows, id){
   return `<div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Theo kênh × tháng</h3><span class="grow"></span><div class="seg2" role="group" aria-label="Đơn vị"><button class="fchip${U === 'box' ? ' on' : ''}" data-nlcu="box">Box</button><button class="fchip${U === 'tr' ? ' on' : ''}" data-nlcu="tr">tr VND</button></div></div>
     ${rows.length ? `<div class="nlcmg">${bars}<div class="tw"><table class="t nosort nlcmt"><thead><tr><th class="l stick">Kênh${skus.length > 1 ? ' · SKU' : ''}</th>${[0, 1, 2].map(i => `<th>${mlabel(D.settings.year, MS[i])}<div class="hs">${st(i)}</div></th>`).join('')}<th>${P[4].label}</th><th>Tỷ trọng</th></tr></thead>
       <tbody>${body}<tr class="tot"><td class="l stick">Tổng</td>${[0, 1, 2].map(i => `<td>${cell(T, i)}</td>`).join('')}<td>${tot(T)}</td><td></td></tr></tbody></table></div></div>
-      <div class="sub" style="margin-top:6px">Kênh theo raw sales của từng mã KH (Tender = Khoa Dược BV công · Self-pay = nhà thuốc BV / BV tư · Clinic = phòng khám). Tháng đã chốt = Act., tháng đang chạy = đơn đã lên + FC phần còn lại.</div>` : '<div class="sub">Chưa có FC New launch.</div>'}`;
+      <div class="sub" style="margin-top:6px">Kênh theo raw sales của từng mã KH (Tender = Khoa Dược BV công · Self-pay = nhà thuốc BV / BV tư · Clinic = phòng khám). Pharmacy around = nhà thuốc quanh BV theo file địa bàn. Tháng đã chốt = Act., tháng đang chạy = đơn đã lên + FC phần còn lại.</div>` : '<div class="sub">Chưa có FC New launch.</div>'}`;
 }
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nlcmd')) VIEW.nlCmOpen = e.target.open; }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-nlcu]'); if (!b) return; VIEW.nlCmU = b.dataset.nlcu; for (const [id, rows] of NLCM){ const el = document.getElementById(id); if (el) el.innerHTML = nlChMonthHtml(rows, id); } });
@@ -5191,8 +5203,8 @@ function nlView(c){
     if (k.mst[i] === 'current') return `<span class="cur"><span class="pre" data-tip="${esc(`Đơn đã lên đến ${k.asofDM}: ${nf0.format(r.mtdBox[i])} box, đã cộng sẵn vào FC`)}">${r.mtdBox[i] ? nf0.format(r.mtdBox[i]) + '+' : ''}</span>${box(r.rem[i], `${mn[i]}: chỉ nhập FC từ ${k.nextDM} đến hết tháng`, `data-mtd="${r.mtdBox[i]}"`)}</span>`;
     return box(r.f['m' + (i + 1)], `${mn[i]}: FC cả tháng (box)`); };
   const noteInp = r => `<input class="note" data-id="${r.id}" data-f="note" value="${esc(r.f.note ?? '')}" placeholder="Note (listing, HĐT, first order…)" ${canRow(r) ? '' : 'disabled'} aria-label="Note">`;
-  const segCell = x => canAcc ? `<select class="segsel ${x.seg || 'none'}" data-seg="${esc(x.code)}" aria-label="Type BV của ${esc(x.name)}">${x.seg ? '' : '<option value="" selected>Chọn type</option>'}${SEGS.map(([k, l, d]) => `<option value="${k}" ${k === x.seg ? 'selected' : ''}>${l} · ${d}</option>`).join('')}</select>` : segChip(x.seg);
-  const rmBtn = x => canAcc ? `<button class="btn sm danger" data-nlrm="${esc(x.code)}" data-tip="Xoá ${esc(x.name)} khỏi New launch" aria-label="Xoá ${esc(x.name)}">${ico('x')}</button>` : '';
+  const segCell = x => canAcc && x.seg !== 'pa' ? `<select class="segsel ${x.seg || 'none'}" data-seg="${esc(x.code)}" aria-label="Type BV của ${esc(x.name)}">${x.seg ? '' : '<option value="" selected>Chọn type</option>'}${SEGS_SEL.map(([k, l, d]) => `<option value="${k}" ${k === x.seg ? 'selected' : ''}>${l} · ${d}</option>`).join('')}</select>` : segChip(x.seg);
+  const rmBtn = x => canAcc && x.seg !== 'pa' ? `<button class="btn sm danger" data-nlrm="${esc(x.code)}" data-tip="Xoá ${esc(x.name)} khỏi New launch" aria-label="Xoá ${esc(x.name)}">${ico('x')}</button>` : '';
   const mrN = x => { const n = new Set(x.rs.map(r => r.rep_name)).size; return tm && n > 1 ? ` · ${n} MR` : ''; };
   const skuLbl = r => `${esc(nlSku(r.sku))}${r.price ? '' : ' <span class="sub" data-tip="Admin chưa nhập giá/box: FC mới có box, chưa ra tiền">· chưa có giá</span>'}${!tm && r.shared ? shMk(r) : ''}`;
   const mHead = i => MST[i] === 'closed' ? `${mn[i]} ${NL_LOCK}<br><span class="hs">Act.</span>` : MST[i] === 'current' ? `${mn[i]}<br><span class="hs">${nextLbl()}</span>` : `${mn[i]}<br><span class="hs">cả tháng</span>`;
@@ -5317,32 +5329,33 @@ async function nlRemove(code){
 function nlAddDialog(rep, team, pre = {}){
   const reps = team ? repList().filter(r => nlSkus([teamOfRep(r)]).length) : [rep]; let cur = team ? (reps.includes(VIEW.fcTerr) ? VIEW.fcTerr : (pre.reps || []).find(r => reps.includes(r)) || reps[0]) : rep;
   if (!cur) return toast('Chưa có MR nào thuộc team có sản phẩm New launch');
-  const segKnown = code => CUST.get(code)?.segment || ALLROWS.find(r => r.nl && r.cust_code === code && r.segment)?.segment || null;
+  const segKnown = code => (ALLROWS.some(r => r.cust_code === code && r.segment === 'pa') ? 'pa' : null) || CUST.get(code)?.segment || ALLROWS.find(r => r.nl && r.cust_code === code && r.segment)?.segment || null;
   const bg = modal(`<h3>Thêm BV / phòng khám · New launch</h3>
     <div class="sub" id="nl-intro"></div>
     <div class="f nlf">${team ? `<label class="sub" for="nl-rep">MR</label><select id="nl-rep">${reps.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
       ${accFieldsHtml('nla', pre)}
       <div class="sub" id="nl-seg-l">Type BV</div>
-      <div class="segpick" role="radiogroup" aria-labelledby="nl-seg-l">${SEGS.map(([k, l, d]) => `<button type="button" role="radio" aria-checked="false" data-sp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
+      <div class="segpick" role="radiogroup" aria-labelledby="nl-seg-l">${SEGS_SEL.map(([k, l, d]) => `<button type="button" role="radio" aria-checked="false" data-sp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
       <div id="nl-rt-w" hidden><label class="sub" for="nl-rt0">Ratio của ${team ? 'MR' : 'bạn'} (%) <span class="muted">· account có nhiều MR phụ trách</span></label><input id="nl-rt0" inputmode="decimal" value="100"><div class="sub" id="nl-rt-n"></div></div>
       <div class="sub" id="nl-sku-l">SKU</div><div class="skupick" id="nl-skus" role="group" aria-labelledby="nl-sku-l"></div></div>
     <div class="msg err" id="nl-m"></div><div class="acts"><button class="btn" data-a="0">Hủy</button><button class="btn pri" data-a="1">Thêm</button></div>`);
-  let seg = null, segAuto = true;
+  let seg = null, segAuto = true, paHit = null; const paBad = v => teamOfRep(cur) === 'CVRM' && paBlock(v.code, v.name, paHit && paHit.cust_code === v.code ? paHit : null);
   const setSeg = (sg, auto) => { seg = sg; segAuto = !!auto; $$('[data-sp]', bg).forEach(b => b.setAttribute('aria-checked', String(b.dataset.sp === sg))); };
   const fillRep = () => { const sk = nlSkus([teamOfRep(cur)]);
-    $('#nl-intro', bg).innerHTML = `BV, phòng khám ${team ? esc(cur) : 'bạn'} dự kiến có đơn ${esc(nlBrands([teamOfRep(cur)]))} trong ${P[4].label}. Thêm xong nhập FC ngay ở bảng.${selfOn() && isSelfAdd(cur) ? ' Dòng có nhãn <span class="chip sa">tự add</span>.' : ''}`;
+    $('#nl-intro', bg).innerHTML = `BV, phòng khám ${team ? esc(cur) : 'bạn'} dự kiến có đơn ${esc(nlBrands([teamOfRep(cur)]))} trong ${P[4].label}. Thêm xong nhập FC ngay ở bảng.${selfOn() && isSelfAdd(cur) ? ' Dòng có nhãn <span class="chip sa">tự add</span>.' : ''}${teamOfRep(cur) === 'CVRM' ? '<br>Pharmacy around không add ở đây: phải đăng ký trước với Commex.' : ''}`;
     $('#nl-skus', bg).innerHTML = sk.map(p => `<label class="ck"><input type="checkbox" value="${esc(p.sku)}" checked><span><b>${esc(nlSku(p.sku))}</b><span class="sub">${esc(p.sku)}${p.price ? '' : ' · chưa có giá'}</span></span></label>`).join(''); };
   fillRep();
-  const AF = accFields(bg, 'nla', {rep: cur, code: pre.code, name: pre.name, onHit: (hit, v) => { const co = hit ? hit.reps.filter(r => r.rep !== cur) : [], nb = nlSkus([teamOfRep(cur)]).map(p => p.brand), cn = co.filter(r => nb.some(b => String(r.brands || '').toUpperCase().includes(b))); $('#nl-rt-w', bg).hidden = !co.length;
+  const AF = accFields(bg, 'nla', {rep: cur, code: pre.code, name: pre.name, onHit: (hit, v) => { paHit = hit; $('#nl-m', bg).textContent = paBad(v) ? PA_MSG : ''; const co = hit ? hit.reps.filter(r => r.rep !== cur) : [], nb = nlSkus([teamOfRep(cur)]).map(p => p.brand), cn = co.filter(r => nb.some(b => String(r.brands || '').toUpperCase().includes(b))); $('#nl-rt-w', bg).hidden = !co.length;
     if (co.length) $('#nl-rt-n', bg).innerHTML = cn.length ? `<span class="ow warn">${esc(cn.map(r => r.rep).join(', '))} đang FC ${esc(nlBrands([teamOfRep(cur)]))} ở đây.</span> Để 100% thì FC của team bị tính 2 lần: ghi ratio theo file phân bổ. ${isAdmin() ? 'Nhớ chỉnh ratio MR kia ở Admin → Phân bổ account.' : 'Admin chỉnh ratio MR kia.'}` : `${esc(co.map(r => r.rep).join(', '))} phụ trách sản phẩm khác, chưa ai FC ${esc(nlBrands([teamOfRep(cur)]))}.`;
-    const sg = (hit && hit.segment) || segKnown(v.code) || (v.phone && !hit ? 'clinic' : null); if (sg && (segAuto || !seg)) setSeg(sg, true); }});
-  if (pre.segment) setSeg(pre.segment, true);
+    const sg = (hit && hit.segment) || segKnown(v.code) || (v.phone && !hit ? 'clinic' : null); if (sg && sg !== 'pa' && (segAuto || !seg)) setSeg(sg, true); }});
+  if (pre.segment && pre.segment !== 'pa') setSeg(pre.segment, true);
   $('#nl-rep', bg) && ($('#nl-rep', bg).onchange = e => { cur = e.target.value; fillRep(); });
   bg.addEventListener('click', async e => {
     const sp = e.target.closest('[data-sp]'); if (sp) return setSeg(sp.dataset.sp, false);
     const a = e.target.dataset.a; if (a === undefined) return; if (a === '0') return bg.remove();
     const v = AF.read(), m = $('#nl-m', bg), skus = $$('#nl-skus input:checked', bg).map(x => x.value), bad = AF.error();
     if (bad) return m.textContent = bad;
+    if (paBad(v)) return m.textContent = PA_MSG;
     if (!seg) return m.textContent = 'Chọn type BV: Gov, Priv hoặc Clinic.';
     if (!skus.length) return m.textContent = 'Chọn ít nhất 1 SKU.';
     const rt0 = $('#nl-rt-w', bg).hidden ? 1 : ratioNum($('#nl-rt0', bg).value.replace(/%?$/, '%')); if (!rt0) return m.textContent = 'Ratio từ 1 đến 100%.';
@@ -5384,10 +5397,10 @@ function dashNL(c){
     </div>
     <div class="card" id="nld-cm">${nlChMonthHtml(sel, 'nld-cm')}</div>
     <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By MR</h3><span class="grow"></span><span class="sub">Bấm tên MR để mở FC New launch của MR đó</span></div>
-      <div class="tw"><table class="t nlbt"><thead><tr><th class="l stick">MR</th><th class="l hm">Trạng thái</th><th>FC</th><th>FC (box)</th>${SEGS.map(([k, l, d]) => `<th data-tip="${esc(d)}">${l}</th>`).join('')}<th>BV có FC</th><th>Act. QTD</th></tr></thead>
+      <div class="tw"><table class="t nlbt"><thead><tr><th class="l stick">MR</th><th class="l hm">Trạng thái</th><th>FC</th><th>FC (box)</th>${segsUsed().map(([k, l, d]) => `<th data-tip="${esc(d)}">${l}</th>`).join('')}<th>BV có FC</th><th>Act. QTD</th></tr></thead>
       <tbody>${byRep.map(x => `<tr ${VIEW.dRep === x.rep ? 'class="hl"' : ''}><td class="l stick"><a href="#" data-nlopen="${esc(x.rep)}">${esc(x.rep)}</a></td><td class="l hm">${statusChip(x.rep)}</td>
-        <td>${x.n ? trU(x.fcv) : '<span class="muted">chưa có BV</span>'}</td><td>${x.box ? nf0.format(Math.round(x.box)) : '–'}</td>${SEGS.map(([k]) => segTd(x, k)).join('')}<td>${x.n ? `${x.accFC.size}/${x.acc.size}` : '–'}</td><td>${trU(x.act[4])}</td></tr>`).join('')}
-        <tr class="tot"><td class="l stick">Tổng team <span class="sub nlcode">${t.repsFC.size}/${reps.length} MR có FC</span></td><td class="l hm"></td><td>${trU(t.fcv)}</td><td>${nf0.format(Math.round(t.box))}</td>${SEGS.map(([k]) => segTd(t, k)).join('')}<td>${t.accFC.size}/${t.acc.size}</td><td>${trU(t.act[4])}</td></tr></tbody></table></div></div>
+        <td>${x.n ? trU(x.fcv) : '<span class="muted">chưa có BV</span>'}</td><td>${x.box ? nf0.format(Math.round(x.box)) : '–'}</td>${segsUsed().map(([k]) => segTd(x, k)).join('')}<td>${x.n ? `${x.accFC.size}/${x.acc.size}` : '–'}</td><td>${trU(x.act[4])}</td></tr>`).join('')}
+        <tr class="tot"><td class="l stick">Tổng team <span class="sub nlcode">${t.repsFC.size}/${reps.length} MR có FC</span></td><td class="l hm"></td><td>${trU(t.fcv)}</td><td>${nf0.format(Math.round(t.box))}</td>${segsUsed().map(([k]) => segTd(t, k)).join('')}<td>${t.accFC.size}/${t.acc.size}</td><td>${trU(t.act[4])}</td></tr></tbody></table></div></div>
     <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">By BV / phòng khám</h3><span class="grow"></span><input type="search" id="nlb-q" placeholder="Tìm BV / mã KH / MR" value="${esc(VIEW.nlbQ || '')}">
       <select id="nlb-s" aria-label="Type BV"><option value="all">Tất cả type BV</option>${SEGS.map(([k, l, d]) => `<option value="${k}" ${VIEW.nlbSeg === k ? 'selected' : ''}>${l} · ${d}</option>`).join('')}${sel.some(r => !r.segment) ? `<option value="" ${VIEW.nlbSeg === '' ? 'selected' : ''}>Chưa chọn type</option>` : ''}</select></div><div id="nlb"></div></div>`;
   const drawBV = () => {
@@ -5437,9 +5450,9 @@ function nlExportSheets(wb, x){
   const fC = {2: VND, 3: PCT, 4: BOX, 7: VND};
   segMix(a).forEach(([k, s2]) => fmt(sm.addRow([`${segName(k)} · ${segLong(k)}`, s2.fcv, s2.fcv / tot, Math.round(s2.box), s2.accFC.size, s2.acc.size, s2.act]), fC));
   const rt = sm.addRow(['Tổng', a.fcv, a.fcv ? 1 : 0, Math.round(a.box), a.accFC.size, a.acc.size, a.act[4]]); rt.font = {bold: true}; fmt(rt, fC); sm.addRow([]);
-  title('By MR'); header(sm.addRow(['MR', `FC ${CUR} (value)`, `FC ${CUR} (box)`, ...SEGS.map(([, l, d]) => `${l} · ${d} (value)`), 'BV có FC', 'Act. QTD (value)']), 22);
+  title('By MR'); header(sm.addRow(['MR', `FC ${CUR} (value)`, `FC ${CUR} (box)`, ...segsUsed().map(([, l, d]) => `${l} · ${d} (value)`), 'BV có FC', 'Act. QTD (value)']), 22);
   const fM = {2: VND, 3: BOX, 4: VND, 5: VND, 6: VND, 8: VND};
-  [...new Set(NLROWS.map(r => r.rep_name))].sort().forEach(rep => { const g = nlAgg(NLROWS.filter(r => r.rep_name === rep)); fmt(sm.addRow([rep, g.fcv, Math.round(g.box), ...SEGS.map(([k]) => g.seg[k].fcv), `${g.accFC.size}/${g.acc.size}`, g.act[4]]), fM); });
+  [...new Set(NLROWS.map(r => r.rep_name))].sort().forEach(rep => { const g = nlAgg(NLROWS.filter(r => r.rep_name === rep)); fmt(sm.addRow([rep, g.fcv, Math.round(g.box), ...segsUsed().map(([k]) => g.seg[k].fcv), `${g.accFC.size}/${g.acc.size}`, g.act[4]]), fM); });
   sm.addRow([]); title('By SKU (box)'); header(sm.addRow(['SKU', ...MN.map((m, i) => mh(i)), `${CUR} (box)`, `${CUR} (value)`]), 30);
   [...a.sku].sort((p, q) => p[0].localeCompare(q[0])).forEach(([sku, s2]) => fmt(sm.addRow([sku, ...s2.boxM.map(b => Math.round(b)), Math.round(s2.box), s2.fcv]), {2: BOX, 3: BOX, 4: BOX, 5: BOX, 6: VND}));
   [30, 18, 16, 18, 18, 18, 18, 16].forEach((w, i) => sm.getColumn(i + 1).width = w);
@@ -7530,7 +7543,7 @@ async function importAccounts(file, withFC, delMissing, log, team = TEAMS[0]){
     if (oSk.has(norm(r[c.sku])) && !tSk.has(norm(r[c.sku]))){ nOther++; continue; }
     const m = {rep_name: norm(r[c.rep]), cust_code: norm(r[c.code]), cust_name: norm(r[c.name]), brand: D.prices.find(p => p.sku === norm(r[c.sku]))?.brand || (c.brand >= 0 && r[c.brand] ? norm(r[c.brand]).toUpperCase() : brandOf(r[c.sku])), sku: norm(r[c.sku]), ratio: c.ratio >= 0 && r[c.ratio] !== null && r[c.ratio] !== '' ? ratioNum(r[c.ratio]) : 1, channel: c.ch >= 0 ? norm(r[c.ch]) || null : null, status: 'active'};
     if (m.ratio === null){ badR.push(`dòng ${i + 1}: "${norm(r[c.ratio])}"`); continue; } if (!D.prices.some(p => p.sku === m.sku)) unkS.set(m.sku, (unkS.get(m.sku) || 0) + 1); if (!knR.has(lc(m.rep_name))) unkR.set(m.rep_name, (unkR.get(m.rep_name) || 0) + 1);
-    const sg = c.seg >= 0 ? parseSeg(r[c.seg]) : null; if (sg || NLSKU.has(m.sku)) m.segment = sg || segNow.get(`${m.rep_name}|${m.cust_code}|${m.sku}`) || CUST.get(m.cust_code)?.segment || null;   // kênh New launch: theo file, không có thì giữ kênh đang có, rồi theo raw
+    const sg = c.ch >= 0 && /around/i.test(norm(r[c.ch])) ? 'pa' : c.seg >= 0 ? parseSeg(r[c.seg]) : null; if (sg || NLSKU.has(m.sku)) m.segment = sg || segNow.get(`${m.rep_name}|${m.cust_code}|${m.sku}`) || CUST.get(m.cust_code)?.segment || null;   // kênh New launch: theo file, không có thì giữ kênh đang có, rồi theo raw
     out.push(m); const vv = k => (c[k] >= 0 && r[c[k]] !== null && r[c[k]] !== '') ? Math.round(num(r[c[k]])) : null;
     fcv.push({key: `${m.rep_name}|${m.cust_code}|${m.sku}`, m1: vv('m1'), m2: vv('m2'), m3: vv('m3'), note: c.note >= 0 ? norm(r[c.note]) : '', reason: c.reason >= 0 ? normReason(norm(r[c.reason])) || null : null}); }
   if (badR.length) throw new Error(`Sales ratio phải từ 0 đến 1 (hoặc 0–100%). Sửa ${badR.length} dòng rồi nạp lại: ${badR.slice(0, 6).join(' · ')}${badR.length > 6 ? '…' : ''}. Chưa ghi gì.`);
@@ -8043,7 +8056,7 @@ function viewAdmin(){
       ${mf === 'prop' && list.length ? '<button class="btn ok" id="mp-okall">Duyệt tất cả đề xuất</button>' : ''}<span class="grow"></span><span class="sub">${list.length} dòng · sửa MR / ratio / channel là lưu ngay</span></div>
       <div class="tw"><table class="t"><thead><tr><th class="l">MR</th><th class="l">Account</th><th class="l">Mã</th><th class="l">SKU</th><th>Ratio</th><th class="l" data-tip="In-market: kênh Tender / Self-pay / Clinic (theo raw). New launch: type Gov / Priv / Clinic">Kênh / type</th><th class="l">Note</th><th></th></tr></thead><tbody>
       ${list.slice(0, VIEW.mapN || 50).map(r => `<tr><td class="l"><select data-mid="${r.id}" data-k="rep_name">${reps.map(x => `<option ${x === r.rep_name ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td><td class="l">${esc(r.cust_name)} ${saChip(r)}${r.address ? `<div class="sub">${esc(r.address)}</div>` : ''}</td><td class="l">${esc(codeVis(r.cust_code))}</td><td class="l">${esc(r.sku)}${r.nl ? ' <span class="chip nlc">New launch</span>' : ''}</td>
-        <td><input data-mid="${r.id}" data-k="ratio" value="${num(r.ratio)}" style="width:60px;text-align:right"></td><td class="l">${r.nl ? `<select data-mid="${r.id}" data-k="segment"><option value="">${r.segment && !MID.get(r.id)?.segment ? `Theo raw: ${segName(r.segment)}` : 'Chưa chọn'}</option>${SEGS.map(([k, l, d]) => `<option value="${k}" ${k === MID.get(r.id)?.segment ? 'selected' : ''}>${l} · ${d}</option>`).join('')}</select>` : (r.chSrc === 'raw' || r.chSrc === 'merge' ? `<span data-tip="${esc(r.chSrc === 'raw' ? 'Theo Customer Local Group trong raw sales' : 'Mã chưa có trong raw: theo mã gốc merge code')}">${esc(r.channel)} <span class="sub">· ${esc(typeLabel(r.atype))} · ${r.chSrc === 'raw' ? 'theo raw' : 'theo merge'}</span></span>` : `<select data-mid="${r.id}" data-k="channel" data-tip="Mã chưa có trong raw: chọn tay (lần nạp raw sau có đơn sẽ tự cập nhật)">${['', 'Tender', 'Self-pay', 'Clinic'].map(x => `<option ${x === (r.channel || '') ? 'selected' : ''}>${x}</option>`).join('')}</select>${r.chSrc === 'name' ? ' <span class="sub">· theo tên</span>' : ''}`)}</td>
+        <td><input data-mid="${r.id}" data-k="ratio" value="${num(r.ratio)}" style="width:60px;text-align:right"></td><td class="l">${r.nl && MID.get(r.id)?.segment === 'pa' ? segChip('pa') : r.nl ? `<select data-mid="${r.id}" data-k="segment"><option value="">${r.segment && !MID.get(r.id)?.segment ? `Theo raw: ${segName(r.segment)}` : 'Chưa chọn'}</option>${SEGS_SEL.map(([k, l, d]) => `<option value="${k}" ${k === MID.get(r.id)?.segment ? 'selected' : ''}>${l} · ${d}</option>`).join('')}</select>` : (r.chSrc === 'raw' || r.chSrc === 'merge' ? `<span data-tip="${esc(r.chSrc === 'raw' ? 'Theo Customer Local Group trong raw sales' : 'Mã chưa có trong raw: theo mã gốc merge code')}">${esc(r.channel)} <span class="sub">· ${esc(typeLabel(r.atype))} · ${r.chSrc === 'raw' ? 'theo raw' : 'theo merge'}</span></span>` : `<select data-mid="${r.id}" data-k="channel" data-tip="Mã chưa có trong raw: chọn tay (lần nạp raw sau có đơn sẽ tự cập nhật)">${['', 'Tender', 'Self-pay', 'Clinic'].map(x => `<option ${x === (r.channel || '') ? 'selected' : ''}>${x}</option>`).join('')}</select>${r.chSrc === 'name' ? ' <span class="sub">· theo tên</span>' : ''}`)}</td>
         <td class="l">${r.status === 'proposed' ? `<span class="chip pp">đề xuất</span> <span class="sub" data-tip="${esc(r.proposed_by || '')}">${esc(r.proposed_note || '')}</span>` : `<span class="warn">${r.warn}</span>`}</td>
         <td>${r.status === 'proposed' ? `<button class="btn sm ok" data-okp="${r.id}">Duyệt</button> ` : ''}<button class="btn sm danger" data-del="${r.id}">Xóa</button></td></tr>`).join('')}</tbody></table></div>${list.length > (VIEW.mapN || 50) ? `<div class="bar" style="margin-top:8px"><span class="sub">Đang hiện ${VIEW.mapN || 50}/${list.length} dòng. Dùng ô tìm để lọc nhanh.</span><button class="btn sm" id="mp-more">Xem thêm 50</button></div>` : ''}</div>`;
     let qt; $('#mp-q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { VIEW.mapQ = e.target.value; viewAdmin(); const el = $('#mp-q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 350); };
