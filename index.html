@@ -1756,6 +1756,13 @@ th.srt .thb{width:100%}
 .tdf summary{cursor:pointer}.tdf table.t{background:#fff}
 .segc.pa,select.segsel.pa{background:#fdf0dc;color:#7a4a00}.segbar i.pa,.sbt i.pa,.segl i.pa{background:#d08a1e}.t tr.nlsegh.pa td,.nlsegm.pa{border-left-color:#d08a1e;color:#7a4a00}
 i.ch-Pharmacyaround,.nlcmbar i.ch-Pharmacyaround,.legend i.ch-Pharmacyaround{background:#d08a1e}
+/* 4.85: tên SKU nổi, quota thành chữ nhỏ (chỉ có màu khi cần chú ý) */
+.skn{white-space:nowrap}.skn i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px;vertical-align:1px}
+#fc-body .skn,.nlt .skn,.sku .n .skn,.mcards .skn{font-size:14px;line-height:19px;font-weight:600;color:var(--ink)}
+#fc-body .tqc{margin:0;padding:0;border:0;background:none;font-size:11.5px;font-weight:400;color:var(--ink3)}
+#fc-body .tqc.out,#fc-body .tqc.noq{color:#a32020;font-weight:600}#fc-body .tqc.fast,#fc-body .tqc.exp{color:#7a4a00;font-weight:600}
+#fc-body td.stick .tqc{display:flex;margin:1px 0 0 21px}#fc-body .sku .tqc{margin-left:8px}
+#fc-body tr.acc>td.stick,#fc-body tr.mg>td.stick,.nlt tr.acc>td.stick{font-size:13.5px;font-weight:700}#fc-body tr.acc>td.stick .sub,#fc-body tr.mg>td.stick .sub{font-weight:400}.nlh-n,.nlh b,.nlh .n{font-weight:700}
 </style>
 </head>
 <body>
@@ -3150,7 +3157,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.84';
+const APP_VER = '4.85';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5087,7 +5094,9 @@ let SKU1 = {k: null, n: null};
 const nlSku = sku => { const s = norm(sku), w = s.split(/\s+/)[0] || s, m = s.match(/(\d+(?:[.,]\d+)?)\s*mg/i);
   if (SKU1.k !== D?.prices || SKU1.l !== D?.prices?.length){ const n = {}; (D?.prices || []).forEach(p => { const b = brandOf(p.sku); n[b] = (n[b] || 0) + 1; }); SKU1 = {k: D?.prices, l: D?.prices?.length, n}; }
   return titleW(w) + (m && SKU1.n[w.toUpperCase()] !== 1 ? ' ' + m[1].replace(',', '.') + 'mg' : ''); };
-const skuT = sku => `<span data-tip="${esc(sku)}">${esc(nlSku(sku))}</span>`;
+// 4.85 (user 22/12): chấm màu theo brand trước tên SKU
+const BR_DOT = {XARELTO: '#7b3fb5', ADALAT: '#d92d3a', FIRIALTA: '#e0a11b', MIRENA: '#0e8f8a', VISANNE: '#2f6fd0', YASMIN: '#d6579b', YAZ: '#5a9a2c', QLAIRA: '#e07b1a'};
+const skuT = sku => `<span class="skn" data-tip="${esc(sku)}"><i style="background:${BR_DOT[brandOf(sku)] || '#7a8aa6'}"></i>${esc(nlSku(sku))}</span>`;
 const nlBox = r => r.filled || r.box ? nf0.format(Math.round(r.box)) : '–';
 let NL_VIEW = {rows: [], rep: '', team: false};
 
@@ -5213,7 +5222,7 @@ function nlView(c){
   const segCell = x => canAcc && x.seg !== 'pa' ? `<select class="segsel ${x.seg || 'none'}" data-seg="${esc(x.code)}" aria-label="Type BV của ${esc(x.name)}">${x.seg ? '' : '<option value="" selected>Chọn type</option>'}${SEGS_SEL.map(([k, l, d]) => `<option value="${k}" ${k === x.seg ? 'selected' : ''}>${l} · ${d}</option>`).join('')}</select>` : segChip(x.seg);
   const rmBtn = x => canAcc && x.seg !== 'pa' ? `<button class="btn sm danger" data-nlrm="${esc(x.code)}" data-tip="Xoá ${esc(x.name)} khỏi New launch" aria-label="Xoá ${esc(x.name)}">${ico('x')}</button>` : '';
   const mrN = x => { const n = new Set(x.rs.map(r => r.rep_name)).size; return tm && n > 1 ? ` · ${n} MR` : ''; };
-  const skuLbl = r => `${esc(nlSku(r.sku))}${r.price ? '' : ' <span class="sub" data-tip="Admin chưa nhập giá/box: FC mới có box, chưa ra tiền">· chưa có giá</span>'}${!tm && r.shared ? shMk(r) : ''}`;
+  const skuLbl = r => `${skuT(r.sku)}${r.price ? '' : ' <span class="sub" data-tip="Admin chưa nhập giá/box: FC mới có box, chưa ra tiền">· chưa có giá</span>'}${!tm && r.shared ? shMk(r) : ''}`;
   const mHead = i => MST[i] === 'closed' ? `${mn[i]} ${NL_LOCK}<br><span class="hs">Act.</span>` : MST[i] === 'current' ? `${mn[i]}<br><span class="hs">${nextLbl()}</span>` : `${mn[i]}<br><span class="hs">cả tháng</span>`;
   // Địa bàn chung: 1 dòng = account × SKU (cộng mọi MR), nhập số cả account, app chia theo ratio
   const lineOf = rs => { const m = new Map(); rs.forEach(r => { const k = r.cust_code + '|' + r.sku; if (!m.has(k)) m.set(k, {k, rows: []}); m.get(k).rows.push(r); });
@@ -6925,7 +6934,7 @@ function tqTableHtml(units, F, opt = {}){
   return `<div class="tw"><table class="t tqt"><thead><tr><th class="l stick">Account · SKU</th><th>Winning Quota</th><th>Hết hạn</th><th>Remaining Quota</th><th data-tip="% quota đã dùng / % thời gian đã qua">RR</th><th class="tqx" data-tip="Box/tháng đã dùng trung bình từ ngày bắt đầu gói thầu">Đã dùng TB /th</th><th data-tip="Box/tháng cần dùng để utilize hết Remaining Quota trước hạn thầu (RR = 1)">Cần dùng /th</th><th class="tqx" data-tip="Ngày hết quota nếu giữ tốc độ đã dùng TB">Est. hết quota</th>
     <th data-tip="Box FC các tháng còn mở của ${Q} (tháng đang chạy: phần sau ngày dữ liệu)">FC remain ${Q}</th><th data-tip="RR cuối ${Q} nếu FC về đủ">RR sau FC</th><th data-tip="Upcoming Quota MR nhập (thầu mới, MSBS 30%, gia hạn)">◇ Upcoming</th><th class="l">Trạng thái</th>${opt.rep ? '<th class="l">MR</th>' : ''}</tr></thead><tbody>
     ${shown.map(u => { const o = u.o, has = o.pk.length > 0;
-      return `<tr class="clk" data-tq="${esc(o.k)}"><td class="l stick"><div class="tqa" data-tip="Mã KH ${esc(o.code)}">${esc(bvName(o.name || u.mg || o.code))}</div><div class="tqsk" data-tip="${esc(o.sku)}">${esc(skuShort(o.sku))}${o.pk.length > 1 ? ` · ${o.pk.length} gói` : ''}</div></td>
+      return `<tr class="clk" data-tq="${esc(o.k)}"><td class="l stick"><div class="tqa" data-tip="Mã KH ${esc(o.code)}">${esc(bvName(o.name || u.mg || o.code))}</div><div class="tqsk" data-tip="${esc(o.sku)}">${skuT(o.sku)}${o.pk.length > 1 ? ` · ${o.pk.length} gói` : ''}</div></td>
         <td>${has ? tqN(o.quota) : '–'}</td><td>${o.en ? dmy(o.en) : '–'}</td><td><b>${has ? tqN(o.rem) : '–'}</b></td><td class="${o.rr > 1 ? 'tqhot' : o.rr !== null && o.rr < 0.8 ? 'tqlow' : ''}">${has && o.act.length ? tqRR(o.rr) : '–'}</td>
         <td class="tqx">${o.pace ? tqN(o.pace) : '–'}</td><td>${o.act.length && o.rem > 0 ? tqN(o.need) : '–'}</td><td class="tqx">${!has ? '–' : o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu'}</td>
         <td${u.over ? ' class="tqhot" data-tip="FC vượt Remaining Quota + ◇ Upcoming (theo ratio)"' : ''}>${u.rs.length ? tqN(u.open) : '–'}</td><td>${u.rs.length && has ? tqRR(u.rrFc) : '–'}</td>

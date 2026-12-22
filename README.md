@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.85 (22/12/2026)
+- Tên SKU đậm, có chấm màu theo brand (Xarelto tím, Adalat đỏ, Firialta vàng; WHC mỗi brand 1 màu). Quota thành chữ nhỏ dưới tên, chỉ có màu khi hết quota, RR cao hoặc sắp hết hạn.
+
 ## 4.84 (22/12/2026)
 - Tên SKU viết gọn trên toàn app: Xarelto 10mg, Firialta 20mg; brand chỉ có 1 SKU thì chỉ ghi brand (Adalat, Mirena…). Rê chuột thấy tên đầy đủ. Excel, file mẫu và bảng giá Admin giữ tên gốc để khớp raw.
 

@@ -144,3 +144,6 @@ Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sá
 - Header bảng cùng 1 nền lavender. Không còn: header tô màu khác nhau theo nhóm cột, cột cam/xanh dương cũ, dòng Total nền xanh lá, viền trái màu ở thẻ, nút vuông góc, hàng nav tô cả khối.
 
 **Bảng trên điện thoại (4.53.1, user 07/12/2026)**: dùng bảng thường (cuộn ngang, cột tên dính trái), không chuyển bảng thành thẻ.
+
+## Tên SKU (4.85)
+Chấm vuông bo 8px theo brand (`BR_DOT`) + tên gọn 14/600. Quota 11.5px `--ink3`, không nền; đỏ khi hết quota, nâu khi RR cao / sắp hết hạn. Màu brand chỉ dùng cho chấm, không tô chữ hay nền.
