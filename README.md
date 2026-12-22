@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.84 (22/12/2026)
+- Tên SKU viết gọn trên toàn app: Xarelto 10mg, Firialta 20mg; brand chỉ có 1 SKU thì chỉ ghi brand (Adalat, Mirena…). Rê chuột thấy tên đầy đủ. Excel, file mẫu và bảng giá Admin giữ tên gốc để khớp raw.
+
 ## 4.83 (22/12/2026)
 - Sửa lỗi trắng màn hình ở quý sau (Admin → Phân bổ account, FC Input) khi dòng địa bàn thiếu tên brand.
 - Lỗi hiển thị giờ có thông báo và nút Tải lại, không để trống.
