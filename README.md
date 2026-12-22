@@ -13,6 +13,12 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## Bản 4.71 (22/12/2026)
+- Tra cứu địa bàn: tìm theo mọi tên từng có của 1 mã (BV đổi tên), tên viết tắt (BV, PK, PM, NT, ĐHYD…), SĐT có hoặc không có số 0 đầu.
+- Chỉ hiện account TPHCM (và mọi account trong địa bàn team). Mã chưa rõ tỉnh có ghi chú.
+- Nạp raw: tên khách hàng lấy theo hoá đơn mới nhất; lưu thêm tên cũ, tỉnh / thành, quận.
+- Database bản 29: `migration_v29.sql` (bảng `account_dir`, hàm `find_account`, `dir_upsert`).
+
 ## 4.70 (22/12/2026) — New launch: hỏi đổi FC cho partner ngay khi nhập
 - MR nhập New launch ở FC của tôi, partner chưa nhập: hỏi "Đổi FC cho partner luôn không?" (Có = chia theo ratio của đúng SKU đó; Không = chỉ lưu số của mình, Submit bình thường). Chỉ đổi số FC, không đổi ratio.
 - Partner đã nhập mà lệch quá ±2 box: chọn 1 trong 2 như In-market.

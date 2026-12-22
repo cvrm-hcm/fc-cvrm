@@ -2359,7 +2359,7 @@ class DemoStore {
   async deleteMappingRows(ids){ const s = new Set(ids); this.db.mapping = this.db.mapping.filter(r => !s.has(r.id)); this.persist(); }
   // New launch: thêm BV (MR / admin), đổi kênh nhiều dòng, danh mục khách hàng từ raw
   async addMappingRows(rows){ const out = rows.map(r => this.stampAdd({...r, team: r.team || 'CVRM', status: r.status || 'active', id: this.db.nextId++})); this.db.mapping.push(...out); this.persist(); return out; }
-  async findAccount(q){ return findAccountLocal(q, this.db.mapping, this.db.customers || [], this.db.seen || [], this.db.merges || [], this.db.members || []); }
+  async findAccount(q){ return findAccountLocal(q, this.db.mapping, this.db.customers || [], this.db.seen || [], this.db.merges || [], this.db.members || [], this.db.dir || []); }
   // Bản 4.23 (DB bản 17): FC POA, đơn gần nhất của account chưa ai phụ trách
   async savePoa(period, rep, data){ const l = ((this.db.poa ||= {})[period] ||= {}); l[rep] = {period, rep_name: rep, data, at: nowIso(), by_email: this.user}; this.persist(); }
   async recentOrders(code){ return recentOrdersLocal(code, this.db.sales || [], this.db.customers || [], this.db.merges || [], this.db.mapping || []); }
@@ -2372,6 +2372,7 @@ class DemoStore {
   async teamPerf(team){ const rs = ALLROWS.filter(r => (r.team || TEAMS[0]) === team && !r.nl), a = agg(rs); return {n_rep: new Set(rs.map(r => r.rep_name)).size, tgt: a.tgt, fcv: a.fcv, qtd: a.act[4], at: nowIso()}; }
   async savePoaTemplate(b64){ this.db.poaTpl = b64; this.persist(); }
   async updateMappingRows(ids, patch){ const s = new Set(ids); this.db.mapping.forEach(m => { if (s.has(m.id)) Object.assign(m, patch); }); this.persist(); }
+  async saveDir(list){ const m = new Map((this.db.dir || []).map(x => [x.cust_code, x])); list.forEach(x => { const o = m.get(x.cust_code) || {}; m.set(x.cust_code, {cust_code: x.cust_code, names: [...new Set([...x.names, ...(o.names || [])])].slice(0, 10), city: x.city || o.city || '', district: x.district || o.district || ''}); }); this.db.dir = [...m.values()]; this.persist(); }
   async saveCustomers(list){ const m = new Map((this.db.customers || []).map(c => [c.cust_code, c])); list.forEach(c => m.set(c.cust_code, {...(m.get(c.cust_code) || {}), ...c})); this.db.customers = [...m.values()]; this.persist(); }
   async saveMerges(list){ this.db.merges = list.map(m => ({...m})); this.persist(); }
   async saveAddresses(list){ const m = new Map((this.db.customers || []).map(c => [c.cust_code, c])); list.forEach(x => { const o = m.get(x.cust_code); if (o) o.address = x.address; else m.set(x.cust_code, {cust_code: x.cust_code, cust_name: x.cust_name || null, segment: null, address: x.address}); }); this.db.customers = [...m.values()]; this.persist(); return list.length; }
@@ -2541,6 +2542,7 @@ class CloudStore {
   async saveAddresses(list){ const old = list.filter(x => CUST.has(x.cust_code)), neu = list.filter(x => !CUST.has(x.cust_code));
     await this.chunked('customers', old.map(x => ({cust_code: x.cust_code, address: x.address})), {onConflict: 'cust_code'});
     await this.chunked('customers', neu.map(x => ({cust_code: x.cust_code, cust_name: x.cust_name || null, address: x.address})), {onConflict: 'cust_code'}); return list.length; }
+  async saveDir(list){ for (let i = 0; i < list.length; i += 500){ const {error} = await this.sb.rpc('dir_upsert', {rows: list.slice(i, i + 500)}); if (error) throw error; } }
   async saveCustomers(list){ const v14 = D.dbv >= 14; await this.chunked('customers', list.map(c => ({cust_code: c.cust_code, cust_name: c.cust_name || null, segment: c.segment || null, channel: c.channel || null, cust_group: c.cust_group || null, sector: c.sector || null, ...(v14 && c.address !== undefined ? {address: c.address || null} : {}), updated_at: nowIso()})), {onConflict: 'cust_code'}); }
 }
 
@@ -3055,7 +3057,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.70';
+const APP_VER = '4.71';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -4054,7 +4056,7 @@ function accFields(bg, p, o = {}){
     const code = known.has(r0) ? r0 : isPhone(ph) ? ph : r0;
     return {code, name: norm($n.value), address: $a ? norm($a.value) : '', known: known.has(code), phone: isPhone(code)}; };
   const ownTxt = x => x.reps.map(r => `<span class="chip own${r.rep === o.rep ? ' me' : ''}" data-tip="${esc(`${r.brands || ''}${r.n ? ` · ${r.n} SKU` : ''}${r.direct ? '' : ' · qua account gộp'}${r.prop ? ' · đang đề xuất' : ''}${r.self ? ' · tự add' + (r.by ? ' bởi ' + r.by : '') : ''}`)}">${esc(r.rep)}${r.team && TEAMS.length > 1 ? ' · ' + esc(r.team) : ''}</span>`).join(' ');
-  const show = (v, res) => { const hit = res.find(x => x.cust_code === v.code || (v.phone && phoneNorm(x.cust_code) === v.code));
+  const show = (v, res) => { const hit = res.find(x => x.cust_code === v.code) || res.find(x => v.phone && codeKey(x.cust_code) === codeKey(v.code));
     if (hit && !v.name){ $n.value = hit.cust_name || ''; autoName = $n.value; }
     if (hit && $a && !$a.value && hit.address) $a.value = hit.address;
     if (hit && hit.reps.length) own.innerHTML = `<span class="ow warn">${ico('alert')} ${esc(hit.cust_name || v.code)} đã có người phụ trách:</span> ${ownTxt(hit)}${hit.reps.some(r => r.rep === o.rep) ? '' : '<br>Vẫn thêm được nếu bạn cùng phụ trách (địa bàn chung).'}`;
@@ -4077,7 +4079,7 @@ function accFields(bg, p, o = {}){
 }
 // Kết quả tra cứu: {cust_code, cust_name, address, segment, in_raw, merge_code, merge_name, reps: [{rep, team, n, brands, self, prop, direct, by, at}]}
 function lookupDialog(q0 = ''){
-  const bg = modal(`<h3>Tra cứu địa bàn</h3><div class="sub">Nhập mã KH, SĐT phòng khám / BS hoặc tên PK / BV (gõ không dấu cũng được) để xem đã có ai phụ trách chưa.</div>
+  const bg = modal(`<h3>Tra cứu địa bàn</h3><div class="sub">Nhập mã KH, SĐT phòng khám / BS hoặc tên PK / BV (gõ không dấu cũng được) để xem đã có ai phụ trách chưa. Chỉ account TPHCM; tìm được cả tên cũ và tên viết tắt (BV, PK, NT, ĐHYD…).</div>
     <div class="f"><input id="lk-q" type="search" autocomplete="off" placeholder="vd: 0903 456 789 · Tâm Đức · 30190512" value="${esc(q0)}" aria-label="Mã KH, SĐT hoặc tên PK / BV"></div>
     <div id="lk-r" class="lkr" aria-live="polite"></div><div class="acts">${addedOn() ? '<button class="btn" data-a="ad" style="margin-right:auto">' + ico('list') + ' Account đã add new</button>' : ''}<button class="btn" data-a="0">Đóng</button></div>`);
   bg.firstElementChild.classList.add('wide');
@@ -4085,14 +4087,14 @@ function lookupDialog(q0 = ''){
   const owners = x => x.reps.map(r => `<span class="chip own" data-tip="${esc(`${r.brands || ''}${r.n ? ` · ${r.n} SKU` : ''}${r.prop ? ' · đang đề xuất' : ''}${r.self ? ` · tự add${r.by ? ' bởi ' + r.by : ''}${r.at ? ' ' + ddmm(r.at) : ''}` : ''}`)}">${esc(r.rep)}${r.team && TEAMS.length > 1 ? ` <span class="muted">${esc(r.team)}</span>` : ''}${r.self ? ' <span class="sa-dot">tự add</span>' : ''}${r.direct ? '' : ' <span class="muted">· account gộp</span>'}</span>`).join(' ');
   const addBtns = (pre, i) => { const o = addNewOpts(); if (!o.length) return ''; return `<span class="lk-add">${o.map(([k, l]) => `<button class="btn sm${k === 'nl' ? ' pri' : ''}" data-lka="${k}" data-i="${i}">${ico('plus')} ${l}</button>`).join(' ')}</span>`; };
   const card = (x, i) => `<div class="lk"><div class="lk-h"><b>${esc(x.cust_name || '(chưa có tên)')}</b> <span class="chip cd" data-tip="${esc(codeKind(x.cust_code))}">${esc(codeVis(x.cust_code))}</span>${x.segment ? ' ' + segChip(x.segment) : ''}${x.in_raw ? '' : ' <span class="muted">· chưa có trong raw sales</span>'}</div>
-      <div class="lk-a">${x.address ? ico('pin') + ' ' + esc(x.address) : '<span class="muted">Chưa có địa chỉ</span>'}${x.merge_code && x.merge_code !== x.cust_code ? ` <span class="muted">· thuộc account ${esc(x.merge_name || x.merge_code)}</span>` : ''}</div>
+      <div class="lk-a">${x.address ? ico('pin') + ' ' + esc(x.address) : `<span class="muted">${x.district ? esc(x.district) : 'Chưa có địa chỉ'}</span>`}${x.city_known === false ? ' <span class="muted">· chưa rõ tỉnh / thành</span>' : ''}${x.merge_code && x.merge_code !== x.cust_code ? ` <span class="muted">· thuộc account ${esc(x.merge_name || x.merge_code)}</span>` : ''}</div>${(x.alt || []).length ? `<div class="lk-a muted">Tên khác trong raw: ${esc(x.alt.slice(0, 2).join(' · '))}</div>` : ''}
       <div class="lk-o">${x.reps.length ? `<span class="muted">Phụ trách:</span> ${owners(x)}` : `<span class="ow ok">Chưa có ai phụ trách</span>${addNewOpts().length ? ' · bạn có muốn add new không?' : ''} ${addBtns(x, i)}${ordersOn() && x.in_raw ? ` <button class="btn sm" data-lko="${i}" aria-expanded="false">🧾 Đơn gần nhất</button>` : ''}`}</div>${x.reps.length ? '' : `<div class="lko" id="lko-${i}" hidden></div>`}</div>`;
   const run = () => { clearTimeout(tm); tm = setTimeout(async () => { const q = norm(Q.value), my = ++seq;
     if (q.length < 2){ R.innerHTML = '<div class="sub lk-tip">Gõ ít nhất 2 ký tự.</div>'; return; }
     R.innerHTML = '<div class="sub">Đang tìm…</div>';
     try { RES = await STORE.findAccount(q); if (my !== seq) return;
       const ph = phoneNorm(q), pre = isPhone(ph) ? {code: ph} : /^\d{5,}$/.test(q) ? {code: q} : {name: q};
-      R.innerHTML = RES.length ? `<div class="sub lk-n">${RES.length >= 30 ? 'Hiện 30 kết quả đầu, gõ cụ thể hơn để lọc' : RES.length + ' kết quả'}</div>${RES.map(card).join('')}${RES.some(x => phoneNorm(x.cust_code) === ph || x.cust_code === q || !x.reps.length) || !addNewOpts().length ? '' : `<div class="lk lk-none sub">Không thấy PK / BV bạn tìm? ${addBtns(pre, -1)}</div>`}`
+      R.innerHTML = RES.length ? `<div class="sub lk-n">${RES.length >= 30 ? 'Hiện 30 kết quả đầu, gõ cụ thể hơn để lọc' : RES.length + ' kết quả'}</div>${RES.map(card).join('')}${RES.some(x => (isPhone(ph) && codeKey(x.cust_code) === codeKey(ph)) || x.cust_code === q || !x.reps.length) || !addNewOpts().length ? '' : `<div class="lk lk-none sub">Không thấy PK / BV bạn tìm? ${addBtns(pre, -1)}</div>`}`
         : `<div class="lk lk-none"><b>Chưa có ai phụ trách “${esc(q)}”.</b><div class="sub">Không tìm thấy ${isPhone(ph) ? 'SĐT' : 'mã / tên'} này trong danh mục khách hàng và địa bàn của cả team.${addNewOpts().length ? ' Bạn có muốn add new không?' : ''}</div>${addBtns(pre, -1)}</div>`;
       RES.pre = pre; }
     catch(e){ if (my === seq) R.innerHTML = `<div class="msg err">${selfOn() ? 'Lỗi: ' + esc(e.message) : 'Tra cứu cần database bản 14 (admin chạy migration_v14.sql).'}</div>`; } }, 300); };
@@ -4108,19 +4110,25 @@ function lookupDialog(q0 = ''){
     if (e.target.dataset.a === '0' || e.target === bg) bg.remove(); });
 }
 // Tra cứu ở bản demo (giống hàm find_account của DB bản 14)
-function findAccountLocal(q, mapping, customers, seen, merges, members){
-  const t = norm(q); if (t.length < 2) return []; const d = phoneNorm(t), f = fold(t), ws = f.split(' ').filter(Boolean);
-  const acc = new Map(), put = (c, n, a, sg, raw) => { const o = acc.get(c) || {cust_code: c, cust_name: '', address: '', segment: null, in_raw: false}; if (n && (!o.cust_name || raw)) o.cust_name = n; if (a && !o.address) o.address = a; if (sg && !o.segment) o.segment = sg; if (raw) o.in_raw = true; acc.set(c, o); };
-  customers.forEach(c => put(c.cust_code, c.cust_name, c.address, c.segment, true)); mapping.forEach(m => put(m.cust_code, m.cust_name, m.address, m.segment, false)); seen.forEach(x => put(x.cust_code, x.cust_name, '', null, false));
+const ACC_AB = {bv: 'benh vien', bvdk: 'benh vien da khoa', bvqt: 'benh vien quoc te', pk: 'phong kham', pkdk: 'phong kham da khoa', pm: 'phong kham', nt: 'nha thuoc', ntbv: 'nha thuoc benh vien', dk: 'da khoa', qt: 'quoc te', dh: 'dai hoc', dhyd: 'dai hoc y duoc', umc: 'dai hoc y duoc', tt: 'trung tam', ttyt: 'trung tam y te', nd: 'nhan dan', ndgd: 'nhan dan gia dinh', cs: 'co so', spk: 'san phu khoa', ps: 'phu san', tp: 'thanh pho', hcm: 'ho chi minh', tphcm: 'thanh pho ho chi minh', bs: '', ts: '', ths: '', cki: '', ckii: '', ck: '', dr: ''};
+const accNorm = s => fold(s).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(t => t in ACC_AB ? ACC_AB[t] : t).join(' ').replace(/\bq ?(\d+)\b/g, 'quan $1').replace(/\bphong mach\b/g, 'phong kham').replace(/(\bbac si\b|\s)+/g, ' ').trim();   // giống hàm acc_norm của DB
+const codeKey = s => { const d = String(s || '').replace(/\D/g, ''); return /^84\d{9,10}$/.test(d) ? d.slice(2) : d.replace(/^0+/, ''); };
+const isHcm = c => ['ho chi minh', 'thanh pho ho chi minh', 'sai gon'].includes(accNorm(c));
+function findAccountLocal(q, mapping, customers, seen, merges, members, dir = []){
+  const t = norm(q); if (t.length < 2) return []; const f = accNorm(t), ws = f.split(' ').filter(Boolean), d = /\p{L}/u.test(t) || t.replace(/\D/g, '').length < 4 ? '' : codeKey(t);
+  const acc = new Map(), put = (c, n, a, sg, raw, mp) => { const o = acc.get(c) || {cust_code: c, cust_name: '', address: '', segment: null, in_raw: false, mapped: false, ns: new Set()}; if (n){ o.ns.add(n); if (!o.cust_name || raw) o.cust_name = n; } if (a && !o.address) o.address = a; if (sg && !o.segment) o.segment = sg; if (raw) o.in_raw = true; if (mp) o.mapped = true; acc.set(c, o); };
+  customers.forEach(c => put(c.cust_code, c.cust_name, c.address, c.segment, true)); mapping.forEach(m => put(m.cust_code, m.cust_name, m.address, m.segment, false, true)); seen.forEach(x => put(x.cust_code, x.cust_name, '', null, false));
+  const dm = new Map(dir.map(x => [x.cust_code, x])); dir.forEach(x => { put(x.cust_code, '', '', null, false); const o = acc.get(x.cust_code); x.names.forEach(n => o.ns.add(n)); if (x.names[0]) o.cust_name = x.names[0]; o.city = x.city; o.district = x.district; });
   const mg = new Map(merges.map(m => [m.cust_code, m])), nm = e => (members.find(m => lc(m.email) === lc(e)) || {}).rep_name || e || null;
-  const score = x => { const pc = phoneNorm(x.cust_code); return pc === d || lc(x.cust_code) === lc(t) ? 0 : d.length >= 4 && pc.startsWith(d) ? 1 : fold(x.cust_name).startsWith(f) ? 2 : 3; };
-  const hits = [...acc.values()].filter(x => lc(x.cust_code) === lc(t) || (d.length >= 4 && phoneNorm(x.cust_code).startsWith(d)) || (f.length >= 2 && ws.every(w => fold((x.cust_name || '') + ' ' + x.cust_code).includes(w))))
-    .map(x => ({...x, sc: score(x)})).sort((a, b) => a.sc - b.sc || (a.cust_name || '').localeCompare(b.cust_name || '')).slice(0, 30);
+  const hits = [...acc.values()].filter(x => x.mapped || !x.city || isHcm(x.city)).map(x => { const hay = ' ' + accNorm([...x.ns].join(' ') + ' ' + ((mg.get(x.cust_code) || {}).merge_name || '')) + ' ', k = codeKey(x.cust_code);
+      const sc = lc(x.cust_code) === lc(t) || (d.length >= 5 && k === d) ? 0 : d.length >= 3 && k.startsWith(d) ? 1 : ws.length && hay.includes(` ${f} `) ? 2 : f.length >= 2 && ws.every(w => hay.includes(' ' + w + (/^\d{1,3}$/.test(w) ? ' ' : ''))) ? 3 : 9;
+      return {...x, sc, alt: [...x.ns].filter(n => accNorm(n) !== accNorm(x.cust_name)), city_known: !!(x.city || x.mapped)}; })
+    .filter(x => x.sc < 9).sort((a, b) => a.sc - b.sc || b.mapped - a.mapped || b.in_raw - a.in_raw || (a.cust_name || '').localeCompare(b.cust_name || '')).slice(0, 30);
   return hits.map(x => { const cm = mg.get(x.cust_code), root = cm ? cm.merge_code : x.cust_code, grp = new Set([x.cust_code, root, ...merges.filter(m => m.merge_code === root).map(m => m.cust_code)]), by = new Map();
     mapping.filter(m => grp.has(m.cust_code) && (num(m.ratio) > 0 || m.status === 'proposed')).forEach(m => { const o = by.get(m.rep_name) || {rep: m.rep_name, team: m.team || 'CVRM', n: 0, b: new Set(), self: false, prop: true, direct: false, by: null, at: null};
       o.n++; o.b.add(m.brand); o.self ||= !!m.self_add; o.prop &&= m.status === 'proposed'; o.direct ||= m.cust_code === x.cust_code; if (m.added_by) o.by = nm(m.added_by); if (m.added_at && (!o.at || m.added_at > o.at)) o.at = m.added_at; by.set(m.rep_name, o); });
     const reps = [...by.values()].map(({b, ...o}) => ({...o, brands: [...b].sort().join(', ')})).sort((a, b) => b.direct - a.direct || a.rep.localeCompare(b.rep));
-    return {cust_code: x.cust_code, cust_name: x.cust_name, address: x.address || null, segment: x.segment, in_raw: x.in_raw, merge_code: cm ? cm.merge_code : null, merge_name: cm ? cm.merge_name : null, reps}; });
+    return {cust_code: x.cust_code, cust_name: x.cust_name, address: x.address || null, segment: x.segment, in_raw: x.in_raw, merge_code: cm ? cm.merge_code : null, merge_name: cm ? cm.merge_name : null, reps, alt: x.alt, district: x.district || null, city_known: x.city_known}; });
 }
 // Ai add new được từ tra cứu: MR (FC của mình chưa duyệt) hoặc admin
 function addNewRep(){ if (ME.role === 'MR') return canEdit(ME.rep_name) ? ME.rep_name : null; if (!isAdmin()) return null; const r = VIEW.fcRep; return r && r !== TEAM && D.members.some(m => m.rep_name === r) ? r : null; }
@@ -7270,13 +7278,14 @@ async function importSales(file, log, team = TEAMS[0]){
   if (!f) throw new Error('Không tìm thấy dòng tiêu đề có Customer Code, Net Sales Value, Year');
   const h = f.hdr; const c = {code: colIdx(h, ['Customer Code']), name: colIdx(h, ['Customer Name']), sku: colIdx(h, ['SKU_Name', 'SKU']), val: colIdx(h, ['Net Sales Value']), qty: colIdx(h, ['Commercial Quantity', 'Quantity']), y: colIdx(h, ['Year']), m: colIdx(h, ['Month']), q: colIdx(h, ['Quarter']), date: colIdx(h, ['Invoice Confirmed Date', 'Invoice Date']), rep: colIdx(h, ['REP Name']), team: colIdx(h, ['REP Group']),
     ord: colIdx(h, ['Order Number', 'Sales Order']), batch: colIdx(h, ['SAP Batch', 'Batch']), gov: colIdx(h, ['Government Invoice Number', 'Invoice Number']),
+    city: colIdx(h, ['Area1', 'City', 'Province']), dist: colIdx(h, ['Territory', 'District']),
     ch: colIdx(h, ['Customer Local Group 1 Desc', 'Channel_name', 'Channel name']), g2: colIdx(h, ['Customer Local Group 2 Desc']), g3: colIdx(h, ['Customer Local Group 3 Desc'])};
   const AD = addrCols(h);   // địa chỉ khách hàng (bản 4.21) cho Tra cứu địa bàn
   if (c.sku < 0) throw new Error('Thiếu cột SKU_Name'); if (c.m < 0 && c.date < 0) throw new Error('Thiếu cột Month (hoặc Invoice Confirmed Date)');
   // Chỉ lấy SKU của team đang nạp (bảng giá + danh sách account của team); dữ liệu team khác giữ nguyên
   const skus = teamSkus(team); if (!skus.size) throw new Error(`Chưa có SKU nào của team ${teamName(team)}: chọn Team ${teamName(team)} ở header rồi nạp Bảng giá (bước 1) hoặc danh sách account (bước 2) trước.`);
   const kws = norm(D.settings.exclude_keywords).split(','); const tf = teamInfo(team).team_filter || (team === TEAMS[0] ? D.settings.team_filter : '') || team, tfl = lc(tf);
-  const ag = new Map(); const seen = new Map(); const qt = new Map(); const cust = new Map(), trLog = new Map(); let n = 0, skip = 0, maxD = null;
+  const ag = new Map(); const seen = new Map(); const qt = new Map(); const cust = new Map(), dirs = new Map(), trLog = new Map(); let n = 0, skip = 0, maxD = null;
   // 4.63: SKU cùng brand của team nhưng tên trong raw khác bảng giá (vd Firialta tên dự kiến ≠ SKU_Name thật) → không bỏ qua im lặng, báo trong log
   const tBr = new Set([...skus].map(brandOf).concat(D.prices.filter(p => (p.team || TEAMS[0]) === team).map(p => norm(p.brand).toUpperCase()))), unk = new Map();
   const dupL = [], dupQk = +D.settings.year * 4 + +D.settings.quarter - 1;   // 4.33: dòng raw để rà đơn trùng (quý FC + quý trước)
@@ -7284,7 +7293,9 @@ async function importSales(file, log, team = TEAMS[0]){
     const r = f.rows[i]; const y = num(r[c.y]); const dt = c.date >= 0 ? excelDate(r[c.date]) : null; const mo = c.m >= 0 && num(r[c.m]) ? num(r[c.m]) : (dt ? dt.getMonth() + 1 : 0);
     if (!r[c.code] || !y || !mo){ skip++; continue; } n++;
     if (dt && (!maxD || dt > maxD)) maxD = dt;
-    { const cc = norm(r[c.code]); if (cc){ const o = cust.get(cc) || {cust_code: cc}; o.cust_name = norm(r[c.name]) || o.cust_name; if (c.ch >= 0 && r[c.ch]) o.channel = norm(r[c.ch]); if (c.g2 >= 0 && r[c.g2]) o.cust_group = norm(r[c.g2]); if (c.g3 >= 0 && r[c.g3]) o.sector = norm(r[c.g3]); if (AD.cols.length) o.address = AD.of(r) || o.address || ''; cust.set(cc, o); } }   // danh mục khách hàng (mọi SKU)
+    { const cc = norm(r[c.code]); if (cc){ const o = cust.get(cc) || {cust_code: cc}; { const nm = norm(r[c.name]), t = dt ? +dt : new Date(y, mo - 1, 1).getTime(), D0 = dirs.get(cc) || {names: new Map(), city: '', district: '', _t: 0};   // 4.71: giữ mọi tên của mã, tên mới nhất đứng đầu
+        if (nm) D0.names.set(nm, Math.max(D0.names.get(nm) || 0, t)); if (t >= D0._t){ D0._t = t; o.cust_name = nm || o.cust_name; if (c.city >= 0 && r[c.city]) D0.city = norm(r[c.city]); if (c.dist >= 0 && r[c.dist]) D0.district = norm(r[c.dist]); } dirs.set(cc, D0); }
+      if (c.ch >= 0 && r[c.ch]) o.channel = norm(r[c.ch]); if (c.g2 >= 0 && r[c.g2]) o.cust_group = norm(r[c.g2]); if (c.g3 >= 0 && r[c.g3]) o.sector = norm(r[c.g3]); if (AD.cols.length) o.address = AD.of(r) || o.address || ''; cust.set(cc, o); } }   // danh mục khách hàng (mọi SKU)
     const sku = norm(r[c.sku]); if (!skus.has(sku)){ if (tBr.has(brandOf(sku))){ const u = unk.get(sku) || {n: 0, v: 0, q: 0}; u.n++; u.v += num(r[c.val]); u.q += c.qty >= 0 ? num(r[c.qty]) : 0; unk.set(sku, u); } continue; }
     const code = norm(r[c.code]); const v = num(r[c.val]); const qn = c.qty >= 0 ? num(r[c.qty]) : 0; const k = `${code}|${sku}|${y}|${mo}`; const o = ag.get(k) || [0, 0, 0, 0, null, null, 0]; o[0] += v; o[1] += qn; if (dt && (!o[4] || dt > o[4])) o[4] = dt;
     if (dt && qn > 0){ if (!o[5] || dt < o[5]){ o[5] = dt; o[6] = qn; } else if (+dt === +o[5]) o[6] += qn; }   // 4.39: đơn đầu tháng (ngày + box) → first order
@@ -7313,7 +7324,9 @@ async function importSales(file, log, team = TEAMS[0]){
   if (maxD){ await STORE.saveTeam(team, {data_as_of: isoDate(maxD)}); if (team === TEAMS[0]) await STORE.saveSettings({data_as_of: isoDate(maxD)}); }
   let custTxt = '';
   if (cust.size && (MODE === 'demo' || D.dbv >= 7)){ const list = [...cust.values()].map(o => ({...o, segment: segOf(o.channel, o.cust_group, o.sector)})); const cn = k => list.filter(o => o.segment === k).length, chn = k => list.filter(o => chOfRaw(o, o.segment) === k).length;
-    try { await STORE.saveCustomers(list); const nAd = list.filter(o => o.address).length; custTxt = `\nDanh mục khách hàng: ${nf0.format(list.length)} mã. ${AD.cols.length ? `Địa chỉ (cột ${AD.cols.join(' + ')}): ${nf0.format(nAd)} mã.` : 'Raw không có cột địa chỉ (Customer Address / Địa chỉ…): Tra cứu chưa hiện địa chỉ.'} Type: BV công ${cn('gov')} · BV tư ${cn('priv')} · Clinic ${cn('clinic')}. Kênh: Tender ${chn('Tender')} · Self-pay ${chn('Self-pay')} · Clinic ${chn('Clinic')}.`; } catch(e){ custTxt = `\nChưa lưu được danh mục khách hàng: ${e.message}`; } }
+    try { await STORE.saveCustomers(list);
+      if (MODE === 'demo' || D.dbv >= 29) await STORE.saveDir([...dirs].map(([cust_code, o]) => ({cust_code, names: [...o.names].sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 6), city: o.city, district: o.district})));
+      const nAd = list.filter(o => o.address).length; custTxt = `\nDanh mục khách hàng: ${nf0.format(list.length)} mã. ${AD.cols.length ? `Địa chỉ (cột ${AD.cols.join(' + ')}): ${nf0.format(nAd)} mã.` : 'Raw không có cột địa chỉ (Customer Address / Địa chỉ…): Tra cứu chưa hiện địa chỉ.'} Type: BV công ${cn('gov')} · BV tư ${cn('priv')} · Clinic ${cn('clinic')}. Kênh: Tender ${chn('Tender')} · Self-pay ${chn('Self-pay')} · Clinic ${chn('Clinic')}.`; } catch(e){ custTxt = `\nChưa lưu được danh mục khách hàng: ${e.message}`; } }
   const trTxt = trLog.size ? `\nBán giá trade (đơn giá = giá chương trình ±2%): ${[...trLog].map(([k, q]) => `${k} ${nf0.format(q)} box`).join(' · ')}${MODE === 'cloud' && D.dbv < 15 ? ' · chưa lưu được (database cần bản 15)' : ''}.` : (D.promos || []).length ? '\nChưa thấy dòng nào bán giá trade.' : '';
   const unkTxt = unk.size ? `\n⚠ SKU trong raw CHƯA KHỚP tên SKU trên app, sales các dòng này CHƯA được tính: ${[...unk].map(([k, u]) => `"${k}" ${u.n} dòng · ${nf0.format(u.q)} box · ${big(u.v)}`).join(' | ')}. Sửa tên SKU trên app cho khớp raw (giữ FC) rồi nạp lại file.` : '';
   log(`${unkTxt ? unkTxt.slice(1) + '\n' : ''}Đọc ${nf0.format(n)} dòng (bỏ ${skip} dòng Total/trống). Lưu ${nf0.format(rows.length)} dòng (khách × SKU × tháng).${maxD ? ` Sales đến ${dmy(maxD)}.` : ''}${trTxt}\nSales team ${tf}: ${[...qt].sort((x, y) => x[0] - y[0]).map(([k, val]) => `${qlabel(Math.floor((k - 1) / 4), (k - 1) % 4 + 1)} ${big(val)}`).join(' · ')}${custTxt}${dupTxt}`);
