@@ -2309,7 +2309,8 @@ function seedDemo(){
 const terrOn = () => MODE === 'demo' || (!!D && D.dbv >= 31);
 const rqHas = m => !!(m.rq && Object.keys(m.rq).length);
 const effRatio = (m, pk) => { if (!rqHas(m)) return num(m.ratio); const k = Object.keys(m.rq).filter(x => x <= pk).sort().pop(); return k === undefined ? num(m.ratio) : num(m.rq[k]); };
-const terrView = (all, pk) => all.map(m => ({...m, ratio: effRatio(m, pk)})).filter(m => !rqHas(m) || num(m.ratio) > 0);
+const terrFill = m => { if (!m.brand) m.brand = brandOf(m.sku); if (!m.cust_name) m.cust_name = m.cust_code; return m; };   // 4.83: dòng thiếu brand / tên không làm trắng màn hình
+const terrView = (all, pk) => all.map(m => ({...terrFill(m), ratio: effRatio(m, pk)})).filter(m => !rqHas(m) || num(m.ratio) > 0);
 const curPk = () => NEXTQ() ? pkey(D.settings._cur.year, D.settings._cur.quarter) : PK;
 const TERR = {
   key: r => `${r.rep_name}|${r.cust_code}|${r.sku}`, raw: () => (D && (D.mapAll || D.mapping)) || [],
@@ -2344,7 +2345,7 @@ const TERR = {
   diff(rep){ if (!terrOn() || !NEXTQ()) return []; const a = curPk(), b = PK, g = new Map();
     for (const m of this.raw()){ if (rep && m.rep_name !== rep) continue; if (!isReviewer() && !rep) continue; const x = effRatio(m, a), y = effRatio(m, b); if (Math.abs(x - y) < 0.0005) continue; if (!vTeams().includes(m.team || TEAMS[0]) && !rep) continue;
       const k = `${m.rep_name}|${m.cust_code}|${m.brand}|${x}|${y}`; const o = g.get(k) || {rep: m.rep_name, code: m.cust_code, name: m.cust_name, brand: m.brand, team: m.team || TEAMS[0], x, y, skus: []}; o.skus.push(m.sku); g.set(k, o); }
-    return [...g.values()].sort((p, q) => p.name.localeCompare(q.name) || p.brand.localeCompare(q.brand) || p.rep.localeCompare(q.rep)); }
+    return [...g.values()].sort((p, q) => String(p.name).localeCompare(String(q.name)) || String(p.brand).localeCompare(String(q.brand)) || String(p.rep).localeCompare(String(q.rep))); }
 };
 const terrKind = d => !d.x ? 'Thêm' : !d.y ? 'Bỏ' : 'Đổi ratio';
 function terrDiffHtml(l, mine){ const n = k => new Set(l.filter(d => terrKind(d) === k).map(d => (mine ? '' : d.rep + '|') + d.code)).size, c = qlabel(D.settings._cur.year, D.settings._cur.quarter);
@@ -3149,7 +3150,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.82';
+const APP_VER = '4.83';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3330,7 +3331,8 @@ function tabInd(){
   ind.style.transition = ''; put(to); TIND = to; nav.classList.add('hasind');
 }
 addEventListener('resize', () => { TIND = null; tabInd(); });
-function render(){
+function render(){ try { return render0(); } catch(e){ viewErr(e, $('#view') || $('main') || document.getElementById('app')); } }
+function render0(){
   document.body.classList.remove('tbh'); setTimeout(kbSync, 0);   // 4.37.3: đổi trang luôn hiện lại thanh tab
   const s = D.settings; const tabs = [['fc', ME.role === 'MR' ? 'FC của tôi' : (ME.role === 'RFFM' && APPR() ? '<span class="dt">Xem / duyệt FC</span><span class="mt">Duyệt FC</span>' : 'FC Input')], ['dash', 'Dashboard']]; if (lstProds().length) tabs.splice(1, 0, ['ls', 'Listing']); const tls = toolsOn(); if (tls.length) tabs.push(['tool', 'Tools']); if (isAdmin()) tabs.push(['admin', 'Admin']);   // 4.25.2: FC Input → Dashboard → FC POA → Thưởng → Admin · 4.37.1: Listing ngay sau FC Input
   if (VIEW.tab === 'tool') VIEW.tab = (tls.find(t => t.k === VIEW.lastTool) || tls[0] || {k: 'fc'}).k;
@@ -7949,7 +7951,10 @@ function rawCard(t){ const sx = sid(t), multi = TEAMS.length > 1, tm = multi ? '
 const nextOnly = () => { const o = new Map(); if (!terrOn() || NEXTQ()) return o; const now = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)); (D.mapAll || []).forEach(m => { const k = `${m.cust_code}|${m.sku}`; if (now.has(k)) return; const q = Object.keys(m.rq || {}).filter(x => x > PK && num(m.rq[x]) > 0).sort()[0]; if (q) o.set(k, q); }); return o; };   // 4.82: mã chỉ thuộc địa bàn quý sau, không gợi ý gán vào quý này
 function missingAccounts(all){ const nx = nextOnly(); const keys = new Set(D.mapping.map(m => `${m.cust_code}|${m.sku}`)), ts = vTeams(); return D.seen.filter(s => ts.includes(s.team || TEAMS[0]) && !keys.has(`${s.cust_code}|${s.sku}`) && (all || !nx.has(`${s.cust_code}|${s.sku}`))).sort((a, b) => b.value - a.value); }
 
-function viewAdmin(){
+// 4.83: lỗi khi vẽ thì hiện thông báo thay vì để trống
+function viewErr(e, el){ console.error(e); if (el) el.innerHTML = `<div class="card"><b>Phần này đang bị lỗi hiển thị</b><div class="sub" style="margin:6px 0 10px">Số đã nhập không mất. Bấm Tải lại; nếu vẫn bị, chụp màn hình gửi Admin.<br>${esc(String(e && e.message || e))} · bản ${APP_VER}</div><button class="btn pri" onclick="location.reload()">Tải lại</button></div>`; }
+function viewAdmin(){ try { return viewAdmin0(); } catch(e){ viewErr(e, $('#adm') || $('#view')); } }
+function viewAdmin0(){
   useClock(vTeams());
   const v = $('#view'); const s = D.settings; const miss = missingAccounts(); const MAPR = ROWS.concat(NLROWS); const warn = MAPR.filter(r => r.warn); const prop = MAPR.filter(r => r.status === 'proposed');
   const t = VIEW.admTab; const subtabs = [['import', 'Kỳ & nạp dữ liệu'], ['history', 'FC lịch sử & chốt kỳ'], ['missing', `Account thiếu (${new Set(miss.map(x => x.cust_code)).size + new Set(TGT_OPEN.map(t => t.cust_code)).size})`], ['mapping', `Phân bổ account${prop.length ? ` · ${prop.length} đề xuất` : ''}${warn.length ? ` · ${warn.length} cảnh báo` : ''}`], ['members', 'Thành viên & giá']];

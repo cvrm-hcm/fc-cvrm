@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.83 (22/12/2026)
+- Sửa lỗi trắng màn hình ở quý sau (Admin → Phân bổ account, FC Input) khi dòng địa bàn thiếu tên brand.
+- Lỗi hiển thị giờ có thông báo và nút Tải lại, không để trống.
+
 ## 4.82 (22/12/2026)
 - Admin: account có sale nhưng chỉ thuộc địa bàn quý sau không còn được gợi ý gán vào quý này.
 
