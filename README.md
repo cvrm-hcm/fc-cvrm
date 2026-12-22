@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## Bản 4.73 (22/12/2026)
+- Admin, đang xem FC quý sau: ghi rõ địa bàn (account, MR, ratio) dùng chung cho cả quý hiện tại.
+- Nạp account "Thay toàn bộ": hỏi lại trước khi xoá, ghi số dòng, số MR và số dòng đang có FC sẽ mất.
+
 ## Bản 4.72 (22/12/2026)
 - Add New launch / Đề xuất In-market: gõ tên PK / BV, bấm chọn trong danh sách gợi ý, code + địa chỉ + type tự điền. Không cần chép code.
 - Tra cứu địa bàn: account đã có người phụ trách vẫn có nút Add new (cùng phụ trách).

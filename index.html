@@ -3059,7 +3059,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.72';
+const APP_VER = '4.73';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -7428,6 +7428,9 @@ async function importAccounts(file, withFC, delMissing, log, team = TEAMS[0]){
     for (let i = st.hi + 1; i < st.rows.length; i++){ const r = st.rows[i] || []; const sku = norm(r[ci.s]); if (!sku) break; const pr = num(r[ci.p]); if (!pr) continue; prices.set(sku, {...(prices.get(sku) || {}), sku, brand: norm(r[ci.b]).toUpperCase() || brandOf(sku), price: pr, team}); nPrice++; }   // giá kênh (nếu có) giữ nguyên
     if (nPrice) await STORE.savePrices([...prices.values()]); }
   const fileSkus = new Set(out.map(x => x.sku)), keepNL = r => NLSKU.has(r.sku) && !fileSkus.has(r.sku);   // dòng New launch MR tự thêm: file không có SKU đó thì giữ nguyên
+  if (delMissing){   // 4.73: "Thay toàn bộ" xoá dòng là xoá luôn FC đã nhập của dòng đó (mọi quý) → hỏi lại
+    const inF = new Set(out.map(x => `${x.rep_name}|${x.cust_code}|${x.sku}`)), del = D.mapping.filter(m => (m.team || TEAMS[0]) === team && m.status !== 'proposed' && !keepNL(m) && !inF.has(`${m.rep_name}|${m.cust_code}|${m.sku}`)), nf = del.filter(m => { const f = D.fc[m.id]; return f && [f.m1, f.m2, f.m3].some(v => fcVal(v) !== null); }).length;
+    if (del.length && !await confirmBox(`<h3>Xoá ${nf0.format(del.length)} dòng không có trong file?</h3><div class="sub" style="margin-top:6px">Team ${esc(teamName(team))} · ${new Set(del.map(m => m.rep_name)).size} MR · ${nf0.format(nf)} dòng đang có FC ${P[4].label}.<br><b>FC đã nhập của các dòng này sẽ mất ở mọi quý</b>, kể cả quý hiện tại và quý sau. Nên xuất Excel lưu lại trước.</div>`)) throw new Error('Đã huỷ. Địa bàn cũ giữ nguyên.'); }
   const mapping = await STORE.upsertMapping(out.map(x => ({...x, team})), delMissing, team, keepNL); D.mapping = mapping;   // "thay toàn bộ" chỉ xoá dòng của team đang nạp
   let nfc = 0;
   if (withFC){ const id = new Map(mapping.map(m => [`${m.rep_name}|${m.cust_code}|${m.sku}`, m.id])); const list = fcv.filter(x => x.m1 !== null || x.m2 !== null || x.m3 !== null || x.note).map(x => ({mapping_id: id.get(x.key), m1: x.m1, m2: x.m2, m3: x.m3, note: x.note, reason: x.reason})).filter(x => x.mapping_id); if (list.length) await STORE.upsertFC(PK, list); nfc = list.length; }
@@ -7877,7 +7880,7 @@ function viewAdmin(){
         toast('Đã lưu'); await reload(); } catch(e){ toast('Lỗi: ' + e.message); } };
     $('#u-ad') && ($('#u-ad').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; const L = $('#l-ad'); L.textContent = 'Đang xử lý…';
       try { await importAddresses(fs, m => L.textContent = m); D = await STORE.loadAll(); build(); L.textContent += '\n✓ Xong.'; } catch(err){ L.textContent = '✗ ' + err.message; } e.target.value = ''; });
-    if (NEXTQ()){ const c = $('#s-save') && $('#s-save').closest('.card'); if (c){ $$('input,select,button', c).forEach(x => x.disabled = true); c.insertAdjacentHTML('afterbegin', `<div class="note warn" style="margin-bottom:10px">Đang ở FC quý sau ${qlabel(s.year, s.quarter)}: file target / account nạp ở đây ghi cho ${qlabel(s.year, s.quarter)}. Đổi kỳ, mở / đóng FC quý sau: về ${qlabel(s._cur.year, s._cur.quarter)}.</div>`); } }   // 4.49
+    if (NEXTQ()){ const c = $('#s-save') && $('#s-save').closest('.card'); if (c){ $$('input,select,button', c).forEach(x => x.disabled = true); c.insertAdjacentHTML('afterbegin', `<div class="note warn" style="margin-bottom:10px">Đang ở FC quý sau ${qlabel(s.year, s.quarter)}: file target và FC nạp ở đây ghi cho ${qlabel(s.year, s.quarter)}. <b>Địa bàn (account, MR, ratio) dùng chung cho cả ${qlabel(s._cur.year, s._cur.quarter)}</b>: nạp file account ở đây đổi luôn số ${qlabel(s._cur.year, s._cur.quarter)}. Đổi kỳ, mở / đóng FC quý sau: về ${qlabel(s._cur.year, s._cur.quarter)}.</div>`); } }   // 4.49
     hook('#u-p', '#l-p', (f, log) => importPrices(f, log, it)); for (const t of myTeams()) hook('#u-s' + sid(t), '#l-s' + sid(t), (f, log) => importSalesKeepFC(f, log, t));
     hook('#u-f', '#l-f', (f, log) => importAccounts(f, $('#u-fc').checked, $('#u-del').checked, log, it)); hook('#u-t', '#l-t', (f, log) => importTargets(f, {create: $('#u-tc').checked, sync: $('#u-ts').checked}, log, it)); hook('#u-fcx', '#l-fcx', (f, log) => importFCFile(f, {sync: $('#u-fcs').checked, clear: $('#u-fcz').checked}, log));
     $$('[data-tpl]').forEach(b => b.onclick = () => downloadTemplate(b.dataset.tpl));
