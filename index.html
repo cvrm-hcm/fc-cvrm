@@ -1766,12 +1766,35 @@ i.ch-Pharmacyaround,.nlcmbar i.ch-Pharmacyaround,.legend i.ch-Pharmacyaround{bac
 .att>.kpi,.kgrid>.kpi{min-width:0}.att .kpi li a{min-width:0;overflow-wrap:anywhere}
 .hidn{margin:2px 0 8px}.lnkb{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:6px 4px}
 .att.mra{display:grid;margin-top:0}
+/* 4.87: màn hình chờ khi mở app (thanh tiến độ theo số bảng đã tải thật) + vạch mỏng khi làm mới / đổi quý */
+.spl{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;animation:splin .25s .12s both}
+.splc{width:min(400px,100%);background:var(--card);border-radius:24px;padding:40px 32px 30px;text-align:center;box-shadow:0 18px 50px rgba(27,49,87,.10);box-sizing:border-box}
+.splg{width:76px;height:76px;margin:0 auto;border-radius:19px;background:var(--navy);box-shadow:0 10px 24px rgba(27,49,87,.24)}.splg img{display:block;border-radius:19px}
+.spld{display:flex;justify-content:center;gap:12px;margin:30px 0 20px}.spld i{width:12px;height:12px;border-radius:50%;animation:spldot 1.2s ease-in-out infinite}
+.spld i:nth-child(2){animation-delay:.13s}.spld i:nth-child(3){animation-delay:.26s}.spld i:nth-child(4){animation-delay:.39s}
+.splt{font-size:21px;font-weight:700;color:var(--ink);line-height:1.3}
+.splb{height:5px;border-radius:3px;background:var(--line);margin:20px 0 10px;overflow:hidden}
+.splb i{display:block;height:100%;border-radius:3px;background:var(--acc);transform:scaleX(.04);transform-origin:left;transition:transform .35s ease-out}
+.spls{font-size:13px;color:var(--ink2);min-height:20px}.spls .btn{margin-top:10px}
+.splq{margin-top:20px;padding-top:16px;border-top:1px solid var(--line2);font-size:13.5px;font-weight:600;color:var(--acc)}
+@keyframes splin{from{opacity:0}to{opacity:1}}
+@keyframes spldot{0%,60%,100%{transform:none}30%{transform:translateY(-10px)}}
+body.ldg::after{content:"";position:fixed;left:0;top:var(--sbh);height:3px;width:35%;background:var(--acc);border-radius:0 3px 3px 0;z-index:101;animation:ldbar 1.1s ease-in-out infinite}
+@keyframes ldbar{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media (max-width:760px){.splc{padding:34px 24px 26px}}
 </style>
 </head>
 <body>
 <div id="sbar" aria-hidden="true"></div>
 <div id="tip"></div>
-<div id="app"></div>
+<div id="app"><div class="spl" id="spl" role="status"><div class="splc">
+  <div class="splg"><img src="icons/icon-192.png" width="76" height="76" alt="" onerror="this.remove()"></div>
+  <div class="spld" aria-hidden="true"><i style="background:#7b3fb5"></i><i style="background:#d92d3a"></i><i style="background:#e0a11b"></i><i style="background:#0e8f8a"></i></div>
+  <div class="splt">Đang tải FC</div>
+  <div class="splb" aria-hidden="true"><i id="spl-b"></i></div>
+  <div class="spls" id="spl-s">Đang mở app</div>
+  <div class="splq">FC sát số, chủ động từng tuần.</div>
+</div></div></div>
 
 <script>
 'use strict';
@@ -2490,7 +2513,8 @@ class CloudStore {
   async setPassword(pw){ const {error} = await this.sb.auth.updateUser({password: pw, data: {pw_changed: true}}); if (error) throw error; }
   // Đọc cả bảng theo trang 1000 dòng (giới hạn mặc định của Supabase): trang đầu kèm tổng số dòng, các trang sau tải song song.
   // Không đọc được tổng số dòng, hoặc trang cuối vẫn đầy (vừa có dữ liệu mới) → đọc tiếp từng trang như cũ, không bỏ sót dòng.
-  async all(table, sel = '*', f){
+  all(table, sel, f){ return splCount(this.all_(table, sel, f)); }
+  async all_(table, sel = '*', f){
     const page = (from, cnt) => { let q = this.sb.from(table).select(sel, cnt ? {count: 'exact'} : {}).range(from, from + 999); for (const c of PKS[table] || []) q = q.order(c); if (f) q = f(q); return q; };
     const {data, error, count} = await page(0, true); if (error) throw error;
     const out = [...data]; if (data.length < 1000) return out;
@@ -2510,7 +2534,7 @@ class CloudStore {
   }
   async loadAll(){
     await this.checkSchema();
-    const st = await this.all('settings'); const settings = pqApply(st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'});
+    splStep(26); const st = await this.all('settings'); splStep(35, 'Đang tải FC, sales và target'); const settings = pqApply(st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'});
     const pk = pkey(settings.year, settings.quarter);
     const dbvP = this.dbVersion();
     const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups, listing, wkHist] = await Promise.all([
@@ -3117,7 +3141,15 @@ function statusChip(rep){ const st = repStatus(rep); const s = D.subs[rep] || {}
 /* =========================================================
    5. KHUNG APP
    ========================================================= */
+// 4.87: màn hình chờ. Tiến độ tính theo số bảng tải xong; quá 8 s báo mạng chậm, quá 20 s có nút Tải lại
+const SPL_HTML = $('#app').innerHTML; let SPL_P = 0, SPL_N = 0, SPL_D = 0, SPL_T = [];
+function splStep(p, t){ const b = $('#spl-b'); if (!b) return; SPL_P = Math.max(SPL_P, p); b.style.transform = `scaleX(${SPL_P / 100})`; if (t && !$('#spl').dataset.slow) $('#spl-s').textContent = t; }
+function splTimers(){ SPL_T.forEach(clearTimeout); const at = (ms, f) => setTimeout(() => { if ($('#spl')) f($('#spl-s')); }, ms);
+  SPL_T = [at(8e3, el => { $('#spl').dataset.slow = 1; el.textContent = 'Mạng hơi chậm, app vẫn đang tải'; }), at(20e3, el => { el.innerHTML = 'Tải lâu hơn bình thường, kiểm tra lại mạng.<br><button class="btn sm" id="spl-r">Tải lại</button>'; $('#spl-r').onclick = () => location.reload(); })]; }
+function splash(){ if ($('#spl')) return; SPL_P = SPL_N = SPL_D = 0; $('#app').innerHTML = SPL_HTML; splTimers(); }
+async function splCount(pr){ if (!$('#spl') || SPL_P < 35) return pr; SPL_N++; try { return await pr; } finally { SPL_D++; splStep(35 + 55 * SPL_D / Math.max(SPL_N, 25), 'Đang tải FC, sales và target'); } }
 async function boot(){
+  splTimers(); splStep(8);
   if (MODE === 'cloud'){
     { const SB_SRI = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV', SB_P = '@supabase/supabase-js@2.120.0/dist/umd/supabase.js';   // 4.51 (W13): ghim + SRI, CDN 1 lỗi thì thử CDN 2 (cùng file npm)
       try { await loadScript('https://cdn.jsdelivr.net/npm/' + SB_P, SB_SRI); } catch(e){ await loadScript('https://unpkg.com/' + SB_P, SB_SRI); } }
@@ -3131,7 +3163,8 @@ function start(){ if (!START_P) START_P = start_().finally(() => { START_P = nul
 async function start_(){
   const email = await STORE.currentEmail();
   if (!email) return renderLogin();
-  try { D = await STORE.loadAll(); LOADED_AT = new Date(); }
+  if (!ME) splash(); splStep(18, 'Đang kiểm tra dữ liệu');
+  try { D = await STORE.loadAll(); LOADED_AT = new Date(); splStep(95, 'Đang tính số'); }
   catch(e){ if (e.message === 'DB_MIGRATION') return renderMigration(e.detail); return renderLogin('Không tải được dữ liệu: ' + e.message); }
   ME = D.members.find(m => lc(m.email) === lc(email));
   if (!ME){ await STORE.signOut(); return renderLogin('Email này chưa có trong danh sách team. Liên hệ admin.'); }
@@ -3147,7 +3180,7 @@ let LOADED_AT = null, REFRESHING = false, HIDDEN_AT = 0; const AUTO_REFRESH_MS =
 const hhmm = d => d ? hm(d) : '';
 async function refreshData(auto = false, quiet = false){
   if (REFRESHING || !ME || (auto && $('.modal-bg'))) return; REFRESHING = true;
-  const btn = $('#refresh'); if (btn){ btn.disabled = true; btn.classList.add('spin'); }
+  const btn = $('#refresh'); if (btn){ btn.disabled = true; btn.classList.add('spin'); } if (!quiet) document.body.classList.add('ldg');
   const ae = document.activeElement, focus = ae && ae !== document.body ? {id: ae.id, did: ae.dataset?.id, f: ae.dataset?.f} : null; const y = scrollY;
   try {
     await flushSaves();
@@ -3160,11 +3193,11 @@ async function refreshData(auto = false, quiet = false){
     if (focus){ const el = focus.id ? document.getElementById(focus.id) : (focus.did ? $(`[data-id="${focus.did}"][data-f="${focus.f}"]`) : null); if (el && el.focus) el.focus({preventScroll: true}); }
     if (!quiet && !(auto && $('.modal-bg'))) toast(auto ? `Đã tự cập nhật số mới nhất (${hhmm(LOADED_AT)})` : `Đã cập nhật số mới nhất (${hhmm(LOADED_AT)})`);   // 4.24.2: đang mở hộp thoại thì làm mới im lặng, không che nút
   } catch(e){ toast('Không tải được dữ liệu: ' + e.message, 4500); }
-  finally { REFRESHING = false; const b = $('#refresh'); if (b){ b.disabled = false; b.classList.remove('spin'); } }
+  finally { REFRESHING = false; document.body.classList.remove('ldg'); const b = $('#refresh'); if (b){ b.disabled = false; b.classList.remove('spin'); } }
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.86';
+const APP_VER = '4.87';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){

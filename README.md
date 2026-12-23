@@ -13,6 +13,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.87 (23/12/2026) · màn hình chờ khi mở app
+- Mở app / đăng nhập: thay trang trống bằng thẻ chờ (logo FC, 4 chấm màu theo brand, thanh tiến độ theo số bảng đã tải xong). Tải xong vào app ngay, không giữ thêm giây nào.
+- Quá 8 giây báo mạng chậm; quá 20 giây hiện nút Tải lại.
+- Làm mới và đổi quý: vạch mỏng chạy trên đầu trang, màn hình đang xem giữ nguyên.
+
 ## 4.86 (23/12/2026) · rà soát bằng dữ liệu thật
 - Quý sau: Overview hiện số MR đã / chưa nộp FC quý sau (trước báo "Team đã nộp đủ" khi chưa ai nhập); tên không có tài khoản (NEW MR) tách riêng, có nút mở FC Input.
 - FC Input quý sau: account mới nhận luôn hiện dù chưa có sales; có dòng "Đang ẩn N account" + nút Hiện tất cả; tìm kiếm ra cả dòng đang ẩn.
