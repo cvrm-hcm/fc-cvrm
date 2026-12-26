@@ -42,7 +42,7 @@ async def main():
         ck(await m.locator('.lsteps .tli').count() >= 6, 'lịch sử listing: timeline từng bước')
         await m.click('.modal .bvback'); await m.wait_for_timeout(200)
         await m.evaluate("VIEW.tab = 'dash'; render()"); await m.wait_for_timeout(1000)
-        ck(await m.locator('#tr-c svg circle').count() >= 2, 'Dashboard của tôi: chart FC qua các tuần')
+        ck(await m.evaluate("((document.querySelector('#tr-c svg') || {getAttribute: () => ''}).getAttribute('aria-label') || '').split('tr VND: ').pop().split(', ').filter(Boolean).length") >= 2, 'Dashboard của tôi: chart FC qua các tuần')
         ck(await m.evaluate("document.querySelector('.fabslot').hidden"), 'Dashboard: không có FAB')
         ck(await m.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), 'không tràn ngang')
         pg = await (await b.new_context(viewport={'width': 1440, 'height': 1000})).new_page(); await pg.route('**/*', test_ui48.route); pg.on('pageerror', lambda e: errs.append(str(e)))

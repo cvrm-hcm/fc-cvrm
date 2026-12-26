@@ -136,7 +136,8 @@ Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sá
 - **Nút giữa thanh tab (FAB)**: tròn 50px nền `--acc`, viền trắng 4px, nhãn dưới. FC Input = Submit, Listing = Thêm BV; tab khác không có. Không dùng thanh Submit cố định khi đã có FAB.
 - **Trang chi tiết**: modal chi tiết account / lịch sử listing mở full màn hình, header dính trên cùng với nút tròn quay lại.
 - **Timeline**: vòng tròn 22px nối bằng đường 1.5px; bước đã qua tô `--acc` có dấu ✓ và ngày bên phải; bước kế tiếp viền `--acc` có quầng nhạt.
-- **Line chart** (FC qua các tuần): đường `--acc` 2.5px, chấm trắng viền, điểm cuối tô đặc + bong bóng giá trị; target vạch hồng đứt; lưới đứt rất mờ.
+- **Line chart** (FC qua các tuần, 4.88): đường cong 3px `--acc`, chọn 1 brand thì theo `BR_DOT`; nền gradient 22% → 0; không chấm giữa, điểm cuối tô đặc + bong bóng giá trị; chạm hiện vạch dọc + số tuần + chênh so tuần trước; target vạch hồng đứt; lưới đứt rất mờ. Vẽ dần 0.95 giây, chỉ khi mở tab / đổi brand.
+- **Chuyển động (4.88)**: 0.28–0.32 giây, `cubic-bezier(.22,1,.36,1)`, chỉ chạy khi người dùng bấm; luôn tắt theo prefers-reduced-motion.
 
 ## 7. Kiểm tra trước khi deploy
 - `test_ui48.py` phải xanh (bảng FC không cuộn ngang 1280–1440, ô nhập đầu tiên trong màn hình đầu).

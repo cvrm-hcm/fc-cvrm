@@ -1782,6 +1782,23 @@ i.ch-Pharmacyaround,.nlcmbar i.ch-Pharmacyaround,.legend i.ch-Pharmacyaround{bac
 body.ldg::after{content:"";position:fixed;left:0;top:var(--sbh);height:3px;width:35%;background:var(--acc);border-radius:0 3px 3px 0;z-index:101;animation:ldbar 1.1s ease-in-out infinite}
 @keyframes ldbar{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 @media (max-width:760px){.splc{padding:34px 24px 26px}}
+/* 4.88: biểu đồ FC tuần, viên tab trượt, hộp nộp FC xong */
+.trbr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px}.trbr[hidden]{display:none}.trbr .fchip{flex:none;display:inline-flex;align-items:center;gap:7px}.trbr i{width:9px;height:9px;border-radius:50%}
+.trsvg.tr2{touch-action:pan-y;border-radius:8px;max-height:none}.trsvg.tr2:focus{outline:none}.trsvg.tr2.kb:focus{outline:2px solid var(--acc);outline-offset:2px}
+.tr2 .trl{stroke:var(--trc);stroke-width:3}.tr2 circle.on{fill:var(--trc);stroke:#fff;stroke-width:2.5}.tr2 .trhl{stroke:var(--trc);stroke-width:1.2;opacity:.45}
+.tr2 .trbd{font-weight:600}.tr2 .trbd.up{fill:var(--good)}.tr2 .trbd.dn{fill:var(--bad)}
+.tr2 .trend0{transition:opacity .3s}.tr2.wait .trend0{opacity:0}
+.dnav{position:relative}.dnav.go button{position:relative;z-index:1;transition:none}.dnav.go button.on{background:transparent;border-color:transparent}
+.dpill{position:absolute;left:0;border-radius:999px;background:#fff;border:1.5px solid var(--acc);box-sizing:border-box;pointer-events:none}.dpill.mv{transition:transform .28s cubic-bezier(.22,1,.36,1),width .28s cubic-bezier(.22,1,.36,1)}
+.slclip{overflow-x:clip}.slfx{animation:slfx .28s cubic-bezier(.22,1,.36,1) both}@keyframes slfx{from{opacity:0;transform:translateX(var(--sd))}to{opacity:1;transform:none}}
+.okbg{animation:splin .2s both}.okbg .modal{animation:okup .32s cubic-bezier(.22,1,.36,1) both}@keyframes okup{from{transform:translateY(40px)}to{transform:none}}
+.okm{text-align:center;padding-top:14px}.okm h3{font-size:21px;margin:18px 0 2px}.okm .acts .btn{flex:1}
+.okck{position:relative;width:76px;height:76px;margin:6px auto 0}.okck svg{display:block;position:relative;width:76px;height:76px}
+.okck circle{fill:var(--good);transform-origin:center;animation:okc .4s cubic-bezier(.34,1.35,.64,1) both}.okck path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:okd .4s .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes okc{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@keyframes okd{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.okck i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;opacity:0;animation:okb .8s .18s cubic-bezier(.22,1,.36,1) both}
+@keyframes okb{0%{transform:none;opacity:0}15%,70%{opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}
+.oks{display:flex;justify-content:center;gap:28px;margin-top:14px}.oks b{display:block;font-size:19px}
 </style>
 </head>
 <body>
@@ -3197,7 +3214,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.87';
+const APP_VER = '4.88';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3402,7 +3419,7 @@ function render0(){
       <div class="umenu-b"><button class="mi mob" id="refresh2">${ico('refresh')} Làm mới · ${hhmm(LOADED_AT)}</button>${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
     <main>${pqBanner(s)}${NEXTQ() && terrOn() && VIEW.tab === 'fc' && (ME.role === 'MR' || asMR()) && D.mapAll ? (l => l.length ? terrDiffHtml(l, true) : '')(TERR.diff(ME.rep_name)) : ''}${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
-  $$('.tab').forEach(b => b.onclick = () => { if (VIEW.tab !== b.dataset.tab) TAB_ANIM = true; VIEW.tab = b.dataset.tab; render(); window.scrollTo({top: 0}); });
+  $$('.tab').forEach(b => b.onclick = () => { if (VIEW.tab !== b.dataset.tab){ TAB_ANIM = true; TR_SEEN = null; } VIEW.tab = b.dataset.tab; render(); window.scrollTo({top: 0}); });
   requestAnimationFrame(tabInd); if (TAB_ANIM){ TAB_ANIM = false; const m = $('main'); if (m){ m.classList.add('tabin'); setTimeout(() => m.classList.remove('tabin'), 400); } }
   $('#pq-sel') && ($('#pq-sel').onchange = e => pqSwitch(e.target.value)); $('#pq-back') && ($('#pq-back').onclick = () => pqSwitch('cur'));
   $('#wkban').onclick = onWkBanner; wkSchedule(); dupBind(); $('#asmr') && ($('#asmr').onclick = toggleAsMR);
@@ -4108,7 +4125,7 @@ async function submitFlow(rep){
     let wk = ''; if (wkOn()){ wkPush({period: PK, rep_name: rep, status: 'submitted', at: nowIso()}); const team = teamOfRep(rep), w = wkWeeks(rep, team), cur = w[w.length - 1], c = wkCfg(team);
       if (cur && cur.st === 'ok') wk = ` · đúng giờ hạn ${c.short} ${vnDm(cur.due)}`; else if (w.length > 1 && w[w.length - 2].st === 'late') wk = ` · tính trễ ${durTxt(w[w.length - 2].min)} cho hạn ${vnDm(w[w.length - 2].due)}`;
       saveSnaps([rep]).catch(e => console.warn('fc_snap', e)); }
-    if (['need', 'empty', 'todo'].includes(VIEW.fcFlt)) VIEW.fcFlt = 'active'; toast((APPR() ? 'Đã submit FC, chờ duyệt' : 'Đã nộp FC') + wk, 4000); render(); } catch(e){ toast('Lỗi: ' + e.message); }
+    if (['need', 'empty', 'todo'].includes(VIEW.fcFlt)) VIEW.fcFlt = 'active'; render(); submitDone(rep, ag, wk.replace(/^ · (.)/, (m, c) => c.toUpperCase())); } catch(e){ toast('Lỗi: ' + e.message); }
 }
 // 4.51 (R1/R6/BA-01): ký hiệu trạng thái trước tên MR; MR chờ duyệt kế tiếp; lý do trả lại mẫu; duyệt kiểm lại số hiện tại + tóm tắt
 const stMark = r => APPR() ? (({submitted: '● ', approved: '✓ ', returned: '↩ '})[repStatus(r)] || '') : (wkOn() && wkTracked(r) && (() => { const w = wkWeeks(r, teamOfRep(r)); const s = w[w.length - 1], p = w[w.length - 2]; return (s && s.st === 'ok') ? false : (p && wkBad(p)) || (s && s.st === 'open' && s.due - Date.now() < DAY); })() ? '○ ' : '');   // 4.53: ○ = chưa nộp FC tuần
@@ -6350,7 +6367,7 @@ function viewDashTeam(){
   $('#d-c') && ($('#d-c').onchange = e => { VIEW.dCh = e.target.value; viewDashTeam(); });
   $('#d-exp').onclick = e => exportExcel(e.currentTarget);
   { const on = v.querySelector('.dnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
-  $$('[data-dt]').forEach(b => b.onclick = () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); });
+  $$('[data-dt]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); }, '#dt'));
   const c = {a, sel, base, byRep, accs, el: $('#dt')};
   ({ov: dashOV, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
   v.onclick = onDashClick;
@@ -6517,35 +6534,82 @@ async function wkhBackfill(){
     if (out.length){ await STORE.saveWkHist(out); D.wkHist = (D.wkHist || []).concat(out.filter(x => !(D.wkHist || []).some(z => z.team === x.team && z.day === x.day && z.rep_name === x.rep_name && z.brand === x.brand))); console.info('fc_wk_hist rebuild', out.length); }
   } catch(e){ WKH_FIX = ''; console.warn('wkhBackfill', e); }
 }
-const trendCard = () => NEXTQ() ? '' : `<section class="card ovc ovtrend"><div class="ovh"><h2>FC ${P[4].label} qua các tuần</h2><span class="grow"></span><span class="sub" id="tr-d"></span></div><div id="tr-c" class="trc"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>`;
-async function trendMount(sel, a){
-  const box = $('#tr-c'); if (!box) return; const now = Date.now();
-  const teams = [...new Set(sel.map(r => r.team))], reps = new Set(sel.map(r => r.rep_name)), brands = new Set(sel.map(r => r.brand)), exact = !VIEW.dCh;
+/* 4.88: biểu đồ FC tuần vẽ dần, chọn brand (kể cả New launch), chạm / kéo / phím ← → để xem số từng tuần. Chỉ vẽ dần khi mở tab hoặc đổi brand, tự làm mới thì không chạy lại */
+const RMO = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let TR_SEEN = null, TR_N = 0;
+const trendCard = () => NEXTQ() ? '' : `<section class="card ovc ovtrend"><div class="ovh"><h2>FC ${P[4].label} qua các tuần</h2><span class="grow"></span><span class="sub" id="tr-d"></span></div><div id="tr-b" class="trbr" role="group" aria-label="Brand của biểu đồ" hidden></div><div id="tr-c" class="trc"><div class="sub" style="padding:8px 0">Đang tải…</div></div></section>`;
+// Đường cong đơn điệu: đi đúng qua số từng tuần, không vọt cao / thấp hơn số thật ở giữa 2 tuần
+function trCurve(p){ const n = p.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+  for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+  let o = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`; for (let i = 0; i < n - 1; i++){ const h = (p[i + 1][0] - p[i][0]) / 3; o += `C${(p[i][0] + h).toFixed(1)},${(p[i][1] + m[i] * h).toFixed(1)} ${(p[i + 1][0] - h).toFixed(1)},${(p[i + 1][1] - m[i + 1] * h).toFixed(1)} ${p[i + 1][0].toFixed(1)},${p[i + 1][1].toFixed(1)}`; } return o; }
+async function trendMount(sel0, a0){
+  const box = $('#tr-c'); if (!box) return; const now = Date.now(), run = ++TR_N;
+  const teams = [...new Set(sel0.map(r => r.team))], reps = new Set(sel0.map(r => r.rep_name));
+  const im = [...new Set(sel0.map(r => r.brand))].map(b => [b, sel0.reduce((t, r) => t + (r.brand === b ? Math.max(num(r.tgt), num(r.fcv)) : 0), 0)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+  const nlR = VIEW.dCh || VIEW.dBrand ? [] : ALLROWS.filter(r => r.nl && teams.includes(r.team) && reps.has(r.rep_name)), nlB = [...new Set(nlR.map(r => r.brand))].filter(b => nlR.reduce((t, r) => t + (r.brand === b ? num(r.fcv) : 0), 0) > 0).sort();
+  const chips = [...im, ...nlB]; if (!chips.includes(VIEW.trB) || chips.length < 2) VIEW.trB = '';
+  const B = VIEW.trB, nl = nlB.includes(B), sel = !B ? sel0 : (nl ? nlR : sel0).filter(r => r.brand === B), a = B ? agg(sel) : a0;
+  const bb = $('#tr-b'); if (bb){ bb.hidden = chips.length < 2; bb.innerHTML = chips.length < 2 ? '' : [''].concat(chips).map(b => `<button class="fchip${b === B ? ' on' : ''}" data-trb="${esc(b)}" aria-pressed="${b === B}">${b ? `<i style="background:${BR_DOT[b] || '#7a8aa6'}"></i>${esc(titleW(b))}` : 'Tất cả'}</button>`).join('');
+    $$('[data-trb]', bb).forEach(x => x.onclick = () => { if (VIEW.trB === x.dataset.trb) return; VIEW.trB = x.dataset.trb; const sl = bb.scrollLeft; trendMount(sel0, a0); bb.scrollLeft = sl; const y = $$('[data-trb]', bb).find(z => z.dataset.trb === VIEW.trB); if (y) y.focus({preventScroll: true}); }); }
+  const brands = new Set(sel.map(r => r.brand)), exact = !VIEW.dCh;
   // mốc theo tuần (thứ 2 đầu tuần): mỗi team chốt đúng ngày hạn của team, 17:00
   const W = new Map(); for (const t of teams) for (const c of wkCloses(t, now)) if (c.at <= now){ const p = vnP(c.at), wk = vnDayIso(c.at - (p.dow - 1) * DAY); if (!W.has(wk)) W.set(wk, []); W.get(wk).push({...c, team: t}); }
   const wks = [...W.keys()].sort().slice(-13); let H = null, rb = false;
   const vals = []; for (const wk of wks){ let v = 0, est = false;
-    for (const c of W.get(wk)){ const st = exact && wkhOn() ? wkhVal(c.team, c.day, reps, brands) : null;
+    for (const c of W.get(wk)){ const st = exact && !nl && wkhOn() ? wkhVal(c.team, c.day, reps, brands) : null;
       if (st){ v += st.v; if (st.rb) est = true; continue; }
       if (!H){ try { H = await wkhHist(); } catch(e){ H = []; } }
       v += fcRebuild(sel.filter(r => r.team === c.team), H, [c.at])[0]; est = true; }
     if (est) rb = true; vals.push({v, est, at: Math.max(...W.get(wk).map(c => c.at)), lbl: W.get(wk).map(c => c.day).sort().pop()}); }
-  if (!document.body.contains(box)) return;
+  if (run !== TR_N || !document.body.contains(box)) return;
   vals.push({v: a.fcv, at: now, now: true});
   if (vals.length < 2){ box.innerHTML = `<div class="sub" style="padding:8px 0">Chưa tới mốc chốt đầu tiên (17:00 ngày hạn FC tuần${teams.length === 1 ? ' ' + esc(wkCfg(teams[0]).short.split(' ')[1]) : ''}). FC hiện tại: <b>${big(a.fcv)}</b>.</div>`; return; }
-  const Wd = Math.max(300, Math.min(1100, Math.round(box.clientWidth) || 640)), Hh = Wd < 500 ? 200 : 190, pl = 52, pr = 16, pt = 30, pb = 30, tg = a.tgt || 0, V = vals.map(x => x.v);
-  const lo = Math.min(...V, tg || Infinity) * 0.97, hi = Math.max(...V, tg) * 1.03 || 1, X = i => pl + i * (Wd - pl - pr) / Math.max(1, vals.length - 1), Yv = v => pt + (1 - (v - lo) / ((hi - lo) || 1)) * (Hh - pt - pb);
-  const U = chUnit(hi), li = vals.length - 1, dm = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-  const seg = vals.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Yv(x.v).toFixed(1)}`).join(' ');
-  const grid = [0, 1, 2, 3].map(k => lo + (hi - lo) * k / 3).map(v => `<line x1="${pl}" x2="${Wd - pr}" y1="${Yv(v).toFixed(1)}" y2="${Yv(v).toFixed(1)}" class="trg"/><text x="${pl - 8}" y="${(Yv(v) + 4).toFixed(1)}" text-anchor="end">${U.lab(v)}</text>`).join('');
-  const step = Wd < 500 && vals.length > 7 ? 2 : 1;
-  box.innerHTML = `<svg viewBox="0 0 ${Wd} ${Hh}" class="trsvg" role="img" aria-label="FC quý chốt 17:00 ngày hạn FC tuần">${grid}
-    ${tg ? `<line x1="${pl}" x2="${Wd - pr}" y1="${Yv(tg).toFixed(1)}" y2="${Yv(tg).toFixed(1)}" class="trt"/><text x="${Wd - pr}" y="${(Yv(tg) - 6).toFixed(1)}" text-anchor="end" class="trtl">Target ${U.lab(tg)}</text>` : ''}
-    <path d="${seg}" class="trl"/>${vals.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Yv(x.v).toFixed(1)}" r="${x.now ? 5.5 : 4}" class="${x.now ? 'on' : x.est ? 'est' : ''}"><title>${x.now ? 'Hiện tại' : 'Chốt 17:00 ' + dm(x.lbl) + (x.est ? ' (dựng lại từ lịch sử sửa FC)' : '')}: ${big(x.v)}</title></circle>`).join('')}
-    ${vals.map((x, i) => (i % step && i !== li) ? '' : `<text x="${X(i).toFixed(1)}" y="${Hh - 8}" text-anchor="middle">${x.now ? 'nay' : dm(x.lbl)}</text>`).join('')}
-    <g transform="translate(${Math.min(Wd - pr - 58, Math.max(pl + 58, X(li))).toFixed(1)},${Math.max(16, Yv(V[li]) - 22).toFixed(1)})"><rect x="-56" y="-15" width="112" height="24" rx="10" class="trb"/><text y="2" text-anchor="middle" class="trbt">${U.lab(V[li])} ${U.u}${tg ? ' · ' + pct(V[li] / tg) : ''}</text></g></svg>
-    <div class="sub cunit">Đơn vị: ${U.u} VND · mỗi điểm = FC quý chốt lúc 17:00 ngày hạn FC tuần, điểm cuối = số hiện tại${rb ? ' · chấm rỗng: tuần trước khi có lưu chốt, dựng lại từ lịch sử sửa FC' : ''}${!exact ? ' · đang lọc kênh: dựng lại từ lịch sử sửa FC' : ''}</div>`;
-  const d0 = V[li] - V[li - 1], tr = $('#tr-d'); if (tr) tr.innerHTML = `so với chốt ${dm(vals[li - 1].lbl)}: <b class="${d0 >= 0 ? 'good' : 'bad'}-t">${d0 >= 0 ? '+' : '−'}${ovNum(Math.abs(d0)).join(' ')}</b>`;
+  const Wd = Math.max(280, Math.min(1100, Math.round(box.clientWidth) || 640)), Hh = Wd < 500 ? 220 : 210, pl = 52, pr = 16, pt = 34, pb = 30, tg = a.tgt || 0, V = vals.map(x => x.v), li = vals.length - 1;
+  const lo = Math.min(...V, tg || Infinity) * 0.97, hi = Math.max(...V, tg) * 1.03 || 1, X = i => pl + i * (Wd - pl - pr) / Math.max(1, li), Yv = v => pt + (1 - (v - lo) / ((hi - lo) || 1)) * (Hh - pt - pb);
+  const lab = v => nf0.format(Math.round(v / 1e6)), dm = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`, wl = x => x.now ? 'nay' : dm(x.lbl), col = B ? BR_DOT[B] || 'var(--acc)' : 'var(--acc)', f1 = v => v.toFixed(1);
+  const path = trCurve(vals.map((x, i) => [X(i), Yv(x.v)])), step = Math.max(1, Math.ceil(vals.length / (Wd < 500 ? 7 : 14)));
+  const grid = [0, 1, 2, 3].map(k => lo + (hi - lo) * k / 3).map(v => `<line x1="${pl}" x2="${Wd - pr}" y1="${f1(Yv(v))}" y2="${f1(Yv(v))}" class="trg"/><text x="${pl - 8}" y="${f1(Yv(v) + 4)}" text-anchor="end">${lab(v)}</text>`).join('');
+  const key = [VIEW.tab, VIEW.dTab, VIEW.mTab, PK, VIEW.team, VIEW.wkTeam, VIEW.dRep, VIEW.dCh, VIEW.dBrand, B].join('|'), anim = key !== TR_SEEN && !RMO(); TR_SEEN = key;
+  const bt = `${lab(V[li])} tr${tg ? ' · ' + pct(V[li] / tg) : ''}`, bx = Math.min(Wd - pr - 60, Math.max(pl + 60, X(li))), yAt = x => { const q = Math.max(0, Math.min(li, (x - pl) / ((Wd - pl - pr) / li))), k = Math.min(li - 1, Math.floor(q)); return Yv(V[k] + (V[k + 1] - V[k]) * (q - k)); }, by = Math.max(17, Math.min(...[-120, -90, -60, -30].map(o => yAt(X(li) + o)), Yv(V[li])) - 22);
+  box.innerHTML = `<svg viewBox="0 0 ${Wd} ${Hh}" class="trsvg tr2${anim ? ' wait' : ''}" style="--trc:${col}" tabindex="0" role="img" aria-label="FC ${esc(B ? titleW(B) : 'cả nhóm')} qua các tuần, tr VND: ${esc(vals.map(x => `${wl(x)} ${lab(x.v)}`).join(', '))}">
+    <defs><linearGradient id="trgr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.22"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient><clipPath id="trcp"><rect x="${pl - 4}" y="0" width="${anim ? 0 : Wd}" height="${Hh}"/></clipPath></defs>${grid}
+    ${tg ? `<line x1="${pl}" x2="${Wd - pr}" y1="${f1(Yv(tg))}" y2="${f1(Yv(tg))}" class="trt"/><text x="${pl + 4}" y="${f1(Yv(tg) - 6)}" class="trtl">Target ${lab(tg)}</text>` : ''}
+    <g clip-path="url(#trcp)"><path d="${path}L${f1(X(li))},${Hh - pb}L${pl},${Hh - pb}Z" fill="url(#trgr)"/><path d="${path}" class="trl"/></g>
+    ${vals.map((x, i) => (li - i) % step ? '' : `<text x="${f1(X(i))}" y="${Hh - 8}" text-anchor="middle">${wl(x)}</text>`).join('')}
+    <g class="trend0"><circle cx="${f1(X(li))}" cy="${f1(Yv(V[li]))}" r="5.5" class="on"/><g class="trlb"><rect x="${f1(bx - 60)}" y="${f1(by - 16)}" width="120" height="24" rx="10" class="trb"/><text x="${f1(bx)}" y="${f1(by)}" text-anchor="middle" class="trbt">${bt}</text></g></g><g class="trhv"></g></svg>
+    <div class="sub cunit">Đơn vị: tr VND. Mỗi điểm = FC quý chốt lúc 17:00 ngày hạn FC tuần, điểm cuối = số hiện tại. Chạm vào biểu đồ để xem số từng tuần.${rb ? ' Tuần chưa có lưu chốt được dựng lại từ lịch sử sửa FC.' : ''}</div>`;
+  const svg = $('svg', box), hv = $('.trhv', svg), lb = $('.trlb', svg); let cur = null;
+  const show = i => { cur = i; lb.style.opacity = i === null ? '' : 0; if (i === null){ hv.innerHTML = ''; return; }
+    const x = X(i), y = Yv(V[i]), d = i ? V[i] - V[i - 1] : 0, cx = Math.max(pl + 68, Math.min(Wd - pr - 68, x)), ty = y > 84 ? y - 60 : y + 14;
+    hv.innerHTML = `<line x1="${f1(x)}" x2="${f1(x)}" y1="${pt - 12}" y2="${Hh - pb}" class="trhl"/><circle cx="${f1(x)}" cy="${f1(y)}" r="6" class="on"/><rect x="${f1(cx - 68)}" y="${f1(ty)}" width="136" height="${i ? 46 : 28}" rx="11" class="trb"/><text x="${f1(cx)}" y="${f1(ty + 19)}" text-anchor="middle" class="trbt">${wl(vals[i])}: ${lab(V[i])} tr</text>${i ? `<text x="${f1(cx)}" y="${f1(ty + 36)}" text-anchor="middle" class="trbd ${d >= 0 ? 'up' : 'dn'}">${Math.abs(d) < 5e5 ? 'không đổi' : `${d >= 0 ? '+' : '−'}${lab(Math.abs(d))} tr so tuần trước`}</text>` : ''}`; };
+  const at = e => { const r = svg.getBoundingClientRect(), k = Wd / r.width; return Math.max(0, Math.min(li, Math.round(((e.clientX - r.left) * k - pl) / ((Wd - pl - pr) / li)))); };
+  svg.onpointerdown = svg.onpointermove = e => { svg.classList.remove('kb'); const i = at(e); if (i !== cur) show(i); };
+  svg.onpointerleave = e => { if (e.pointerType === 'mouse') show(null); }; svg.onblur = () => { svg.classList.remove('kb'); show(null); };
+  svg.onkeydown = e => { const k = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (k){ e.preventDefault(); svg.classList.add('kb'); show(Math.max(0, Math.min(li, (cur ?? li + (k < 0 ? 0 : -1)) + k))); } };
+  if (anim){ const rc = $('#trcp rect', svg), go = () => { const t0 = performance.now(), D0 = 950, ez = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const f = t => { const q = Math.min(1, Math.max(0, (t - t0) / D0)); rc.setAttribute('width', (4 + ez(q) * (Wd - pl)).toFixed(1)); if (q < 1 && svg.isConnected) requestAnimationFrame(f); else { rc.setAttribute('width', Wd); svg.classList.remove('wait'); } }; requestAnimationFrame(f); };
+    if (!window.IntersectionObserver) go(); else { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)){ io.disconnect(); go(); } }, {threshold: .35}); io.observe(svg); } }
+  const d0 = V[li] - V[li - 1], tr = $('#tr-d'); if (tr) tr.innerHTML = `so với chốt ${dm(vals[li - 1].lbl)}: ${Math.abs(d0) < 5e5 ? '<b>không đổi</b>' : `<b class="${d0 >= 0 ? 'good' : 'bad'}-t">${d0 >= 0 ? '+' : '−'}${ovNum(Math.abs(d0)).join(' ')}</b>`}`;
+}
+/* 4.88: đổi tab trong Dashboard / Admin: viên chọn trượt từ tab cũ sang tab mới, nội dung lướt theo hướng đó */
+function dnavGo(btn, draw, cSel){
+  const nv = btn.parentElement, old = $('button.on', nv), L = [...nv.children], dir = L.indexOf(btn) - L.indexOf(old), f = old && {l: old.offsetLeft, w: old.offsetWidth, h: old.offsetHeight, s: nv.scrollLeft}, id = ['dt', 'mt', 'at'].find(k => btn.dataset[k] !== undefined), key = btn.dataset[id];
+  TR_SEEN = null; draw(); if (!f || !dir || RMO()) return;
+  const b2 = $$(`.dnav [data-${id}]`).find(b => b.dataset[id] === key), n2 = b2 && b2.parentElement; if (!n2 || !b2.classList.contains('on')) return;
+  const pl = document.createElement('span'); pl.className = 'dpill'; pl.setAttribute('aria-hidden', 'true'); pl.style.cssText = `width:${f.w}px;height:${f.h}px;top:${b2.offsetTop}px;transform:translateX(${f.l}px)`;
+  const s1 = Math.max(0, Math.min(n2.scrollWidth - n2.clientWidth, b2.offsetLeft - n2.clientWidth / 2 + b2.offsetWidth / 2)); n2.prepend(pl); n2.classList.add('go'); n2.scrollLeft = f.s; void pl.offsetWidth;
+  pl.classList.add('mv'); pl.style.width = b2.offsetWidth + 'px'; pl.style.transform = `translateX(${b2.offsetLeft}px)`; if (Math.abs(s1 - f.s) > 1) n2.scrollTo({left: s1, behavior: 'smooth'});
+  setTimeout(() => { pl.remove(); n2.classList.remove('go'); }, 320);
+  const c = $(cSel), cp = c && c.parentElement; if (cp){ c.style.setProperty('--sd', dir > 0 ? '28px' : '-28px'); c.classList.add('slfx'); cp.classList.add('slclip'); setTimeout(() => { c.classList.remove('slfx'); if (!$('.slfx', cp)) cp.classList.remove('slclip'); }, 320); }
+}
+/* 4.88: nộp FC xong: dấu tick + chấm màu brand của team, kèm số vừa nộp; tự đóng sau 4 giây */
+function submitDone(rep, ag, wk){
+  const cs = (teamOfRep(rep) === 'WHC' ? ['MIRENA', 'VISANNE', 'YASMIN', 'YAZ'] : ['XARELTO', 'ADALAT', 'FIRIALTA', 'MIRENA']).map(b => BR_DOT[b]), xy = [[-62, -40], [62, -40], [-54, 42], [54, 42]];
+  const bg = modal(`<div class="okm"><div class="okck" aria-hidden="true">${cs.map((c, i) => `<i style="background:${c};--x:${xy[i][0]}px;--y:${xy[i][1]}px"></i>`).join('')}<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23"/><path d="M14.5 24.8l6.6 6.6 12.6-13.6" pathLength="1"/></svg></div>
+    <h3>${APPR() ? 'Đã submit FC, chờ duyệt' : 'Đã nộp FC'}</h3><div class="sub">${esc([rep === ME.rep_name ? '' : rep, wk].filter(Boolean).join(' · '))}</div>
+    <div class="oks"><div><span class="sub">FC ${P[4].label}</span><b>${nf0.format(Math.round(ag.fcv / 1e6))} tr</b></div>${ag.tgt ? `<div><span class="sub">%Ach</span><b>${pct1(ag.ach)}</b></div>` : ''}</div><div class="acts"><button class="btn" data-a="0">Xong</button></div></div>`);
+  bg.classList.add('okbg'); bg.firstElementChild.setAttribute('aria-live', 'polite'); const t = setTimeout(() => bg.isConnected && bg.remove(), 4000);
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-a]')){ clearTimeout(t); bg.remove(); } });
 }
 function ovBal(){ const L = $('.ovcl1'), b = $('#ov-act'); if (!L || !b) return; b.style.maxHeight = '';
   if (getComputedStyle(L).display === 'contents') return; const R = $('.ovcl2'), ext = R.getBoundingClientRect().bottom - L.getBoundingClientRect().bottom;
@@ -7389,7 +7453,7 @@ function viewDash(){
       <label class="fl${T === 'wk' || T === 'ls' ? ' off' : ''}"><span class="flb">Kênh</span><select id="d-c" aria-label="Kênh"${T === 'wk' || T === 'ls' ? ' disabled' : ''}><option value="">Mọi kênh</option>${chs.map(b => `<option value="${esc(b)}" ${b === VIEW.dCh ? 'selected' : ''}>${esc(chLabel(b))}</option>`).join('')}</select></label></div>
     <div class="dnav" role="tablist">${MT.map(([k, l]) => `<button role="tab" data-mt="${k}" class="${T === k ? 'on' : ''}">${l}${k === 'wk' && nWkM ? `<span class="n" data-tip="MR trễ / chưa nộp ở hạn vừa qua">${nWkM}</span>` : ''}${k === 'ls' && nLsM ? `<span class="n" data-tip="BV quá ngày listing dự kiến">${nLsM}</span>` : ''}</button>`).join('')}</div></div></div>
     <div id="dt">${body}</div>`;
-  $$('[data-mt]').forEach(b => b.onclick = () => { VIEW.mTab = b.dataset.mt; viewDash(); });
+  $$('[data-mt]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.mTab = b.dataset.mt; viewDash(); }, '#dt'));
   if (T === 'ls') lstMount($('#d-ls'));
   if (T === 'wk') wkMount($('#d-wk'), {teams: myTeams()});
   if (T === 'tq' && hasTq) tqMount($('#d-tq'), sel, {state: VIEW.tqSt, rep: false, brand: VIEW.dBrand, onlyRows: true, mine: true});
@@ -8019,7 +8083,7 @@ function viewAdmin0(){
   const v = $('#view'); const s = D.settings; const miss = missingAccounts(); const MAPR = ROWS.concat(NLROWS); const warn = MAPR.filter(r => r.warn); const prop = MAPR.filter(r => r.status === 'proposed');
   const t = VIEW.admTab; const subtabs = [['import', 'Kỳ & nạp dữ liệu'], ['history', 'FC lịch sử & chốt kỳ'], ['missing', `Account thiếu (${new Set(miss.map(x => x.cust_code)).size + new Set(TGT_OPEN.map(t => t.cust_code)).size})`], ['mapping', `Phân bổ account${prop.length ? ` · ${prop.length} đề xuất` : ''}${warn.length ? ` · ${warn.length} cảnh báo` : ''}`], ['members', 'Thành viên & giá']];
   v.innerHTML = `<div class="bar abar"><div class="dnav" role="tablist">${subtabs.map(([k, l]) => `<button role="tab" class="${t === k ? 'on' : ''}" data-at="${k}">${l}</button>`).join('')}</div><span class="grow"></span><button class="btn" id="exp">${ico('download')} Xuất Excel</button>${MODE === 'demo' ? '<button class="btn danger" id="rst">Reset demo</button>' : ''}</div><div id="adm"></div>`;
-  $$('[data-at]').forEach(b => b.onclick = () => { VIEW.admTab = b.dataset.at; viewAdmin(); });
+  $$('[data-at]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.admTab = b.dataset.at; viewAdmin(); }, '#adm'));
   $('#exp').onclick = e => exportExcel(e.currentTarget);
   $('#rst') && ($('#rst').onclick = async () => { if (await confirmBox('Xóa toàn bộ dữ liệu demo và tạo lại?')){ STORE.reset(); await reload(); } });
   const A = $('#adm');

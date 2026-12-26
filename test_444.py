@@ -75,7 +75,7 @@ async def main():
         await pg.wait_for_timeout(4500)
         wh = await pg.evaluate("(D.wkHist || []).length")
         await pg.evaluate("VIEW.dTab = 'wk'; render()"); await pg.wait_for_timeout(3500)   # 4.53: chart FC qua các tuần chuyển sang FC tuần (RFFM / admin)
-        tr = await pg.evaluate("({c: document.querySelectorAll('#tr-c svg circle').length, t: (document.querySelector('#tr-c .cunit') || {}).textContent || ''})")
+        tr = await pg.evaluate("({c: ((document.querySelector('#tr-c svg') || {getAttribute: () => ''}).getAttribute('aria-label') || '').split('tr VND: ').pop().split(', ').filter(Boolean).length, t: (document.querySelector('#tr-c .cunit') || {}).textContent || ''})")
         ck(tr['c'] >= 2 and '17:00' in tr['t'], f'trend: mốc chốt 17:00 ngày hạn + điểm hiện tại {tr} · wkHist {wh}')
         th = await pg.evaluate("[...document.querySelectorAll('.wkt2 th')].map(x => x.textContent).join('|')")
         ck('Δ' in th and 'Sửa số' in th and ('Chốt ' in th or 'Hiện tại' in th), f'FC tuần 4.53: cột Chốt trước / Chốt này + Δ + Sửa số ({th[-80:]})')

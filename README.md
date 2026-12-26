@@ -13,6 +13,12 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.88 (27/12/2026) · biểu đồ FC tuần, chuyển tab, nộp FC
+- FC qua các tuần: đường vẽ dần khi mở tab / đổi brand (tự làm mới thì không chạy lại), nền tô nhạt, hàng chọn brand gồm cả New launch (Firialta, Qlaira). Chạm / kéo / phím mũi tên để xem số từng tuần và chênh so tuần trước. Số ghi theo tr VND.
+- Tab Dashboard và Admin: viên chọn trượt sang tab mới, nội dung lướt theo hướng (0.28 giây).
+- Nộp FC xong: hộp có dấu tick, giờ hạn, FC và %Ach vừa nộp, tự đóng sau 4 giây (thay dòng thông báo nhỏ).
+- Máy bật Giảm chuyển động: không chạy hiệu ứng.
+
 ## 4.87 (23/12/2026) · màn hình chờ khi mở app
 - Mở app / đăng nhập: thay trang trống bằng thẻ chờ (logo FC, 4 chấm màu theo brand, thanh tiến độ theo số bảng đã tải xong). Tải xong vào app ngay, không giữ thêm giây nào.
 - Quá 8 giây báo mạng chậm; quá 20 giây hiện nút Tải lại.
