@@ -148,3 +148,6 @@ Mỗi màn hình: 1 header · 1 lưới số · 1 hàng chip lọc · 1 danh sá
 
 ## Tên SKU (4.85)
 Chấm vuông bo 8px theo brand (`BR_DOT`) + tên gọn 14/600. Quota 11.5px `--ink3`, không nền; đỏ khi hết quota, nâu khi RR cao / sắp hết hạn. Màu brand chỉ dùng cho chấm, không tô chữ hay nền.
+
+## Trình chiếu, nhật ký, tổng kết (4.89)
+- Trình chiếu: thẻ trắng bo 18, %Ach 34–70px theo khung nhìn, màu brand chỉ ở thanh. Nhật ký account: chấm 9px theo loại (FC `--acc`, note cam, listing xanh ngọc, thầu tím). Nút Hoàn tác: viên tối `--ink`, trên thanh tab, ẩn khi đang gõ trên điện thoại.

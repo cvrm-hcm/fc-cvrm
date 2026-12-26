@@ -13,6 +13,15 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.89 (27/12/2026) + DB 33 · 7 tính năng mới
+- **Nhịp Q1 theo Tết** (FC Input quý 1): % sales Jan / Feb / Mar của 2 năm trước theo brand, đúng account đang xem × ratio, đặt cạnh FC đang nhập. Cam = lệch hơn 10 điểm so với cả 2 năm. Chỉ tham khảo, không tự điền.
+- **Hoàn tác**: sau khi sửa ô FC / lý do / note hiện nút Hoàn tác 15 giây (máy tính: Ctrl+Z khi không ở trong ô). Sửa 1 lần chạm nhiều dòng thì trả lại cùng lúc; ô người khác vừa sửa thì giữ nguyên.
+- **Tools → Thử số**: thêm / bớt box theo SKU, xem %Ach và thưởng ước tính. Không ghi vào FC.
+- **Dashboard → Trình chiếu** (RFFM / admin): toàn màn hình, cả team rồi từng MR.
+- **Nhật ký account** (cuối hộp chi tiết account): sales từng tháng, lịch sử sửa FC, note, listing, thầu.
+- **Tools → Tổng kết quý**: MR thấy của mình khi sales đủ đến cuối quý; RFFM / admin xem trước được.
+- **Nhắc nộp FC** (menu tài khoản): thông báo trên máy tự bật, trước hạn FC tuần 24 giờ và 3 giờ, trước hạn FC quý sau 1 ngày và đúng ngày. migration_v33.sql + supabase/functions/fc-remind (khóa gửi nằm trong database, không có trong code). Lịch: cron fc_remind 30 phút / lần, 8:00–20:00.
+
 ## 4.88 (27/12/2026) · biểu đồ FC tuần, chuyển tab, nộp FC
 - FC qua các tuần: đường vẽ dần khi mở tab / đổi brand (tự làm mới thì không chạy lại), nền tô nhạt, hàng chọn brand gồm cả New launch (Firialta, Qlaira). Chạm / kéo / phím mũi tên để xem số từng tuần và chênh so tuần trước. Số ghi theo tr VND.
 - Tab Dashboard và Admin: viên chọn trượt sang tab mới, nội dung lướt theo hướng (0.28 giây).
