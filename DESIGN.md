@@ -151,3 +151,8 @@ Chấm vuông bo 8px theo brand (`BR_DOT`) + tên gọn 14/600. Quota 11.5px `--
 
 ## Trình chiếu, nhật ký, tổng kết (4.89)
 - Trình chiếu: thẻ trắng bo 18, %Ach 34–70px theo khung nhìn, màu brand chỉ ở thanh. Nhật ký account: chấm 9px theo loại (FC `--acc`, note cam, listing xanh ngọc, thầu tím). Nút Hoàn tác: viên tối `--ink`, trên thanh tab, ẩn khi đang gõ trên điện thoại.
+
+## Dọn giao diện (4.91, thay các quy định bo góc cũ)
+- Bo góc: nhãn 6 · nút, ô chọn, tab, chip lọc 10 · ô số, bảng, note 12 · thẻ 16 · hộp thoại 18. Tròn chỉ còn avatar, icon menu và số báo.
+- %Ach: `achHtml(a)` / `achMark(a)`, icon tròn 15px (điện thoại 13px), xanh `--good`, cam #c77700, đỏ `--bad`. Không dùng thanh nhỏ trong bảng.
+- Danh sách việc: nền trắng, kẻ mảnh, màu chỉ ở icon. Nhãn tín hiệu: chỉ mức Cao viền đỏ.

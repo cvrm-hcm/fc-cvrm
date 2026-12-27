@@ -13,6 +13,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.91 (27/12/2026) · Icon %Ach, dọn giao diện
+- %Ach có dấu ✓ (từ 100%) / ! (80% đến dưới 100%) / ✕ (dưới 80%) thay thanh nhỏ. Cột %Ach QTD dùng cùng ngưỡng; tiến độ so phasing xem ở tooltip và ô Act. QTD.
+- Bo góc 3 bậc, bớt nền màu ở Cần xử lý, số báo tuần cũ và nhãn tín hiệu về xám. Máy tính: tab + bộ lọc 1 hàng, nút Submit không rớt dòng. Điện thoại: bảng By MR, Account hiện đủ %Ach.
+- Không đổi số liệu, không đổi database.
+
 ## 4.90 (27/12/2026) + DB 34 · Quota thầu tự trừ theo raw
 - File Tender chỉ cập nhật 2 tuần / lần: app tính ngược ngày số liệu của file từ cột Run_rate (không theo tên file), dò với raw để biết file đã gồm đơn đến ngày nào (lưu ở tenders.as_of), rồi trừ tiếp đơn trong raw sau ngày đó. Tự làm lại mỗi lần nạp raw hoặc file Tender.
 - Từng mã × SKU: đã dùng trong file khớp tổng đơn raw tới ngày nào thì trừ mọi đơn sau ngày đó; không khớp thì trừ theo ngày chung. Nhiều gói: gói hết hạn trước dùng trước. Đơn vượt quota được báo riêng (có thể có gói mới / MSBS).

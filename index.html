@@ -1820,6 +1820,39 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 .toolnav{scrollbar-width:none}@media(max-width:760px){.toolnav button{flex:none}}
 /* 4.90: quota đã trừ theo raw */
 .tqadj{background:var(--tile);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px;line-height:1.5}
+
+/* ===== 4.91: dọn giao diện. Bo góc 3 bậc (nhãn 6 · nút, ô chọn, tab 10 · thẻ 12 / 16), tròn chỉ còn avatar và số báo.
+   Màu chỉ cho số và dấu trạng thái; nền thẻ việc, chip tuần cũ, nhãn tín hiệu về trung tính. ===== */
+.acm{width:15px;height:15px;flex:none;vertical-align:-.2em;margin-right:4px}.ach .acm{margin:0}.acm path{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acm.good circle{fill:var(--good)}.acm.mid circle{fill:#c77700}.acm.bad circle{fill:var(--bad,#b3261e)}
+.ach{display:inline;border-radius:0}.ach .acm{margin-right:5px}
+@media (max-width:760px){.t .ach .acm{width:13px;height:13px;margin-right:3px}.t.bvt th:not(.stick),.t.bvt td:not(.stick),.t.mrt th:not(.stick),.t.mrt td:not(.stick){padding-left:4px!important;padding-right:5px!important}.t.bvt .stick{min-width:0!important;width:146px;max-width:146px!important}.t.mrt .stick{max-width:122px}}
+.btn,.btn.sm,.fchip,.chipbtn,.shtg,.otb,.otmore,.dnav button,.toolnav button,.dnav.fcmode button,.dpill,.incseg-b,.chips .period,.period .tsel,.top .gsearch,.who .ibtn,.dflt select{border-radius:10px}
+.bar select,.bar input[type=search],.bar input[type=text],.bar input[type=number],.bar input[type=date],.modal input,.modal select,.modal textarea,#rk-sig{border-radius:10px}
+.chip,.lv,.nmc,.sig,.ovm .xp,.accp,.bvt .bvm .lv{border-radius:6px}
+.card{border-radius:16px}.modal{border-radius:18px}
+.kpi,.card .kpi,.ovt,.kc,.kstrip .kc,.kstrip .kc.kto,.bvf,.tw,.note,.demo-banner,.otd,.ovtodo .otd,.sfoot,.att .kpi,.lv3 .kpi{border-radius:12px}
+.t thead tr:first-child th:first-child{border-top-left-radius:11px}.t thead tr:first-child th:last-child{border-top-right-radius:11px}
+/* việc cần xử lý: danh sách trắng, màu chỉ ở icon */
+.ovtodo{gap:0}.ovtodo .ovh{margin-bottom:4px}
+.ovtodo .otd,.ovtodo .otd.peach,.ovtodo .otd.lav{background:transparent;border-radius:0;padding:14px 0;border-top:1px solid var(--line2)}.ovtodo .ovh+.otd{border-top:0}
+.ovtodo .otd .otic{background:var(--tile);border-radius:10px;color:var(--acc)}.ovtodo .otd.peach .otic{background:#fdf1e4;color:#b46a1f}
+.ovtodo .otd .otdd,.ovtodo .otd.peach .otdd,.ovtodo .otd.lav .otdd{color:var(--ink2)}
+.ovtodo .otd .otb,.ovtodo .otd.peach .otb,.ovtodo .otd.lav .otb{background:#fff;border:1px solid #c9d3e3;color:var(--ink);font-weight:500}
+.ovtodo .otd .otb:hover{border-color:#9fb2d2;filter:none}.otmore{margin-top:4px}
+.kstrip .kc.kto.none{background:#fff}.kstrip .kc.kto.none .kl{color:inherit}
+/* số báo của tuần cũ không còn đỏ, chỉ tuần đang chọn */
+.wkd .fchip:not(.on) .wkn{background:#dfe5ee;color:var(--ink2)}
+/* nhãn tín hiệu, lý do: chỉ mức Cao còn màu */
+.sig{background:#fff;border-color:var(--line);color:var(--ink2)}.sig.hi{border-color:#f2b8b5;color:var(--bad-ink);background:#fff}.sig.md{border-color:var(--line);color:#7a4b0f;background:#fff}
+.tp{background:var(--tile)!important;color:var(--ink2)!important;border-radius:6px}
+.tind{box-shadow:none!important}
+.splt,.t b,.bvf .v,.kpi .v{font-weight:600}
+.okck circle{animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@media (min-width:1200px){
+  .dh2{gap:10px 12px}.dh2 .dnav{gap:2px}.dh2 .dnav button{padding:8px 11px}.dflt select,.dflt .fl:first-child select{max-width:150px}.dflt .fl:not(:first-child) select{max-width:128px}
+  .bar.fchead{flex-wrap:nowrap}.fchead h2,.fchead .btn{white-space:nowrap;flex:none}.fchead .dnav{flex:none}.fchead .fl.wide select{max-width:190px}.fchead .stchips{flex:0 1 auto}
+}
 </style>
 </head>
 <body>
@@ -1953,12 +1986,15 @@ const STATUS0 = {draft: ['Chưa submit', 'no'], submitted: ['Đã submit · ch�
 const APPR = () => !!(typeof D !== 'undefined' && D) && MODE !== 'demo' && !(D.dbv >= 28);
 const STATUS1 = {draft: ['Chưa nộp', 'no'], submitted: ['Đã nộp', 'ok'], approved: ['Đã nộp', 'ok'], returned: ['Đã nộp', 'ok']};
 const STATUS = new Proxy({}, {get: (o, k) => (APPR() ? STATUS0 : STATUS1)[k]});
-function achClass(a){ if (a === null || a === undefined) return ''; return a >= 1 ? 'good' : (a < 0.8 ? 'bad' : 'mid'); }
+function achClass(a){ if (a === null || a === undefined) return ''; a = Math.round(a * 1000) / 1000; return a >= 1 ? 'good' : (a < 0.8 ? 'bad' : 'mid'); }
 // % đạt target: nhãn có thanh tiến độ (KHÔNG dùng mũi tên để không lẫn với tăng trưởng)
-function achHtml(a, cls){ if (a === null || a === undefined || !isFinite(a)) return '<span class="muted">–</span>'; const c = cls || achClass(a); const w = Math.max(0, Math.min(100, a * 100)); return `<span class="ach ${c}" data-tip="%Ach ${pct1(a)}"><span class="ab"><i style="width:${w}%"></i></span>${pct1(a)}</span>`; }
+// 4.91 (user 27/12): dấu ✓ / ! / ✕ như bảng Performance tracking của công ty: từ 100% · 80% đến dưới 100% · dưới 80%
+const ACM = {good: ['M4.6 8.3l2.3 2.3 4.6-4.9', 'Đạt target'], mid: ['M8 4.2v4.6M8 11.5v.1', 'Từ 80% đến dưới 100% target'], bad: ['M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2', 'Dưới 80% target']};
+const achMark = a => { const c = achClass(a); return ACM[c] && isFinite(a) ? `<svg class="acm ${c}" viewBox="0 0 16 16" role="img" aria-label="${ACM[c][1]}"><circle cx="8" cy="8" r="7.5"/><path d="${ACM[c][0]}"/></svg>` : ''; };
+function achHtml(a, tip){ if (a === null || a === undefined || !isFinite(a)) return '<span class="muted">–</span>'; const c = achClass(a); return `<span class="ach ${c}" data-tip="${esc(`%Ach ${pct1(a)}: ${ACM[c][1].toLowerCase()}${tip ? '\n' + tip : ''}`)}">${achMark(a)}${pct1(a)}</span>`; }
 // % đạt QTD: so với tiến độ thời gian đã qua của quý
 const paceClass = a => { if (a === null || a === undefined) return ''; const r = PACE ? a / PACE : 1; return r >= 1 ? 'good' : (r < 0.85 ? 'bad' : 'mid'); };
-const achQHtml = a => achHtml(a, paceClass(a));
+const achQHtml = a => achHtml(a, PACE && a !== null && a !== undefined ? `Phasing ${pct(PACE)}: ${a / PACE >= 1 ? 'đúng tiến độ' : 'chậm hơn tiến độ'}` : '');   // 4.91: cột %Ach QTD cùng ngưỡng với bảng công ty; tiến độ xem ở tooltip
 // Độ chính xác FC: nhãn viền (khác hình thức với % đạt)
 function accHtml(a){ if (a === null || a === undefined) return '<span class="muted">–</span>'; const c = a >= 0.85 ? 'good' : (a < 0.7 ? 'bad' : 'mid'); return `<span class="accp ${c}">${pct(a)}</span>`; }
 // Tăng trưởng: mũi tên + dấu, không nền
@@ -3248,7 +3284,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.90';
+const APP_VER = '4.91';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3510,7 +3546,7 @@ function fcKpiHtml(rep){
     <div class="kc kfc" data-tip="${esc(`FC ${P[4].label} = Act. tháng đã chốt + đơn đã lên đến ${ASOF_DM} + FC từ ${NEXT_DM} đến hết quý`)}"><div class="kl">FC ${P[4].label}</div><div class="kv">${kvTr(a.fcv)}${meter(a.filled ? a.ach : null)}</div><div class="kd">${a.filled ? gapText(a.gap) + ' · ' : ''}đã nhập ${a.filled}/${a.n} dòng</div></div>
     <div class="kc"><div class="kl">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + asof}</div><div class="kv">${kvTr(a.act[4])}${meter(a.achQ, paceClass(a.achQ), PACE, paceTip())}</div><div class="kd"><span data-tip="${esc(paceTip())}">phasing ${pct(PACE)}</span> · ${paceText(a.achQ)}</div></div>
     <div class="kc kgw"><div class="kl">Growth FC</div><div class="kv">${grHtml(a.gLy)}<span class="ks">vs LYSP</span></div><div class="kd">${grHtml(a.gQ)} vs ${P[3].label}</div></div>
-    <div class="kc kto"><div class="kl">Việc cần xử lý</div>${todo.length ? todo.map(x => `<div>${x}</div>`).join('') : '<div class="kv"><span class="gr up">' + ico('check') + ' Không có</span></div>'}</div>
+    <div class="kc kto${todo.length ? '' : ' none'}"><div class="kl">Việc cần xử lý</div>${todo.length ? todo.map(x => `<div>${x}</div>`).join('') : '<div class="kv"><span class="gr up">' + ico('check') + ' Không có</span></div>'}</div>
     ${more}</div>`;
 }
 let kpiTimer;
@@ -4303,7 +4339,7 @@ function lookupDialog(q0 = ''){
   const addBtns = (pre, i) => { const o = addNewOpts(); if (!o.length) return ''; return `<span class="lk-add">${o.map(([k, l]) => `<button class="btn sm${k === 'nl' ? ' pri' : ''}" data-lka="${k}" data-i="${i}">${ico('plus')} ${l}</button>`).join(' ')}</span>`; };
   const card = (x, i) => `<div class="lk"><div class="lk-h"><b>${esc(x.cust_name || '(chưa có tên)')}</b> <span class="chip cd" data-tip="${esc(codeKind(x.cust_code))}">${esc(codeVis(x.cust_code))}</span>${x.segment ? ' ' + segChip(x.segment) : ''}${x.in_raw ? '' : ' <span class="muted">· chưa có trong raw sales</span>'}</div>
       <div class="lk-a">${x.address ? ico('pin') + ' ' + esc(x.address) : `<span class="muted">${x.district ? esc(x.district) : 'Chưa có địa chỉ'}</span>`}${x.city_known === false ? ' <span class="muted">· chưa rõ tỉnh / thành</span>' : ''}${x.merge_code && x.merge_code !== x.cust_code ? ` <span class="muted">· thuộc account ${esc(x.merge_name || x.merge_code)}</span>` : ''}</div>${(x.alt || []).length ? `<div class="lk-a muted">Tên khác trong raw: ${esc(x.alt.slice(0, 2).join(' · '))}</div>` : ''}
-      <div class="lk-o">${x.reps.length ? `<span class="muted">Phụ trách:</span> ${owners(x)}${addNewOpts().length ? `<span class="lk-co"><span class="muted">${x.reps.some(r => r.rep === (addNewRep() || ME.rep_name)) ? 'Thêm SKU khác?' : 'Bạn cùng phụ trách?'}</span> ${addBtns(x, i)}</span>` : ''}` : `<span class="ow ok">Chưa có ai phụ trách</span>${addNewOpts().length ? ' · bạn có muốn add new không?' : ''} ${addBtns(x, i)}${ordersOn() && x.in_raw ? ` <button class="btn sm" data-lko="${i}" aria-expanded="false">🧾 Đơn gần nhất</button>` : ''}`}</div>${x.reps.length ? '' : `<div class="lko" id="lko-${i}" hidden></div>`}</div>`;
+      <div class="lk-o">${x.reps.length ? `<span class="muted">Phụ trách:</span> ${owners(x)}${addNewOpts().length ? `<span class="lk-co"><span class="muted">${x.reps.some(r => r.rep === (addNewRep() || ME.rep_name)) ? 'Thêm SKU khác?' : 'Bạn cùng phụ trách?'}</span> ${addBtns(x, i)}</span>` : ''}` : `<span class="ow ok">Chưa có ai phụ trách</span>${addNewOpts().length ? ' · bạn có muốn add new không?' : ''} ${addBtns(x, i)}${ordersOn() && x.in_raw ? ` <button class="btn sm" data-lko="${i}" aria-expanded="false">${ico('list')} Đơn gần nhất</button>` : ''}`}</div>${x.reps.length ? '' : `<div class="lko" id="lko-${i}" hidden></div>`}</div>`;
   const run = () => { clearTimeout(tm); tm = setTimeout(async () => { const q = norm(Q.value), my = ++seq;
     if (q.length < 2){ R.innerHTML = '<div class="sub lk-tip">Gõ ít nhất 2 ký tự.</div>'; return; }
     R.innerHTML = '<div class="sub">Đang tìm…</div>';
@@ -4906,7 +4942,7 @@ function rbHtml(R, M, ed){
           <td>${inp('rba:' + x.b, (rb.ach || {})[x.b], x.achP === null ? '%' : (Math.round(x.achP * 1000) / 10).toString(), 'w70', x.achP === null ? '–' : achHtml(x.achP))}</td><td>${mm(x.tC)}</td><td>${mm(x.fC)}</td>${hc(x.tC, x.fC, num(x.tP) + x.tC, x.aP + x.fC, x.tP !== null && x.tP !== undefined)}</tr>`; }).join('')}
       <tr class="tot"><td class="l stick">Tổng</td><td>${mm(R.paidP)}</td><td>${mm(R.paidC)}</td><td>${mm(R.B.reduce((t, x) => t + num(x.tP), 0))}</td><td>${mm(R.B.reduce((t, x) => t + x.aP, 0))}</td><td>${R.achPtot === null ? '–' : pct1(R.achPtot)}</td><td>${mm(R.B.reduce((t, x) => t + x.tC, 0))}</td><td>${mm(R.B.reduce((t, x) => t + x.fC, 0))}</td>${hc(R.B.reduce((t, x) => t + x.tC, 0), R.B.reduce((t, x) => t + x.fC, 0), R.tH, R.sH, R.haveT)}</tr></tbody></table></div>
     <div class="bar" style="gap:8px;margin-top:8px">${editOn ? `<label class="sub">Thưởng định lượng ${Ql} đã nhận (VND)</label>${inp0('rbpaid', rb.paid, mm(R.K.reduce((t, x) => t + x.amtP, 0)), 'w120')}` : ''}
-      <span class="sub">Roll-back = ${mm(R.totH)} − ${mm(R.paidP)} − ${mm(R.paidC)}${R.elig ? ` = <b>${mm(R.amt)}</b>` : ''}</span><span class="grow"></span>${ed && !man ? `<button class="btn sm ghost2" id="rb-edit">${editOn ? 'Xong' : `✎ Sửa tay số ${Ql}`}</button>` : ''}</div>
+      <span class="sub">Roll-back = ${mm(R.totH)} − ${mm(R.paidP)} − ${mm(R.paidC)}${R.elig ? ` = <b>${mm(R.amt)}</b>` : ''}</span><span class="grow"></span>${ed && !man ? `<button class="btn sm ghost2" id="rb-edit">${editOn ? 'Xong' : `${ico('edit')} Sửa tay số ${Ql}`}</button>` : ''}</div>
     <details class="howto"><summary>Cách tính</summary><div>Thưởng từng quý tính theo brand. Roll-back tính theo <b>full performance</b> (tổng các brand), không chia brand: định lượng ${R.hLbl} tính lại = 2 × hạn mức × ${Math.round(R.wQ * 100)}% × hệ số theo %Ach tổng ${R.hLbl}; roll-back = phần này − định lượng đã trả ${Ql} − ${Qc}, chỉ khi tổng ${R.hLbl} ≥ 100%. Chỉ tính phần định lượng (${qw}% hạn mức); định tính trả theo từng quý, không hồi tố.<br>
       Cột "tính lại" là tổng 2 quý: tối đa 2 × ${mm(M.pool)} × ${qw}% × ${cmax}% = ${mm(2 * M.pool * num(M.C.quantW) * cmax / 100)}, không phải 1 quý.<br>
       Target và Act. ${Ql} theo số SFE admin nạp (địa bàn đã phân công ở ${Ql}, không theo địa bàn hiện tại); quý chưa nạp SFE thì Act. tạm lấy raw sales × ratio hiện tại. Ô trống thì nhập tay.</div></details></div>`;
@@ -6512,7 +6548,7 @@ function ovHeroHtml(c){
   return `<div class="ovx"><div class="ovcol ovcl1">
     <section class="card ovc ovmain"><div class="ovh"><h2>Tổng quan ${P[4].label}</h2><span class="grow"></span>${VIEW.dRep || VIEW.dBrand || VIEW.dCh ? `<span class="sub">đang lọc: ${esc([VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '))}</span>` : ''}</div>
       <div class="ovk">
-        <a href="#" class="ovt" data-go="mr"><span class="l">FC quý <span aria-hidden="true">↗</span></span><span class="v">${fv}<small>${fu}</small></span><span class="d"><span>Target <b>${tv} ${tu}</b></span><span class="${achClass(a.ach)}-t">%Ach ${pct1(a.ach)}</span></span><span class="d ovfy" data-go="fy"><span>${esc(L.fc)} <b>${y.filled ? `${yv} ${yu}` : '–'}</b></span>${y.filled ? grHtml(y.g) : ''}</span></a>
+        <a href="#" class="ovt" data-go="mr"><span class="l">FC quý <span aria-hidden="true">↗</span></span><span class="v">${fv}<small>${fu}</small></span><span class="d"><span>Target <b>${tv} ${tu}</b></span><span class="${achClass(a.ach)}-t">%Ach ${achMark(a.ach)}${pct1(a.ach)}</span></span><span class="d ovfy" data-go="fy"><span>${esc(L.fc)} <b>${y.filled ? `${yv} ${yu}` : '–'}</b></span>${y.filled ? grHtml(y.g) : ''}</span></a>
         <a href="#" class="ovt" data-go="fy"><span class="l">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + ASOF_DM} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span><span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>
         ${ovWkTiles(c)}
       </div>
