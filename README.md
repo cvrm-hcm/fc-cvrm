@@ -13,6 +13,12 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.90 (27/12/2026) + DB 34 · Quota thầu tự trừ theo raw
+- File Tender chỉ cập nhật 2 tuần / lần: app tính ngược ngày số liệu của file từ cột Run_rate (không theo tên file), dò với raw để biết file đã gồm đơn đến ngày nào (lưu ở tenders.as_of), rồi trừ tiếp đơn trong raw sau ngày đó. Tự làm lại mỗi lần nạp raw hoặc file Tender.
+- Từng mã × SKU: đã dùng trong file khớp tổng đơn raw tới ngày nào thì trừ mọi đơn sau ngày đó; không khớp thì trừ theo ngày chung. Nhiều gói: gói hết hạn trước dùng trước. Đơn vượt quota được báo riêng (có thể có gói mới / MSBS).
+- Remaining, RR, trạng thái, FC vượt quota, Excel đều theo số đã trừ. Excel thêm 2 cột: Remaining theo file, Đã trừ theo raw.
+- migration_v34.sql: sales_agg.days (box theo ngày, chỉ mã có thầu / BV công). Dữ liệu nạp trước bản này dùng đơn đầu + đơn cuối tháng.
+
 ## 4.89 (27/12/2026) + DB 33 · 7 tính năng mới
 - **Nhịp Q1 theo Tết** (FC Input quý 1): % sales Jan / Feb / Mar của 2 năm trước theo brand, đúng account đang xem × ratio, đặt cạnh FC đang nhập. Cam = lệch hơn 10 điểm so với cả 2 năm. Chỉ tham khảo, không tự điền.
 - **Hoàn tác**: sau khi sửa ô FC / lý do / note hiện nút Hoàn tác 15 giây (máy tính: Ctrl+Z khi không ở trong ô). Sửa 1 lần chạm nhiều dòng thì trả lại cùng lúc; ô người khác vừa sửa thì giữ nguyên.

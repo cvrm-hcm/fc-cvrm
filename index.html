@@ -1818,6 +1818,8 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 .alm{padding:8px 0;border-top:1px solid var(--line2)}.alm:first-child{border-top:0}.alh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.ale{display:grid;grid-template-columns:9px 42px minmax(0,1fr);gap:8px;padding:4px 0;font-size:13px;align-items:baseline;overflow-wrap:anywhere}.ale i{width:9px;height:9px;border-radius:50%;background:var(--acc)}.ale.nt i{background:#c98a12}.ale.ls i{background:#0e8f8a}.ale.td i{background:#8a5cc4}.ale .ad{color:var(--ink2);font-variant-numeric:tabular-nums}
 .rc{background:#fff;border-radius:22px;overflow:hidden;max-width:720px}.rch{background:var(--acc);color:#fff;padding:26px 22px}.rch h2{margin:2px 0 14px;font-size:22px;color:#fff}.rch span,.rch p{opacity:.92;margin:0}.rcv{font-size:clamp(48px,14vw,76px);font-weight:700;line-height:1.05;letter-spacing:-2px}.rcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}.rcb{background:var(--tile);border-radius:14px;padding:12px 14px;min-width:0}.rcb span,.rcb small{display:block;color:var(--ink2);font-size:13px}.rcb b{display:block;font-size:18px;line-height:1.3;margin:3px 0;overflow-wrap:anywhere}.rcf{padding:0 18px 18px}
 .toolnav{scrollbar-width:none}@media(max-width:760px){.toolnav button{flex:none}}
+/* 4.90: quota đã trừ theo raw */
+.tqadj{background:var(--tile);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13.5px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -2526,6 +2528,7 @@ class DemoStore {
   async saveAddresses(list){ const m = new Map((this.db.customers || []).map(c => [c.cust_code, c])); list.forEach(x => { const o = m.get(x.cust_code); if (o) o.address = x.address; else m.set(x.cust_code, {cust_code: x.cust_code, cust_name: x.cust_name || null, segment: null, address: x.address}); }); this.db.customers = [...m.values()]; this.persist(); return list.length; }
   async saveFyTargets(year, list){ const k = year + 'FY', ts = new Set(list.map(x => x.team)); this.db.targets[k] = (this.db.targets[k] || []).filter(t => !ts.has(t.team)).concat(list.filter(x => num(x.value) > 0).map(x => ({period: k, rep_name: '', cust_code: '*', sku: x.brand, value: num(x.value), qty: null, team: x.team}))); this.persist(); }
   // Tender quota (bản 4.14)
+  async setTenderCut(d){ (this.db.tenders || []).forEach(t => { t.as_of = d; }); this.persist(); }
   async replaceTenders(list){ let id = 1; this.db.tenders = list.map(t => ({...t, id: id++})); this.persist(); }
   async saveUpcoming(row){ const ls = (this.db.tupc ||= []); if (row.id){ Object.assign(ls.find(x => x.id === row.id) || {}, row, {updated_at: nowIso()}); } else ls.push({...row, id: this.db.nextId++, created_by: this.user, created_at: nowIso(), updated_at: nowIso()}); this.persist(); }
   async deleteUpcoming(id){ this.db.tupc = (this.db.tupc || []).filter(x => x.id !== id); this.persist(); }
@@ -2630,7 +2633,7 @@ class CloudStore {
   async checkDup(sig, status, note){ const {error} = await this.sb.from('sales_dups').update({status, note}).eq('sig', sig); if (error) throw error; }
   async replaceSales(team, rows, seen){
     for (const t of ['sales_agg', 'accounts_seen']){ const {error} = await this.sb.from(t).delete().eq('team', team); if (error) throw error; }
-    const v15 = D && D.dbv >= 15, v17 = D && D.dbv >= 17; await this.chunked('sales_agg', rows.map(({qty_promo, value_promo, last_date, first_date, first_qty, ...r}) => ({...r, team, ...(v15 ? {qty_promo: qty_promo || 0, value_promo: value_promo || 0} : {}), ...(v17 ? {last_date: last_date || null} : {}), ...(D && D.dbv >= 23 ? {first_date: first_date || null, first_qty: first_qty ?? null} : {})}))); await this.chunked('accounts_seen', seen.map(r => ({...r, team}))); }
+    const v15 = D && D.dbv >= 15, v17 = D && D.dbv >= 17; await this.chunked('sales_agg', rows.map(({qty_promo, value_promo, last_date, first_date, first_qty, days, ...r}) => ({...r, team, ...(D && D.dbv >= 34 ? {days: days || null} : {}), ...(v15 ? {qty_promo: qty_promo || 0, value_promo: value_promo || 0} : {}), ...(v17 ? {last_date: last_date || null} : {}), ...(D && D.dbv >= 23 ? {first_date: first_date || null, first_qty: first_qty ?? null} : {})}))); await this.chunked('accounts_seen', seen.map(r => ({...r, team}))); }
   // Chương trình trade (DB bản 15): thay toàn bộ danh sách
   async savePromos(list){ const keep = list.filter(x => x.id).map(x => x.id), cur = (D.promos || []).map(x => x.id).filter(id => !keep.includes(id));
     if (cur.length){ const {error} = await this.sb.from('promos').delete().in('id', cur); if (error) throw error; }
@@ -2664,6 +2667,7 @@ class CloudStore {
     return all;
   }
   // Tender quota (bản 4.14): admin thay toàn bộ gói thầu; MR / admin thêm, xoá quota dự kiến (RLS ở database)
+  async setTenderCut(d){ const {error} = await this.sb.from('tenders').update({as_of: d}).not('id', 'is', null); if (error) throw error; }
   async replaceTenders(list){ const {error} = await this.sb.from('tenders').delete().not('id', 'is', null); if (error) throw error;
     for (let i = 0; i < list.length; i += 500){ const {error: e} = await this.sb.from('tenders').insert(list.slice(i, i + 500)); if (e) throw e; } }
   async saveUpcoming(row){ const {id, ...r} = row; const q = id ? this.sb.from('tender_upcoming').update(r).eq('id', id) : this.sb.from('tender_upcoming').insert(r); const {data, error} = await q.select(); if (error) throw error; if (!data || !data.length) throw new Error('Không có quyền ghi quota dự kiến cho account này'); return data[0]; }
@@ -3244,7 +3248,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.89';
+const APP_VER = '4.90';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6929,7 +6933,7 @@ function riskText(accs, a){
    - Cần / tháng = box mỗi tháng để dùng hết quota còn lại đúng ngày hết hạn (RR = 1).
    - FC Input: chip quota ở dòng SKU; FC các tháng còn mở vượt (quota còn lại + ◇ dự kiến hiệu lực trong quý) × ratio → cảnh báo, bắt lý do.
    ========================================================= */
-let TQ = new Map(), TQ_ASOF = null, TQ_QEND = null;
+let TQ = new Map(), TQ_ASOF = null, TQ_CUT = null, TQ_QEND = null;   // TQ_CUT: ngày số liệu của file Tender · TQ_ASOF: ngày của Remaining đang hiện (= ngày raw khi đã trừ tiếp)
 const TQ_DAY = 864e5, TQ_MON = 30.4375;
 const TQS = {out: ['Out of quota', 'Hết quota còn lại'], noq: ['Hết hạn thầu', 'Không còn gói thầu hiệu lực'], fast: ['Hết trước hạn', 'RR > 1: tốc độ hiện tại dùng hết quota trước ngày hết hạn'],
   exp: ['Sắp hết hạn', 'Gói thầu hết hạn trong 90 ngày'], slow: ['RR thấp', 'RR < 0.8: tốc độ hiện tại không dùng hết quota trước hạn'], ok: ['Ổn', 'Tốc độ dùng quota khớp thời gian thầu']};
@@ -6939,26 +6943,64 @@ const tqDate = s => { if (!s) return null; if (s instanceof Date) return s; cons
 const tqMy = d => d ? `T${d.getMonth() + 1}/${String(d.getFullYear()).slice(-2)}` : '–';
 const tqN = v => v === null || v === undefined ? '–' : nf0.format(Math.round(v));
 const tqRR = v => v === null || v === undefined || !isFinite(v) ? '–' : nf1.format(v);
-function tqPkg(t, asof){
-  const st = tqDate(t.start_date), en = tqDate(t.end_date), q = num(t.quota), rem = Math.max(0, num(t.remaining)), used = Math.max(0, q - num(t.remaining));
+/* 4.90 (user 27/12): file Tender công ty 2 tuần mới cập nhật → trừ tiếp đơn trong raw sau ngày số liệu của file.
+   - Ngày số liệu của file: tính ngược từ cột Run_rate (RR = % quota đã dùng / % thời gian đã qua), không theo tên file; rồi dò với raw xem file đã gồm đơn tới ngày nào (lưu ở tenders.as_of).
+   - Từng mã × SKU: tổng đơn raw từ ngày bắt đầu gói khớp đúng "đã dùng" trong file ở 1 ngày gần ngày số liệu → trừ mọi đơn sau ngày đó (khớp từng box). Không khớp → trừ đơn có ngày sau ngày số liệu.
+   - Raw bản cũ chưa có box theo ngày: dùng đơn đầu tháng + ngày đơn cuối tháng. */
+const tqIso = d => isoDate(d), tqAdd = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+let TQ_ORDS = null;
+function tqOrders(){ if (TQ_ORDS && TQ_ORDS.s === D.sales) return TQ_ORDS.m; const ks = new Set((D.tenders || []).map(t => t.cust_code + '|' + t.sku)), m = new Map();
+  for (const r of D.sales || []){ const k = r.cust_code + '|' + r.sku; if (!ks.has(k)) continue; let l = m.get(k); if (!l) m.set(k, l = []); const y = +r.year, mo = +r.month - 1, q = num(r.qty);
+    if (r.days) for (const [d, v] of Object.entries(r.days)) l.push({d: new Date(y, mo, +d), q: num(v)});
+    else { const f = tqDate(r.first_date), e = tqDate(r.last_date), fq = f ? num(r.first_qty) : 0; if (f && fq && e && +f !== +e){ l.push({d: f, q: fq}); if (q - fq) l.push({d: e, q: q - fq, ap: true}); } else if (q) l.push({d: e || f || new Date(y, mo + 1, 0), q, ap: !e && !f}); } }
+  for (const l of m.values()) l.sort((a, b) => a.d - b.d); TQ_ORDS = {s: D.sales, m}; return m; }
+// Ngày số liệu theo Run_rate: trung vị các gói (thực tế mọi gói trong 1 file ra cùng 1 ngày)
+function tqRRDate(ts){ const l = []; for (const t of ts){ const st = tqDate(t.start_date), en = tqDate(t.end_date), q = num(t.quota), u = q - num(t.remaining), rr = num(t.run_rate); if (!st || !en || !(q > 0) || !(u > 0) || !(rr > 0) || en <= st) continue; const g = u / q / rr; if (g > 0 && g < 1) l.push(+tqAdd(st, Math.round(g * Math.round((en - st) / TQ_DAY)))); } if (l.length < 3) return null; l.sort((a, b) => a - b); return new Date(l[l.length >> 1]); }
+const tqPairs = (ts, at) => { const m = new Map(); for (const t of ts){ const st = tqDate(t.start_date), en = tqDate(t.end_date); if (!st || (en && en < at) || st > at) continue; const k = t.cust_code + '|' + t.sku, o = m.get(k) || {k, st, u: 0}; if (st < o.st) o.st = st; o.u += num(t.quota) - num(t.remaining); m.set(k, o); } return [...m.values()]; };
+// Ngày trong [lo, hi] mà tổng đơn từ đầu gói = đã dùng của file (lấy ngày gần mốc nhất); null = không khớp
+function tqMatch(p, ords, mid, lo, hi){ const l = (ords.get(p.k) || []).filter(o => o.d >= p.st), base = l.filter(o => o.d < lo).reduce((a, o) => a + o.q, 0), days = [...new Set(l.filter(o => o.d >= lo && o.d <= hi).map(o => +o.d))].sort((a, b) => a - b); let s = base; const seg = [[+lo, s]];
+  for (const d of days){ s += l.filter(o => +o.d === d).reduce((a, o) => a + o.q, 0); seg.push([d, s]); }
+  let best = null; seg.forEach(([a, v], i) => { if (Math.abs(v - p.u) >= .5) return; const b = i + 1 < seg.length ? seg[i + 1][0] - TQ_DAY : +hi, x = Math.min(Math.max(+mid, a), Math.max(a, b)); if (best === null || Math.abs(x - mid) < Math.abs(best - mid)) best = x; }); return best === null ? null : new Date(best); }
+function tqCalib(ts, name){ const c0 = tqRRDate(ts), nm = tqDate(name), mid = c0 || nm; if (!mid) return null; const ords = tqOrders(), lo = tqAdd(mid, c0 ? -5 : -21), hi0 = tqAdd(mid, c0 ? 5 : 0), hi = nm && c0 && nm < hi0 && nm >= c0 ? nm : hi0;
+  const ps = tqPairs(ts, mid).filter(p => (ords.get(p.k) || []).some(o => o.d >= lo && o.d <= hi)); let best = null;
+  for (let d = lo; d <= hi; d = tqAdd(d, 1)){ const n = ps.filter(p => Math.abs((ords.get(p.k) || []).reduce((a, o) => a + (o.d >= p.st && o.d <= d ? o.q : 0), 0) - p.u) < .5).length; if (!best || n > best.n || n === best.n && Math.abs(d - mid) < Math.abs(best.d - mid)) best = {d, n}; }
+  return {c0, cut: best && best.n >= 3 ? best.d : mid, n: best ? best.n : 0, of: ps.length}; }
+function tqPkg(t, asof, adj = 0){
+  const st = tqDate(t.start_date), en = tqDate(t.end_date), q = num(t.quota), fRem = Math.max(0, num(t.remaining)), rem = Math.max(0, Math.round((fRem - adj) * 1e3) / 1e3), used = Math.max(0, q - num(t.remaining) + adj), rolled = !!t._roll;
   const span = st && en ? Math.max(1, (en - st) / TQ_DAY) : null, el = st ? Math.max(0, (asof - st) / TQ_DAY) : null;
   const tg = span ? Math.min(1, el / span) : null, tgEnd = span ? Math.min(1, Math.max(0, (TQ_QEND - st) / TQ_DAY) / span) : null;
-  const rr = t.run_rate !== null && t.run_rate !== undefined && t.run_rate !== '' ? num(t.run_rate) : tg ? used / q / tg : null;
+  const rr = rolled ? (tg ? used / q / tg : null) : t.run_rate !== null && t.run_rate !== undefined && t.run_rate !== '' ? num(t.run_rate) : tg ? used / q / tg : null;
   const left = en ? Math.max(0, (en - asof) / TQ_DAY / TQ_MON) : null, gone = el === null ? null : el / TQ_MON;
   const pace = gone > 0.5 ? used / gone : null, need = left > 0 ? rem / left : null;
   const outAt = rem <= 0 ? asof : pace > 0 ? new Date(+asof + rem / pace * TQ_MON * TQ_DAY) : null;
   const expired = !!(en && en < asof), active = !expired && (!st || st <= asof);
-  return {...t, st, en, q, rem, used, tg, tgEnd, rr, left, need, pace, outAt, expired, active};
+  return {...t, st, en, q, rem, fRem, adj, used, tg, tgEnd, rr, left, need, pace, outAt, expired, active};
 }
+// Trừ đơn sau ngày số liệu vào từng gói: gói hết hạn trước dùng trước, đơn chỉ vào gói còn hiệu lực ngày đó; phần không còn gói nào nhận = vượt quota (xs)
+function tqRoll(ts, cut){ const team = ts.length ? ts[0].team || TEAMS[0] : TEAMS[0], raw = tqDate(teamAsOf(team)), R = {asof: cut, on: false, adj: new Map(), by: new Map()}; if (!ts.length || !raw || raw <= cut) return R; R.asof = raw; R.on = true;
+  const ords = tqOrders(), grp = new Map(); for (const t of ts){ const k = t.cust_code + '|' + t.sku; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(t); }
+  const pm = new Map(tqPairs(ts, cut).map(p => [p.k, p]));
+  for (const [k, l] of grp){ const p = pm.get(k), hit = p ? tqMatch(p, ords, cut, tqAdd(cut, -10), tqAdd(cut, 10)) : null, from = hit || cut, st0 = l.reduce((m, t) => { const d = tqDate(t.start_date); return d && (!m || d < m) ? d : m; }, null), os = (ords.get(k) || []).filter(o => o.d > from && (!st0 || o.d >= st0)); if (!os.length) continue;
+    const pk = l.map(t => ({t, st: tqDate(t.start_date), en: tqDate(t.end_date), left: Math.max(0, num(t.remaining)), u: Math.max(0, num(t.quota) - num(t.remaining))})).sort((a, b) => (a.en || 9e15) - (b.en || 9e15) || (a.st || 0) - (b.st || 0)); let xs = 0;
+    for (const o of os){ let q = o.q; for (const g of pk){ if (!q) break; if (g.st && o.d < g.st || g.en && o.d > g.en) continue; const x = q > 0 ? Math.min(q, g.left) : -Math.min(-q, g.u); g.left -= x; g.u += x; q -= x; R.adj.set(g.t, (R.adj.get(g.t) || 0) + x); } if (q > 0) xs += q; }
+    R.by.set(k, {q: os.reduce((a, o) => a + o.q, 0), l: os, exact: !!hit, cut: from, xs}); } return R; }
+// Sau khi nạp raw / file Tender: dò lại ngày số liệu của file, lưu, báo kết quả
+async function tqResync(log, name){ try { D = await STORE.loadAll(); build(); const ts = D.tenders || []; if (!ts.length) return; const c = tqRRDate(ts) || name ? tqCalib(ts, name) : null; if (c && tqIso(c.cut) !== String(ts[0].as_of || '').slice(0, 10)){ await STORE.setTenderCut(tqIso(c.cut)); D = await STORE.loadAll(); build(); }
+    const L = [...TQ.values()].filter(o => o.pk.length && o.adj), out = L.filter(o => o.act.length && o.rem <= 0 && o.fRem > 0), xs = L.filter(o => o.xs > 0);
+    log(`Quota thầu: số liệu trong file tính đến ${dmy(TQ_CUT)}${name && tqDate(name) > TQ_CUT ? ` (file tải ngày ${dmy(tqDate(name))})` : ''}${c && c.of ? `, khớp raw ${c.n}/${c.of} mã × SKU có đơn quanh ngày đó` : ''}. ${TQ_ASOF > TQ_CUT ? `Đã trừ tiếp ${nf0.format(Math.round(L.reduce((t, o) => t + o.adj, 0)))} box của ${L.length} mã × SKU theo raw đến ${dmy(TQ_ASOF)}${out.length ? `; ${out.length} mã × SKU vừa hết quota: ${out.map(o => `${bvName(o.name || o.code)} ${nlSku(o.sku)}`).join(', ')}` : ''}${xs.length ? `; ${xs.length} mã × SKU đơn vượt quota trong file (có thể có gói mới / MSBS)` : ''}.` : 'Raw chưa có đơn sau ngày này nên chưa trừ thêm.'}`);
+  } catch(e){ log('Quota thầu: chưa trừ được theo raw (' + e.message + '). Dữ liệu khác đã nạp xong.'); } }
+const tqSrc = () => TQ_ASOF > TQ_CUT ? `quota theo file đến ${dmy(TQ_CUT)}, đã trừ đơn trong raw đến ${dmy(TQ_ASOF)}` : `số liệu ${dmy(TQ_ASOF)}`;
+const tqAdjTx = o => o.adj ? `Theo file (đến ${dmy(TQ_CUT)}) còn ${tqN(o.fRem)} box, BV lên thêm ${tqN(o.adj)} box đến ${dmy(o.ords[o.ords.length - 1].d)}` : '';
 function tqBuild(){
   TQ = new Map(); const ts = D.tenders || [], ups = D.tupc || [];
-  TQ_ASOF = ts.reduce((m, t) => { const d = tqDate(t.as_of); return d && (!m || d > m) ? d : m; }, null) || new Date(new Date().toDateString());
+  TQ_CUT = ts.reduce((m, t) => { const d = tqDate(t.as_of); return d && (!m || d > m) ? d : m; }, null) || new Date(new Date().toDateString());
+  const roll = tqRoll(ts, TQ_CUT); TQ_ASOF = roll.asof;
   TQ_QEND = new Date(+D.settings.year, +D.settings.quarter * 3, 0);   // ngày cuối quý FC
   const get = (code, sku, name) => { const k = code + '|' + sku; let o = TQ.get(k); if (!o) TQ.set(k, o = {k, code, sku, name: '', pk: [], up: []}); if (!o.name && name) o.name = name; return o; };
-  for (const t of ts) get(t.cust_code, t.sku, t.cust_name).pk.push(tqPkg(t, TQ_ASOF));
+  for (const t of ts) get(t.cust_code, t.sku, t.cust_name).pk.push(tqPkg({...t, _roll: roll.on}, TQ_ASOF, roll.adj.get(t) || 0));
   for (const u of ups) get(u.cust_code, u.sku, u.cust_name).up.push({...u, eff: tqDate(u.eff_month)});
   for (const o of TQ.values()){
-    const act = o.pk.filter(p => p.active); o.act = act; o.pk.sort((a, b) => (a.st || 0) - (b.st || 0));
+    const act = o.pk.filter(p => p.active), rl = roll.by.get(o.k); o.act = act; o.adj = rl ? rl.q : 0; o.ords = rl ? rl.l : []; o.exact = !!(rl && rl.exact); o.cut = rl ? rl.cut : TQ_CUT; o.xs = rl ? rl.xs : 0; o.fRem = act.reduce((t, p) => t + p.fRem, 0); o.pk.sort((a, b) => (a.st || 0) - (b.st || 0));
     o.rem = act.reduce((t, p) => t + p.rem, 0); o.quota = act.reduce((t, p) => t + p.q, 0); o.used = act.reduce((t, p) => t + p.used, 0);
     o.need = act.reduce((t, p) => t + (p.need || 0), 0); o.pace = act.reduce((t, p) => t + (p.pace || 0), 0);
     const w = act.reduce((t, p) => t + p.q * (p.tg || 0), 0); o.rr = w ? o.used / w : (act.length === 1 ? act[0].rr : null);
@@ -6988,7 +7030,8 @@ function tqTip(o, ratio){
     if (o.pace) L.push(`Đã dùng TB ${tqN(o.pace)} box/th → ${o.outAt && o.enMax && o.outAt < o.enMax ? 'hết quota ~' + tqMy(o.outAt) : 'còn dư ~' + tqN(Math.max(0, o.rem - o.pace * Math.max(0, (o.enMax - TQ_ASOF) / TQ_DAY / TQ_MON))) + ' box khi hết hạn'}`); }
   if (ratio !== undefined && num(ratio) !== 1) L.push(`Phần của MR (ratio ${rto(ratio)}): ${tqN((o.rem + o.upQ) * num(ratio))} box`);
   o.upE.forEach(u => L.push(`◇ Upcoming: +${tqN(u.qty)} box từ ${tqMy(u.eff)}${u.kind ? ' · ' + u.kind : ''}${u.rep_name ? ' · ' + u.rep_name : ''}`));
-  L.push(`Số liệu thầu ngày ${dmy(TQ_ASOF)}`);
+  if (o.adj) L.push(tqAdjTx(o)); if (o.xs > 0) L.push(`Đơn vượt quota trong file ${tqN(o.xs)} box: có thể có gói mới / MSBS`);
+  L.push(tqSrc().replace(/^./, c => c.toUpperCase()));
   return L.join('\n');
 }
 // Chip ở dòng SKU (FC Input, Dashboard): Quota còn · RR · ◇ dự kiến
@@ -7015,8 +7058,8 @@ function tqDialog(k){
   const now = new Date();
   const nextM = now.getMonth() === 11 ? `${now.getFullYear() + 1}-01` : `${now.getFullYear()}-${two(now.getMonth() + 2)}`;
   const reps = o ? tqReps(o.code) : [];
-  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0">${o ? esc(bvName(o.name || o.code)) : 'Thêm Upcoming Quota'}</h3><div class="sub">${o ? `${esc(o.code)} · ${esc(nlSku(o.sku))} · số liệu ${dmy(TQ_ASOF)}` : ''}</div></div><div class="acts" style="margin:0"><button class="btn sm" data-a="close">Đóng</button></div></div>
-    ${o && o.pk.length ? `<div class="bvd-k">${[['Remaining Quota', tqN(o.rem) + ' box'], ['RR', tqRR(o.rr)], ['Đã dùng TB /th', o.pace ? tqN(o.pace) : '–'], ['Cần dùng /th', o.rem > 0 ? tqN(o.need) : '–'], ['Est. hết quota', o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu']].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>${pkT}` : ''}
+  const bg = modal(`<div class="bvd-h"><div><h3 style="margin:0">${o ? esc(bvName(o.name || o.code)) : 'Thêm Upcoming Quota'}</h3><div class="sub">${o ? `${esc(o.code)} · ${esc(nlSku(o.sku))} · ${tqSrc()}` : ''}</div></div><div class="acts" style="margin:0"><button class="btn sm" data-a="close">Đóng</button></div></div>
+    ${o && o.pk.length ? `<div class="bvd-k">${[['Remaining Quota', tqN(o.rem) + ' box'], ['RR', tqRR(o.rr)], ['Đã dùng TB /th', o.pace ? tqN(o.pace) : '–'], ['Cần dùng /th', o.rem > 0 ? tqN(o.need) : '–'], ['Est. hết quota', o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu']].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>${o.adj || o.xs > 0 ? `<div class="tqadj">Theo file đến ${dmy(TQ_CUT)}: còn <b>${tqN(o.fRem)}</b> box. BV lên thêm <b>${tqN(o.adj)}</b> box: ${o.ords.slice(-6).map(x => `${two(x.d.getDate())}/${two(x.d.getMonth() + 1)} ${tqN(x.q)}`).join(', ')}. Còn lại <b>${tqN(o.rem)}</b> box.${o.exact ? '' : ' <span class="sub">Số đã dùng trong file lệch raw, phần trừ tính theo ngày.</span>'}${o.xs > 0 ? ` <b class="bad-t">Đơn vượt quota ${tqN(o.xs)} box, có thể có gói mới / MSBS chưa có trong file.</b>` : ''}</div>` : ''}${pkT}` : ''}
     <h4 style="margin-top:12px">◇ Upcoming Quota</h4>
     ${o && o.up.length ? `<div class="tw" style="max-height:none"><table class="t"><thead><tr><th class="l">Số lượng</th><th>Hiệu lực từ</th><th class="l">Loại</th><th class="l">Ghi chú</th><th class="l">MR</th><th class="l">Trạng thái</th><th></th></tr></thead><tbody>${upRows(o)}</tbody></table></div>` : '<div class="sub">Chưa có Upcoming Quota.</div>'}
     ${canAdd ? `<div class="tqf"><b>Thêm Upcoming Quota</b>
@@ -7082,11 +7125,11 @@ function tqTableHtml(units, F, opt = {}){
     <th data-tip="Box FC các tháng còn mở của ${Q} (tháng đang chạy: phần sau ngày dữ liệu)">FC remain ${Q}</th><th data-tip="RR cuối ${Q} nếu FC về đủ">RR sau FC</th><th data-tip="Upcoming Quota MR nhập (thầu mới, MSBS 30%, gia hạn)">◇ Upcoming</th><th class="l">Trạng thái</th>${opt.rep ? '<th class="l">MR</th>' : ''}</tr></thead><tbody>
     ${shown.map(u => { const o = u.o, has = o.pk.length > 0;
       return `<tr class="clk" data-tq="${esc(o.k)}"><td class="l stick"><div class="tqa" data-tip="Mã KH ${esc(o.code)}">${esc(bvName(o.name || u.mg || o.code))}</div><div class="tqsk" data-tip="${esc(o.sku)}">${skuT(o.sku)}${o.pk.length > 1 ? ` · ${o.pk.length} gói` : ''}</div></td>
-        <td>${has ? tqN(o.quota) : '–'}</td><td>${o.en ? dmy(o.en) : '–'}</td><td><b>${has ? tqN(o.rem) : '–'}</b></td><td class="${o.rr > 1 ? 'tqhot' : o.rr !== null && o.rr < 0.8 ? 'tqlow' : ''}">${has && o.act.length ? tqRR(o.rr) : '–'}</td>
+        <td>${has ? tqN(o.quota) : '–'}</td><td>${o.en ? dmy(o.en) : '–'}</td><td${has && o.adj ? ` data-tip="${esc(tqAdjTx(o))}"` : ''}><b>${has ? tqN(o.rem) : '–'}</b>${has && o.adj ? `<div class="sub">${o.adj > 0 ? '−' : '+'}${tqN(Math.abs(o.adj))} raw</div>` : ''}${o.xs > 0 ? `<div class="sub bad-t">vượt ${tqN(o.xs)}</div>` : ''}</td><td class="${o.rr > 1 ? 'tqhot' : o.rr !== null && o.rr < 0.8 ? 'tqlow' : ''}">${has && o.act.length ? tqRR(o.rr) : '–'}</td>
         <td class="tqx">${o.pace ? tqN(o.pace) : '–'}</td><td>${o.act.length && o.rem > 0 ? tqN(o.need) : '–'}</td><td class="tqx">${!has ? '–' : o.rem <= 0 ? 'đã hết' : o.outAt && o.enMax && o.outAt < o.enMax ? tqMy(o.outAt) : 'sau hạn thầu'}</td>
         <td${u.over ? ' class="tqhot" data-tip="FC vượt Remaining Quota + ◇ Upcoming (theo ratio)"' : ''}>${u.rs.length ? tqN(u.open) : '–'}</td><td>${u.rs.length && has ? tqRR(u.rrFc) : '–'}</td>
         <td>${o.upE.length ? `<span class="tqu">◇ +${tqN(o.upAll)}</span><div class="sub">từ ${tqMy(o.upE[0].eff)}</div>` : '–'}</td><td class="l">${has ? tqStChip(o.st) : '<span class="tqs up">Chỉ có Upcoming</span>'}${u.over ? ' <span class="tqs bad">FC vượt</span>' : ''}</td>${opt.rep ? `<td class="l sub wr">${esc(u.reps.join(', '))}</td>` : ''}</tr>`; }).join('') || `<tr><td class="l sub" colspan="13">Không có gói thầu nào${F !== 'all' ? ' theo bộ lọc này' : ''}.</td></tr>`}</tbody></table></div>
-    <div class="bar" style="margin:8px 0 0"><span class="sub">${shown.length}/${l.length} mã × SKU · box · số liệu ${dmy(TQ_ASOF)}</span>${l.length > shown.length ? '<button class="btn sm" data-tqmore>Xem thêm</button>' : ''}</div>`;
+    <div class="bar" style="margin:8px 0 0"><span class="sub">${shown.length}/${l.length} mã × SKU · box · ${tqSrc()}</span>${l.length > shown.length ? '<button class="btn sm" data-tqmore>Xem thêm</button>' : ''}</div>`;
 }
 // Khung Tender dùng chung: tab Tender (RFFM / admin) và thẻ Tender ở Dashboard của MR
 function tqMount(el, rows, opt = {}){
@@ -7117,12 +7160,12 @@ async function importTenders(file, log){
   const out = []; let nCode = 0, nSku = 0;
   for (let i = f.hi + 1; i < f.rows.length; i++){ const r = f.rows[i] || []; const code = norm(typeof r[c.code] === 'number' ? Math.round(r[c.code]) : r[c.code]), sku = norm(r[c.sku]); if (!code || !sku) continue;
     if (!skus.has(sku)){ nSku++; continue; } if (!codes.has(code)){ nCode++; continue; }
-    out.push({cust_code: code, cust_name: c.name >= 0 ? norm(r[c.name]) : '', sku, quota: num(r[c.q]), start_date: c.st >= 0 ? dc(r[c.st]) : null, end_date: dc(r[c.en]), remaining: num(r[c.rem]), run_rate: c.rr >= 0 && r[c.rr] !== null && r[c.rr] !== '' ? num(r[c.rr]) : null, as_of: asof, team: skus.get(sku)}); }
+    out.push({cust_code: code, cust_name: c.name >= 0 ? norm(r[c.name]) : '', sku, quota: num(r[c.q]), start_date: c.st >= 0 ? dc(r[c.st]) : null, end_date: dc(r[c.en]), remaining: Math.round(num(r[c.rem]) * 1e3) / 1e3, run_rate: c.rr >= 0 && r[c.rr] !== null && r[c.rr] !== '' ? num(r[c.rr]) : null, as_of: asof, team: skus.get(sku)}); }
   if (!out.length) throw new Error(`File không có gói thầu nào của mã KH trên app (bỏ ${nCode} gói mã chưa có trên app, ${nSku} gói SKU ngoài bảng giá)`);
   const oldT = (D.tenders || []).length;   // 4.60 (rà soát feat V1): thay toàn bộ gói thầu → hỏi lại khi file ít hơn hẳn
   if (oldT && out.length < oldT * .7 && !(await confirmBox(`<h3>Kiểm tra lại file Tender</h3><div class="sub" style="margin-top:6px">Nạp sẽ <b>thay toàn bộ</b> gói thầu. Đang có ${oldT} gói, file mới ${out.length} gói.</div>`))) throw new Error('Đã huỷ nạp Tender. Dữ liệu cũ giữ nguyên.');
   await STORE.replaceTenders(out);
-  log(`Tender: ${out.length} gói thầu ở ${new Set(out.map(x => x.cust_code)).size} mã KH, số liệu ngày ${asof.split('-').reverse().join('/')}. Bỏ ${nCode} gói (mã chưa có trên app) và ${nSku} gói (SKU ngoài bảng giá). Quota dự kiến team đã nhập giữ nguyên.`);
+  const tx = `Tender: ${out.length} gói thầu ở ${new Set(out.map(x => x.cust_code)).size} mã KH. Bỏ ${nCode} gói (mã chưa có trên app) và ${nSku} gói (SKU ngoài bảng giá). Quota dự kiến team đã nhập giữ nguyên.`; log(tx); await tqResync(m => log(tx + '\n' + m), asof);
 }
 // ==== TENDER END ====
 /* ---------- Top account theo Type BV / kênh (bản 4.13) ----------
@@ -7574,7 +7617,7 @@ async function importSales(file, log, team = TEAMS[0]){
   // Chỉ lấy SKU của team đang nạp (bảng giá + danh sách account của team); dữ liệu team khác giữ nguyên
   const skus = teamSkus(team); if (!skus.size) throw new Error(`Chưa có SKU nào của team ${teamName(team)}: chọn Team ${teamName(team)} ở header rồi nạp Bảng giá (bước 1) hoặc danh sách account (bước 2) trước.`);
   const kws = norm(D.settings.exclude_keywords).split(','); const tf = teamInfo(team).team_filter || (team === TEAMS[0] ? D.settings.team_filter : '') || team, tfl = lc(tf);
-  const ag = new Map(); const seen = new Map(); const qt = new Map(); const cust = new Map(), dirs = new Map(), trLog = new Map(); let n = 0, skip = 0, maxD = null;
+  const dayM = new Map(), ag = new Map(); const seen = new Map(); const qt = new Map(); const cust = new Map(), dirs = new Map(), trLog = new Map(); let n = 0, skip = 0, maxD = null;
   // 4.63: SKU cùng brand của team nhưng tên trong raw khác bảng giá (vd Firialta tên dự kiến ≠ SKU_Name thật) → không bỏ qua im lặng, báo trong log
   const tBr = new Set([...skus].map(brandOf).concat(D.prices.filter(p => (p.team || TEAMS[0]) === team).map(p => norm(p.brand).toUpperCase()))), unk = new Map();
   const dupL = [], dupQk = +D.settings.year * 4 + +D.settings.quarter - 1;   // 4.33: dòng raw để rà đơn trùng (quý FC + quý trước)
@@ -7588,7 +7631,7 @@ async function importSales(file, log, team = TEAMS[0]){
     const sku = norm(r[c.sku]); if (!skus.has(sku)){ if (tBr.has(brandOf(sku))){ const u = unk.get(sku) || {n: 0, v: 0, q: 0}; u.n++; u.v += num(r[c.val]); u.q += c.qty >= 0 ? num(r[c.qty]) : 0; unk.set(sku, u); } continue; }
     const code = norm(r[c.code]); const v = num(r[c.val]); const qn = c.qty >= 0 ? num(r[c.qty]) : 0; const k = `${code}|${sku}|${y}|${mo}`; const o = ag.get(k) || [0, 0, 0, 0, null, null, 0]; o[0] += v; o[1] += qn; if (dt && (!o[4] || dt > o[4])) o[4] = dt;
     if (dt && qn > 0){ if (!o[5] || dt < o[5]){ o[5] = dt; o[6] = qn; } else if (+dt === +o[5]) o[6] += qn; }   // 4.39: đơn đầu tháng (ngày + box) → first order
-    ag.set(k, o);
+    ag.set(k, o); if (dt && qn){ let dd = dayM.get(k); if (!dd) dayM.set(k, dd = {}); dd[dt.getDate()] = (dd[dt.getDate()] || 0) + qn; }   // 4.90: box theo ngày để trừ quota thầu
     const pm = qn > 0 ? promoOfLine(sku, dt, y, mo, v / qn, lineCh(code, cust.get(code))) : null; if (pm){ o[2] += v; o[3] += qn; const pk = pm.name + ' · ' + sku; trLog.set(pk, (trLog.get(pk) || 0) + qn); }   // bán giá trade (bản 4.22)
     const isTeam = c.team < 0 || lc(r[c.team]) === tfl; const qk = y * 4 + Math.floor((mo - 1) / 3) + 1;
     if (isTeam) qt.set(qk, (qt.get(qk) || 0) + v);
@@ -7597,7 +7640,8 @@ async function importSales(file, log, team = TEAMS[0]){
     if (isTeam && dt && qk >= dupQk && rep && isAssigned(rep, kws) && (segOf(c.ch >= 0 ? r[c.ch] : '', c.g2 >= 0 ? r[c.g2] : '', c.g3 >= 0 ? r[c.g3] : '') === 'clinic' || (!(c.ch >= 0 && r[c.ch]) && dupClinic(code)))) dupL.push({rep, code, name: norm(r[c.name]), sku, ord: c.ord >= 0 ? norm(r[c.ord]) : '', batch: c.batch >= 0 ? norm(r[c.batch]) : '', gov: c.gov >= 0 ? norm(r[c.gov]) : '', qty: qn, v, dt});
     if (isTeam && isAssigned(rep, kws)){ const sk = `${code}|${sku}`; const s = seen.get(sk) || {cust_code: code, sku, cust_name: norm(r[c.name]), rep_name: rep, value: 0, _t: 0}; s.value += v; const t = y * 12 + mo; if (t >= s._t){ s._t = t; s.rep_name = rep; s.cust_name = norm(r[c.name]) || s.cust_name; } seen.set(sk, s); }
   }
-  const rows = [...ag].map(([k, [value, qty, value_promo, qty_promo, ld, fd, fq]]) => { const [cust_code, sku, year, month] = k.split('|'); return {cust_code, sku, year: +year, month: +month, value, qty, value_promo, qty_promo, last_date: ld ? isoDate(ld) : null, first_date: fd ? isoDate(fd) : null, first_qty: fd ? fq : null}; });
+  const tqC = new Set((D.tenders || []).map(t => t.cust_code)), needD = cc => { if (tqC.has(cc)) return true; const o = cust.get(cc); return !!o && segOf(o.channel, o.cust_group, o.sector) === 'gov'; };
+  const rows = [...ag].map(([k, [value, qty, value_promo, qty_promo, ld, fd, fq]]) => { const [cust_code, sku, year, month] = k.split('|'); return {days: needD(cust_code) && dayM.get(k) || null, cust_code, sku, year: +year, month: +month, value, qty, value_promo, qty_promo, last_date: ld ? isoDate(ld) : null, first_date: fd ? isoDate(fd) : null, first_qty: fd ? fq : null}; });
   const seenRows = [...seen.values()].map(({_t, ...o}) => o);
   { // 4.60 (rà soát feat V1): nạp raw = thay toàn bộ sales của team → hỏi lại khi file ít hơn hẳn dữ liệu đang có (nhầm file / file cắt ngắn)
     const old = D.sales.filter(r => (r.team || TEAMS[0]) === team), oV = old.reduce((t, r) => t + num(r.value), 0), nV = rows.reduce((t, r) => t + num(r.value), 0);
@@ -7691,6 +7735,7 @@ async function importSalesKeepFC(file, log, team = TEAMS[0]){
   let snap = null; if ($('#u-keep' + sid(team)) && $('#u-keep' + sid(team)).checked){ D = await STORE.loadAll(); build(); snap = fcSnap(team); }   // FC mới nhất trên database
   await importSales(file, add, team);
   if (snap) await fcAutoRoll(snap, add);
+  if ((D.tenders || []).some(t => (t.team || TEAMS[0]) === team)) await tqResync(add);
 }
 async function importAccounts(file, withFC, delMissing, log, team = TEAMS[0]){
   const wb = await readWorkbook(file); const f = findSheet(wb, ['Account', 'FC Input', 'FC Sale'], ['REP Name', 'Cust Code']); if (!f) throw new Error('Không thấy sheet có cột REP Name, Cust Code');
@@ -8092,12 +8137,12 @@ function buildExport(ExcelJS){
   // Tender quota (bản 4.14): từng gói thầu + ◇ quota dự kiến
   const tqs = [...TQ.values()].filter(o => vTeams().includes(SKU_TEAM.get(o.sku) || TEAMS[0]));
   if (tqs.length){ const tw = wb.addWorksheet('Tender quota', {views: [{state: 'frozen', ySplit: 1}]});
-    tw.addRow(['Mã KH', 'Tên KH', 'SKU', 'Loại', 'Winning Quota (box)', 'Hiệu lực từ', 'Hết hạn', 'Đã dùng', 'Remaining Quota', 'RR', 'Cần dùng /th (RR 1)', 'Trạng thái mã × SKU', 'Ghi chú', 'MR']); header(tw.getRow(1), 30);
+    tw.addRow(['Mã KH', 'Tên KH', 'SKU', 'Loại', 'Winning Quota (box)', 'Hiệu lực từ', 'Hết hạn', 'Đã dùng', 'Remaining Quota', 'RR', 'Cần dùng /th (RR 1)', 'Trạng thái mã × SKU', 'Ghi chú', 'MR', `Remaining theo file (đến ${dmy(TQ_CUT)})`, `Đã trừ theo raw (đến ${dmy(TQ_ASOF)})`]); header(tw.getRow(1), 30);
     for (const o of tqs.sort((a, b) => String(a.name).localeCompare(String(b.name)) || a.sku.localeCompare(b.sku))){
-      o.pk.forEach((p, i) => tw.addRow([codeVal(o.code), o.name, o.sku, `Gói ${i + 1}${p.expired ? ' (hết hạn)' : ''}`, p.q, p.st, p.en, p.used, p.rem, p.rr === null ? null : +p.rr.toFixed(2), p.active && p.rem > 0 && p.need ? Math.round(p.need) : null, o.pk.length ? TQS[o.st][0] : '', '', tqReps(o.code).join(', ')]));
+      o.pk.forEach((p, i) => tw.addRow([codeVal(o.code), o.name, o.sku, `Gói ${i + 1}${p.expired ? ' (hết hạn)' : ''}`, p.q, p.st, p.en, p.used, p.rem, p.rr === null ? null : +p.rr.toFixed(2), p.active && p.rem > 0 && p.need ? Math.round(p.need) : null, o.pk.length ? TQS[o.st][0] : '', '', tqReps(o.code).join(', '), p.fRem, p.adj || 0]));
       o.up.forEach(u => tw.addRow([codeVal(o.code), o.name, o.sku, u.status === 'confirmed' ? '◇ Upcoming (đã có trong file)' : '◇ Upcoming', num(u.qty), u.eff, null, null, null, null, null, u.kind || '', u.note || '', u.rep_name || '']));
     }
-    [12, 40, 26, 22, 12, 12, 12, 11, 11, 7, 12, 16, 30, 22].forEach((w, i) => tw.getColumn(i + 1).width = w); [5, 8, 9, 11].forEach(i => tw.getColumn(i).numFmt = BOX); [6, 7].forEach(i => tw.getColumn(i).numFmt = 'dd/mm/yyyy'); tw.getColumn(10).numFmt = '0.00'; }
+    [12, 40, 26, 22, 12, 12, 12, 11, 11, 7, 12, 16, 30, 22, 16, 16].forEach((w, i) => tw.getColumn(i + 1).width = w); [5, 8, 9, 11, 15, 16].forEach(i => tw.getColumn(i).numFmt = BOX); [6, 7].forEach(i => tw.getColumn(i).numFmt = 'dd/mm/yyyy'); tw.getColumn(10).numFmt = '0.00'; }
   return {wb, name: `FC_Sale_${expTeam().replace(/\W+/g, '_')}_HCM_${CUR.replace("'", '')}_${vnDayIso(+now)}.xlsx`};   // 4.58: ngày giờ VN (trước lấy UTC, lùi 1 ngày trước 7h sáng)
 }
 // Ô nạp raw sales của 1 team: thay sales của team đó, ngày dữ liệu riêng, tự trừ sales vào FC của team đó
@@ -8150,8 +8195,8 @@ function viewAdmin0(){
         <div class="bar"><label><input type="checkbox" id="u-ts"> Cập nhật Sales ratio theo tỷ trọng target (account chia nhiều MR)</label></div><div class="log" id="l-t">Đang có ${D.targets.length} dòng, tổng ${big(D.targets.reduce((x, y) => x + num(y.value), 0))}${D.targets.some(t => t.rep_name) ? ' (theo MR)' : ''}${TGT_OPEN.length ? `, ${big(TGT_OPEN.reduce((x, t) => x + num(t.value), 0))} chưa có dòng FC/MR` : ''}.</div><button class="btn sm" data-tpl="target" style="margin-top:6px">${ico('download')} File mẫu</button></div>
       <div class="card"><h3>Merge code (account Bayer)</h3><div class="drop">File <b>Mapping Channel</b> của Commex (Customer Code · Merge Code2 · Merge Name 1) hoặc file merge tải từ đây (Merge Code · Merge Name · Customer Code). Mã Khoa Dược / BHYT là merge code, mã NTBV gộp vào: target, %Ach, cảnh báo tính theo merge code.<br><input type="file" id="u-mg" accept=".xlsx,.xls,.xlsm" ${MODE === 'cloud' && D.dbv < 8 ? 'disabled' : ''}></div>
         <div class="log" id="l-mg">${(() => { const ms = D.merges || [], app = new Set(D.mapping.map(m => m.cust_code)); const nA = ms.filter(m => app.has(m.cust_code)); return MODE === 'cloud' && D.dbv < 8 ? 'Cần chạy migration_v8.sql trước.' : ms.length ? `Đang có ${nf0.format(new Set(ms.map(m => m.merge_code)).size)} merge code, ${nf0.format(ms.length)} mã (${nf0.format(nA.length)} mã trên app, ${nf0.format(new Set(nA.map(m => m.merge_code)).size)} merge code).` : 'Chưa có merge code: mỗi mã KH là 1 account.'; })()}</div><button class="btn sm" data-tpl="merge" style="margin-top:6px">${ico('download')} File merge hiện tại</button></div>
-      <div class="card"><h3>Tender quota</h3><div class="drop">File <b>Tender Data</b> export (Customer Code · SKU Name · Winning Quota · Quota - Start Date · Quota - End Date · Remaining quota · Run_rate). Nạp = thay toàn bộ gói thầu, chỉ giữ mã KH có trên app. ◇ Quota dự kiến team nhập giữ nguyên. Ngày số liệu lấy theo tên file (vd Tender_Data_13-11-2026).<br><input type="file" id="u-tq" accept=".xlsx,.xls" ${MODE === 'cloud' && D.dbv < 10 ? 'disabled' : ''}></div>
-        <div class="log" id="l-tq">${MODE === 'cloud' && D.dbv < 10 ? 'Cần chạy migration_v10.sql trước.' : (D.tenders || []).length ? `Đang có ${nf0.format(D.tenders.length)} gói thầu ở ${nf0.format(new Set(D.tenders.map(t => t.cust_code)).size)} mã KH, số liệu ngày ${dmy(TQ_ASOF)}; ${nf0.format((D.tupc || []).filter(u => u.status !== 'confirmed').length)} ◇ quota dự kiến.` : 'Chưa có dữ liệu thầu.'}</div></div>
+      <div class="card"><h3>Tender quota</h3><div class="drop">File <b>Tender Data</b> export (Customer Code · SKU Name · Winning Quota · Quota - Start Date · Quota - End Date · Remaining quota · Run_rate). Nạp = thay toàn bộ gói thầu, chỉ giữ mã KH có trên app. ◇ Quota dự kiến team nhập giữ nguyên. App tự tính ngày số liệu trong file (cột Run_rate), rồi trừ tiếp đơn trong raw sau ngày đó. Mỗi lần nạp raw CVRM cũng tự trừ lại.<br><input type="file" id="u-tq" accept=".xlsx,.xls" ${MODE === 'cloud' && D.dbv < 10 ? 'disabled' : ''}></div>
+        <div class="log" id="l-tq">${MODE === 'cloud' && D.dbv < 10 ? 'Cần chạy migration_v10.sql trước.' : (D.tenders || []).length ? `Đang có ${nf0.format(D.tenders.length)} gói thầu ở ${nf0.format(new Set(D.tenders.map(t => t.cust_code)).size)} mã KH, ${tqSrc()}; ${nf0.format((D.tupc || []).filter(u => u.status !== 'confirmed').length)} ◇ quota dự kiến.` : 'Chưa có dữ liệu thầu.'}</div></div>
       <div class="card"><h3>5. FC từ file Excel của ${it && TEAMS.length > 1 ? 'team ' + esc(teamName(it)) : 'team'}</h3>${itNo}<div class="drop">File FC Sale của team (sheet <b>FC Sale</b>, .xlsm) hoặc file Excel xuất từ app (sheet <b>FC Input</b>). App đọc 3 cột FC tháng (box) và Note, ghép theo MR × Cust Code × SKU rồi ghi vào kỳ ${P[4].label}.<br><input type="file" id="u-fcx" accept=".xlsx,.xls,.xlsm" ${it ? '' : 'disabled'}></div>
         <div class="bar" style="margin-top:8px"><label><input type="checkbox" id="u-fcs" checked> Đồng bộ phân bổ account theo file: tạo dòng account × SKU còn thiếu, Sales ratio theo file, MR khác đang giữ cùng account × SKU về 0%</label></div>
         <div class="bar"><label><input type="checkbox" id="u-fcz"> File là bản chốt: dòng nào file để trống / toàn 0 thì xóa FC đang có trong app</label></div>
@@ -8401,7 +8446,7 @@ async function accLogFill(el, code, rows0, all){
   for (const n of R.notes) if (norm(n.note) && okS(n.sku)) ev.push({at: n.at, k: 'nt', t: `Ghi chú${n.sku ? ' ' + nlSku(n.sku) : ''}: ${norm(n.note)}`, w: who(n.by_email)});
   const FL = {st_ntbv: 'Nhà thuốc BV', st_kd: 'Khoa Dược', exp_ntbv: 'Dự kiến NTBV', exp_kd: 'Dự kiến Khoa Dược', note: 'ghi chú', core: 'BV core', priority: 'ưu tiên'}, dv = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? lstDmy(v) : v || '–';
   if (all) for (const l of R.lst) ev.push({at: l.at, k: 'ls', t: `Listing ${titleW(l.product)}, ${FL[l.field] || l.field}: ${l.old_v ? dv(l.old_v) + ' → ' : ''}${dv(l.new_v)}`, w: who(l.by_email)});
-  const today = vnDayIso(Date.now()); for (const t of (D.tenders || [])) if (cs.has(String(t.cust_code)) && okS(t.sku)) for (const [f, tx] of [['start_date', 'bắt đầu'], ['end_date', 'hết hạn']]) if (t[f]) ev.push({at: String(t[f]).slice(0, 10) + 'T05:00:00Z', k: 'td', t: `Thầu ${nlSku(t.sku)} ${tx}, quota ${nf0.format(num(t.quota))} box${f === 'end_date' ? `, còn ${nf0.format(num(t.remaining))}` : ''}`, w: ''});
+  const today = vnDayIso(Date.now()); for (const t of (D.tenders || [])) if (cs.has(String(t.cust_code)) && okS(t.sku)) for (const [f, tx] of [['start_date', 'bắt đầu'], ['end_date', 'hết hạn']]) if (t[f]) ev.push({at: String(t[f]).slice(0, 10) + 'T05:00:00Z', k: 'td', t: `Thầu ${nlSku(t.sku)} ${tx}, quota ${nf0.format(num(t.quota))} box${f === 'end_date' ? `, còn ${nf0.format(((TQ.get(t.cust_code + '|' + t.sku) || {pk: []}).pk.find(p => p.id === t.id) || {rem: num(t.remaining)}).rem)}` : ''}`, w: ''});
   const sm = new Map(), seen = new Map(); for (const r of rs){ const k = r.cust_code + '|' + r.sku, o = seen.get(k) || {w: 0, nl: !!r.nl}; o.w += num(r.ratio); seen.set(k, o); }
   for (const s of D.sales){ const z = seen.get(s.cust_code + '|' + s.sku); if (!z || !z.w) continue; const k = +s.year * 100 + +s.month; let o = sm.get(k); if (!o) sm.set(k, o = {v: 0, n: 0, q: new Map()}); o[z.nl ? 'n' : 'v'] += num(s.value) * z.w; o.q.set(s.sku, (o.q.get(s.sku) || 0) + num(s.qty) * z.w); }
   const mk = at => { const d = vnDayIso(Date.parse(at)); return +d.slice(0, 4) * 100 + +d.slice(5, 7); }, now = +today.slice(0, 4) * 100 + +today.slice(5, 7), keys = [...new Set([...sm.keys(), ...ev.map(e => mk(e.at))])].sort((a, b) => b - a), lim = el.dataset.all ? 99 : 6, past = keys.filter(k => k <= now), fut = keys.filter(k => k > now), show = [...fut.slice(-2), ...past.slice(0, lim)];
