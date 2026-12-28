@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.93 (29/12/2026) · Thử số: %Ach 2 số thập phân
+- %Ach tổng, %Ach từng brand và số điểm tăng / giảm ghi 2 số thập phân; icon xét theo số đang hiện (99.96% chưa tính là đạt). Các màn khác giữ 1 số thập phân.
+
 ## 4.92 (28/12/2026) · Icon %Ach ở bảng Forecast, ghi rõ số chốt / số hiện tại
 - Icon ✓ / ! / ✕ thêm ở bảng Forecast theo brand (%Ach quý, %Ach FY), thẻ FC, nhóm account, Thử số, Trình chiếu. Bảng Forecast bớt khoảng cách cột để vừa màn 1360. File Excel giữ nguyên.
 - FC tuần, bảng MR × brand của tuần đã chốt: ghi thêm số hiện tại và chênh lệch so với số chốt.

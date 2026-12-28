@@ -1856,6 +1856,8 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 /* 4.92: icon %Ach ở bảng Forecast theo brand, thẻ FC, Trình chiếu */
 .fyv,.mv,.mtk .big b{white-space:nowrap}@media (min-width:761px){.t.fyt th,.t.fyt td{padding-left:4px;padding-right:4px}.t.fyt td:first-child,.t.fyt th:first-child{padding-left:8px}.t.fyt th{letter-spacing:0}}.fyv .acm{margin-right:5px}.inctile .v .acm,.mtk .big .acm{width:.62em;height:.62em;vertical-align:.02em;margin-right:.18em}.mtk .big b{font-size:clamp(34px,4vw,60px)}.mtr .acm{width:.95em;height:.95em;vertical-align:-.12em}
 @media (max-width:760px){.fyv .acm,.mv .acm{width:13px;height:13px;margin-right:3px}}
+/* 4.93 */
+.simi input.inp{border:1px solid #c9d3e3;border-radius:10px;background:#fff}.simi input.inp:focus{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -1989,11 +1991,14 @@ const STATUS0 = {draft: ['Chưa submit', 'no'], submitted: ['Đã submit · ch�
 const APPR = () => !!(typeof D !== 'undefined' && D) && MODE !== 'demo' && !(D.dbv >= 28);
 const STATUS1 = {draft: ['Chưa nộp', 'no'], submitted: ['Đã nộp', 'ok'], approved: ['Đã nộp', 'ok'], returned: ['Đã nộp', 'ok']};
 const STATUS = new Proxy({}, {get: (o, k) => (APPR() ? STATUS0 : STATUS1)[k]});
-function achClass(a){ if (a === null || a === undefined) return ''; a = Math.round(a * 1000) / 1000; return a >= 1 ? 'good' : (a < 0.8 ? 'bad' : 'mid'); }
+function achClass(a, k = 1000){ if (a === null || a === undefined) return ''; a = Math.round(a * k) / k; return a >= 1 ? 'good' : (a < 0.8 ? 'bad' : 'mid'); }
 // % đạt target: nhãn có thanh tiến độ (KHÔNG dùng mũi tên để không lẫn với tăng trưởng)
 // 4.91 (user 27/12): dấu ✓ / ! / ✕ như bảng Performance tracking của công ty: từ 100% · 80% đến dưới 100% · dưới 80%
 const ACM = {good: ['M4.6 8.3l2.3 2.3 4.6-4.9', 'Đạt target'], mid: ['M8 4.2v4.6M8 11.5v.1', 'Từ 80% đến dưới 100% target'], bad: ['M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2', 'Dưới 80% target']};
-const achMark = a => { const c = achClass(a); return ACM[c] && isFinite(a) ? `<svg class="acm ${c}" viewBox="0 0 16 16" role="img" aria-label="${ACM[c][1]}"><circle cx="8" cy="8" r="7.5"/><path d="${ACM[c][0]}"/></svg>` : ''; };
+const achMark = (a, k) => { const c = achClass(a, k); return ACM[c] && isFinite(a) ? `<svg class="acm ${c}" viewBox="0 0 16 16" role="img" aria-label="${ACM[c][1]}"><circle cx="8" cy="8" r="7.5"/><path d="${ACM[c][0]}"/></svg>` : ''; };
+// 4.93 (user 29/12): Thử số ghi %Ach 2 số thập phân, icon xét theo đúng số đang hiện (99.96% chưa phải đạt)
+const pct2 = v => v === null || v === undefined || !isFinite(v) ? '–' : nf2.format(Math.round(v * 1e4) / 100 || 0) + '%';
+const ach2 = a => a === null || !isFinite(a) ? '–' : `<span class="ach ${achClass(a, 1e4)}" data-tip="${esc(`%Ach ${pct2(a)}: ${ACM[achClass(a, 1e4)][1].toLowerCase()}`)}">${achMark(a, 1e4)}${pct2(a)}</span>`;
 function achHtml(a, tip){ if (a === null || a === undefined || !isFinite(a)) return '<span class="muted">–</span>'; const c = achClass(a); return `<span class="ach ${c}" data-tip="${esc(`%Ach ${pct1(a)}: ${ACM[c][1].toLowerCase()}${tip ? '\n' + tip : ''}`)}">${achMark(a)}${pct1(a)}</span>`; }
 // % đạt QTD: so với tiến độ thời gian đã qua của quý
 const paceClass = a => { if (a === null || a === undefined) return ''; const r = PACE ? a / PACE : 1; return r >= 1 ? 'good' : (r < 0.85 ? 'bad' : 'mid'); };
@@ -3287,7 +3292,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.92';
+const APP_VER = '4.93';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -8440,12 +8445,12 @@ function viewSIM(){
   $('#sim-l').onchange = () => simPaint(true); simPaint(true); }
 function simPaint(full){
   const M = simModel(SIM.rep), I = simInc(SIM.rep, M), T = $('#sim-t'), L = $('#sim-l'); if (!T) return; const dv = (v, f) => Math.abs(v) < 1 ? '<span class="sub">không đổi</span>' : `<b class="${v >= 0 ? 'good' : 'bad'}-t">${v >= 0 ? '+' : '−'}${f(Math.abs(v))}</b>`, tr0 = v => nf0.format(Math.round(v / 1e6)) + ' tr';
-  const pp = o => !o.tgt ? '' : (x => Math.abs(x) < .05 ? '<span class="sub">không đổi</span>' : `<b class="${x >= 0 ? 'good' : 'bad'}-t">${x >= 0 ? '+' : '−'}${nf1.format(Math.abs(x))} điểm</b>`)((o.f1 - o.f0) / o.tgt * 100);
-  T.innerHTML = `<div class="inctiles"><div class="inctile main"><div class="l">%Ach tổng</div><div class="v">${M.tgt ? achMark(M.f1 / M.tgt) + pct1(M.f1 / M.tgt) : '–'}</div><div class="d">${M.tgt ? pp(M) : `Chưa có target ${P[4].label}`}</div></div><div class="inctile"><div class="l">FC</div><div class="v">${tr0(M.f1)}</div><div class="d">${dv(M.f1 - M.f0, tr0)}${M.tgt ? ` · target ${tr0(M.tgt)}` : ''}</div></div>${I ? `<div class="inctile"><div class="l">Thưởng quý ước tính</div><div class="v">${vnd(Math.round(I.b.total))}</div><div class="d">${dv(I.b.total - I.a.total, v => vnd(Math.round(v)))}${I.b.gateOk ? '' : ` · dưới cổng ${Math.round(I.b.gate * 100)}%`}</div></div>` : ''}</div>`;
+  const pp = o => !o.tgt ? '' : (x => Math.abs(x) < .005 ? '<span class="sub">không đổi</span>' : `<b class="${x >= 0 ? 'good' : 'bad'}-t">${x >= 0 ? '+' : '−'}${nf2.format(Math.abs(x))} điểm</b>`)((o.f1 - o.f0) / o.tgt * 100);
+  T.innerHTML = `<div class="inctiles"><div class="inctile main"><div class="l">%Ach tổng</div><div class="v">${M.tgt ? achMark(M.f1 / M.tgt, 1e4) + pct2(M.f1 / M.tgt) : '–'}</div><div class="d">${M.tgt ? pp(M) : `Chưa có target ${P[4].label}`}</div></div><div class="inctile"><div class="l">FC</div><div class="v">${tr0(M.f1)}</div><div class="d">${dv(M.f1 - M.f0, tr0)}${M.tgt ? ` · target ${tr0(M.tgt)}` : ''}</div></div>${I ? `<div class="inctile"><div class="l">Thưởng quý ước tính</div><div class="v">${vnd(Math.round(I.b.total))}</div><div class="d">${dv(I.b.total - I.a.total, v => vnd(Math.round(v)))}${I.b.gateOk ? '' : ` · dưới cổng ${Math.round(I.b.gate * 100)}%`}</div></div>` : ''}</div>`;
   const need = o => { const s = o.S.find(x => x.px > 0), g = o.tgt - o.f1; return !o.tgt ? '' : g <= 0 ? `<span class="good-t">Đã đạt 100%</span>` : `Thiếu ${tr0(g)}${s ? `, khoảng <b>${nf0.format(Math.ceil(g / s.px))} box</b> ${esc(nlSku(s.sku))} <button class="btn sm" data-s100="${esc(o.b)}">Cho đủ 100%</button>` : ''}`; };
-  if (full) L.innerHTML = M.L.map(o => `<div class="card simb"><div class="bar"><h3 style="margin:0"><span class="skn"><i style="background:${BR_DOT[o.b] || '#7a8aa6'}"></i>${esc(titleW(o.b))}</span></h3><span class="grow"></span><span data-sa="${esc(o.b)}">${o.tgt ? achHtml(o.f1 / o.tgt) : ''}</span></div><div class="sub" data-sn="${esc(o.b)}">${need(o)}</div>
+  if (full) L.innerHTML = M.L.map(o => `<div class="card simb"><div class="bar"><h3 style="margin:0"><span class="skn"><i style="background:${BR_DOT[o.b] || '#7a8aa6'}"></i>${esc(titleW(o.b))}</span></h3><span class="grow"></span><span data-sa="${esc(o.b)}">${o.tgt ? ach2(o.f1 / o.tgt) : ''}</span></div><div class="sub" data-sn="${esc(o.b)}">${need(o)}</div>
       ${o.S.map(s => `<div class="simr"><div class="n"><b>${esc(nlSku(s.sku))}</b><div class="sub" data-sx="${esc(s.sku)}">${simSub(s)}</div></div><div class="simi"><button class="btn sm" data-sd="-10" data-sku="${esc(s.sku)}" aria-label="Bớt 10 box ${esc(nlSku(s.sku))}">−10</button><input class="inp" data-si="${esc(s.sku)}" inputmode="numeric" value="${s.box + s.d}" aria-label="Số box ${esc(nlSku(s.sku))}"><button class="btn sm" data-sd="10" data-sku="${esc(s.sku)}" aria-label="Thêm 10 box ${esc(nlSku(s.sku))}">+10</button></div></div>`).join('')}</div>`).join('');
-  else M.L.forEach(o => { const a = $$('[data-sa]', L).find(x => x.dataset.sa === o.b), n = $$('[data-sn]', L).find(x => x.dataset.sn === o.b); if (a) a.innerHTML = o.tgt ? achHtml(o.f1 / o.tgt) : ''; if (n) n.innerHTML = need(o); o.S.forEach(s => { const x = $$('[data-sx]', L).find(z => z.dataset.sx === s.sku); if (x) x.innerHTML = simSub(s); }); }); }
+  else M.L.forEach(o => { const a = $$('[data-sa]', L).find(x => x.dataset.sa === o.b), n = $$('[data-sn]', L).find(x => x.dataset.sn === o.b); if (a) a.innerHTML = o.tgt ? ach2(o.f1 / o.tgt) : ''; if (n) n.innerHTML = need(o); o.S.forEach(s => { const x = $$('[data-sx]', L).find(z => z.dataset.sx === s.sku); if (x) x.innerHTML = simSub(s); }); }); }
 const simSub = s => `FC ${nf0.format(s.box)} box${s.act ? ` · đã lên ${nf0.format(s.act)}` : ''}${s.d ? ` · <b class="${s.d > 0 ? 'good' : 'bad'}-t">${s.d > 0 ? '+' : '−'}${nf0.format(Math.abs(s.d))}</b>` : ''}`;
 
 /* ---------- Trình chiếu: toàn màn hình, trang đầu cả team, sau đó từng MR (RFFM / admin) ---------- */
