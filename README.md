@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.92 (28/12/2026) · Icon %Ach ở bảng Forecast, ghi rõ số chốt / số hiện tại
+- Icon ✓ / ! / ✕ thêm ở bảng Forecast theo brand (%Ach quý, %Ach FY), thẻ FC, nhóm account, Thử số, Trình chiếu. Bảng Forecast bớt khoảng cách cột để vừa màn 1360. File Excel giữ nguyên.
+- FC tuần, bảng MR × brand của tuần đã chốt: ghi thêm số hiện tại và chênh lệch so với số chốt.
+
 ## 4.91 (27/12/2026) · Icon %Ach, dọn giao diện
 - %Ach có dấu ✓ (từ 100%) / ! (80% đến dưới 100%) / ✕ (dưới 80%) thay thanh nhỏ. Cột %Ach QTD dùng cùng ngưỡng; tiến độ so phasing xem ở tooltip và ô Act. QTD.
 - Bo góc 3 bậc, bớt nền màu ở Cần xử lý, số báo tuần cũ và nhãn tín hiệu về xám. Máy tính: tab + bộ lọc 1 hàng, nút Submit không rớt dòng. Điện thoại: bảng By MR, Account hiện đủ %Ach.
