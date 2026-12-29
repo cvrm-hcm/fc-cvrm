@@ -1862,6 +1862,9 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 .simg{display:inline-flex;border:1px solid #c9d3e3;border-radius:10px;overflow:hidden;background:#fff}.simg button{width:42px;min-height:40px;border:0;background:#fff;color:var(--ink2);font-size:19px;line-height:1;cursor:pointer}.simg button+button{border-left:1px solid #c9d3e3}
 .simg button[aria-pressed=true]{background:var(--acc);color:#fff}.simg button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}.simi .inp{width:88px}
 @media (max-width:420px){.simg button{width:38px}.simi .inp{width:72px}}
+/* 4.95: bảng MR × brand ghi đủ VND */
+@media (min-width:761px){.t.mbl th,.t.mbl td{padding-left:6px;padding-right:6px}.t.mbl td:first-child,.t.mbl th:first-child{padding-left:10px}.t.mbl tr.mbc td.mbb{padding-left:20px}}
+.t.mbl td{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -3296,7 +3299,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.94';
+const APP_VER = '4.95';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6076,7 +6079,7 @@ function mbBrandOrder(list){
   return {bs, brands: [...bs].filter(([, s]) => mbHas(s)).sort((x, y) => y[1].tgt - x[1].tgt || y[1].fcv - x[1].fcv).map(x => x[0])};
 }
 function mbCells(g, y = true){
-  const f = g.filled, m = '<span class="muted">–</span>', v = x => x ? trU(x) : m;
+  const f = g.filled, m = '<span class="muted">–</span>', v = x => x ? vnd(x) : m;   // 4.95 (user 29/12): bảng MR × brand ghi đủ VND
   return `<td>${v(g.tgt)}</td><td>${v(g.qtd)}</td><td class="c">${g.tgt > 0 && g.qtd ? achQHtml(g.qtd / g.tgt) : m}</td>`
     + `<td class="mbf">${f ? v(g.fcv) : m}</td><td class="c">${f && g.tgt > 0 ? achHtml(g.fcv / g.tgt) : m}</td>`
     + `<td class="c">${f ? grHtml(growth(g.fcv, g.ly)) : m}</td><td class="c">${f ? grHtml(growth(g.fcv, g.lq)) : m}</td>`
@@ -6102,7 +6105,7 @@ function mbTableHtml(list, o = {}){
   const body = list.map(x => group(x.rep, `${x.repHtml || esc(x.rep)}${wk && x.wkHtml ? `<span class="mt mbwk">${x.wkHtml}</span>` : ''}`, x.cells, x.tot, VIEW.dRep && VIEW.dRep === x.rep ? 'hl' : '')).join('')
     + group('Tổng team', '<b>Tổng team</b>', bs, mbSum(list.map(x => x.tot).filter(Boolean)), 'mbt-tot', true);
   const nNo = list.filter(x => x.tot && !x.tot.filled && (x.tot.tgt > 0 || x.tot.qtd > 0)).length;   // 4.58 (rà soát A2): MR chưa nhập hiện "–" nhưng Tổng team vẫn tính FC = Act. của họ
-  return `<div class="tw"><table class="t mbl"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="sub" style="margin-top:6px">Đơn vị: tr VND. Act. QTD ${o.at && !o.rb ? `theo số lưu lúc chốt ${esc(o.at)}` : NEXTQ() ? `: ${esc(P[4].label)} chưa bắt đầu` : `tính đến ${esc(ASOF_DM || 'nay')}`}.${nNo ? ` FC của ${nNo} MR chưa nhập (ô "–") được tính bằng Act. QTD trong Tổng team.` : ''}</div>`;
+  return `<div class="tw"><table class="t mbl"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="sub" style="margin-top:6px">Đơn vị: VND. Act. QTD ${o.at && !o.rb ? `theo số lưu lúc chốt ${esc(o.at)}` : NEXTQ() ? `: ${esc(P[4].label)} chưa bắt đầu` : `tính đến ${esc(ASOF_DM || 'nay')}`}.${nNo ? ` FC của ${nNo} MR chưa nhập (ô "–") được tính bằng Act. QTD trong Tổng team.` : ''}</div>`;
 }
 // Tải Excel bảng MR × brand (CFO lấy số): sheet MR × brand (dòng phẳng, lọc được) + sheet Brand (SUMIFS), %Ach / Gr là công thức
 async function mbExcel(title){
@@ -6342,7 +6345,7 @@ async function wkMount(el, o = {}){
   // 4.68 (user 22/12): tuần đã qua 17:00 → bảng lấy số chốt của tuần đó (FC, target, Act. QTD lúc chốt); chỉ tuần chưa chốt mới dùng số hiện tại
   const mbBase = rev ? mbLive(snapReps.map(rep => ({rep, rows: ALLROWS.filter(r => r.rep_name === rep && !r.nl)}))) : snapList(snapReps);
   const wkSt = new Map(M.map(x => [x.rep, wkStTxt(x.s)])); const mbList = closed ? mbClose(mbBase, thisC ? thisC.l : []) : mbBase, mbO = {snap: !rev && !closed, at: closed ? `17:00 ${vnDm(due)}` : '', empty: closed ? 'Chưa có số chốt tuần này.' : 'Chưa có số FC.', rb: !!(thisC && thisC.rb), st: wkSt, fn: `${team}_${vnDayIso(due)}`};
-  const mbCard = det('mb', `FC theo MR × brand · ${closed ? `chốt 17:00 ${vnDm(due)}` : `${P[4].label} · số hiện tại`}`, `<div class="bar" style="margin:6px 0 4px"><span class="sub">${closed ? `Số chốt lúc 17:00 ${vnDm(due)}${thisC && thisC.rb ? ', dựng lại từ lịch sử sửa FC (Act. QTD không phải số lúc chốt)' : ''}. Sửa sau giờ này không tính vào tuần này.${rev && tA ? (() => { const cl = mbList.reduce((t, x) => t + (x.tot ? num(x.tot.fcv) : 0), 0), nw = mbBase.reduce((t, x) => t + (x.tot ? num(x.tot.fcv) : 0), 0); return cl && Math.abs(nw - cl) >= 5e5 ? ` <b>Số hiện tại (Overview, By MR): ${trU(nw)}, ${nw > cl ? 'cao' : 'thấp'} hơn số chốt ${trU(Math.abs(nw - cl))}.</b>` : ''; })() : ''}` : 'Số mới nhất MR đã lưu, không đợi Submit.'}</span><span class="grow"></span>${missSnap.length && !closed ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa có số: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR</button>` : ''}<button class="btn sm" id="wk-mbxl">${ico('download')} Excel</button></div>
+  const mbCard = det('mb', `FC theo MR × brand · ${closed ? `chốt 17:00 ${vnDm(due)}` : `${P[4].label} · số hiện tại`}`, `<div class="bar" style="margin:6px 0 4px"><span class="sub">${closed ? `Số chốt lúc 17:00 ${vnDm(due)}${thisC && thisC.rb ? ', dựng lại từ lịch sử sửa FC (Act. QTD không phải số lúc chốt)' : ''}. Sửa sau giờ này không tính vào tuần này.${rev && tA ? (() => { const cl = mbList.reduce((t, x) => t + (x.tot ? num(x.tot.fcv) : 0), 0), nw = mbBase.reduce((t, x) => t + (x.tot ? num(x.tot.fcv) : 0), 0); return cl && Math.abs(nw - cl) >= 5e5 ? ` <b>Số hiện tại (Overview, By MR): ${vnd(nw)}, ${nw > cl ? 'cao' : 'thấp'} hơn số chốt ${vnd(Math.abs(nw - cl))} VND.</b>` : ''; })() : ''}` : 'Số mới nhất MR đã lưu, không đợi Submit.'}</span><span class="grow"></span>${missSnap.length && !closed ? `<button class="btn sm" id="wk-snap" data-tip="${esc('Ghi số FC hiện tại cho MR chưa có số: ' + missSnap.join(', '))}">Lấy số hiện tại cho ${missSnap.length} MR</button>` : ''}<button class="btn sm" id="wk-mbxl">${ico('download')} Excel</button></div>
       ${mbTableHtml(mbList, mbO)}`, !rev);
   el.innerHTML = `<div class="card"><div class="bar wkhd" style="margin-bottom:6px"><h3 style="margin:0">FC tuần · ${esc(teamName(team))}</h3>${tsw}<span class="grow"></span>
         <button class="btn sm" id="wk-copy" data-tip="Tin nhắn gửi nhóm Zalo: nộp đúng giờ / trễ / chưa nộp, FC team và thay đổi so với tuần trước">${ico('copy')} Copy Zalo</button>

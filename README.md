@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.95 (29/12/2026) · Bảng FC theo MR × brand ghi đủ VND
+- Áp dụng ở FC tuần và By MR (Target, Act. QTD, FC quý, FC năm), kèm dòng so số hiện tại với số chốt. Bảng khác giữ tr VND.
+
 ## 4.94 (29/12/2026) · Thử số: điền thẳng số box thêm / bớt
 - Mỗi SKU chọn + hoặc − rồi điền 1 số (gõ -50 cũng được), thay nút ±10. Dòng dưới tên SKU ghi FC cũ → FC mới. Bớt quá số BV đã lên đơn thì app tự giới hạn và báo.
 
