@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.94 (29/12/2026) · Thử số: điền thẳng số box thêm / bớt
+- Mỗi SKU chọn + hoặc − rồi điền 1 số (gõ -50 cũng được), thay nút ±10. Dòng dưới tên SKU ghi FC cũ → FC mới. Bớt quá số BV đã lên đơn thì app tự giới hạn và báo.
+
 ## 4.93 (29/12/2026) · Thử số: %Ach 2 số thập phân
 - %Ach tổng, %Ach từng brand và số điểm tăng / giảm ghi 2 số thập phân; icon xét theo số đang hiện (99.96% chưa tính là đạt). Các màn khác giữ 1 số thập phân.
 

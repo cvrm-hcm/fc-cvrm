@@ -1858,6 +1858,10 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 @media (max-width:760px){.fyv .acm,.mv .acm{width:13px;height:13px;margin-right:3px}}
 /* 4.93 */
 .simi input.inp{border:1px solid #c9d3e3;border-radius:10px;background:#fff}.simi input.inp:focus{border-color:var(--acc)}
+/* 4.94: Thử số, điền số box thêm / bớt */
+.simg{display:inline-flex;border:1px solid #c9d3e3;border-radius:10px;overflow:hidden;background:#fff}.simg button{width:42px;min-height:40px;border:0;background:#fff;color:var(--ink2);font-size:19px;line-height:1;cursor:pointer}.simg button+button{border-left:1px solid #c9d3e3}
+.simg button[aria-pressed=true]{background:var(--acc);color:#fff}.simg button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}.simi .inp{width:88px}
+@media (max-width:420px){.simg button{width:38px}.simi .inp{width:72px}}
 </style>
 </head>
 <body>
@@ -3292,7 +3296,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.93';
+const APP_VER = '4.94';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -8422,7 +8426,8 @@ async function undoGo(){
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && VIEW.tab === 'fc' && UNDO.length && !$('.modal-bg') && !isTyping(document.activeElement)){ e.preventDefault(); undoGo(); } });
 
 /* ---------- Thử số: thêm / bớt box theo SKU, xem %Ach và thưởng ước tính; không ghi vào FC ---------- */
-const SIM = {rep: null, d: {}};
+const SIM = {rep: null, d: {}, sg: {}};   // d: box thêm (+) / bớt (−) theo SKU · sg: dấu đang chọn khi ô còn trống
+const simSg = k => num(SIM.d[k]) < 0 ? -1 : num(SIM.d[k]) > 0 ? 1 : SIM.sg[k] || 1;
 function simModel(rep){
   const rows = ALLROWS.filter(r => r.rep_name === rep && !r.nl && !r.co), by = new Map(); for (const r of rows){ let o = by.get(r.sku); if (!o) by.set(r.sku, o = {sku: r.sku, b: r.brand, rs: []}); o.rs.push(r); }
   const S = [...by.values()].map(o => { const g = agg(o.rs), box = o.rs.reduce((t, r) => t + num(r.box), 0), lp = o.rs.map(r => num(r.price)).filter(x => x > 0), px = box > 0 && g.fcv > 0 ? g.fcv / box : lp.length ? lp.reduce((a, x) => a + x, 0) / lp.length : 0, act = o.rs.reduce((t, r) => t + r.mtdBox.reduce((a, x) => a + num(x), 0), 0);
@@ -8434,24 +8439,28 @@ function simInc(rep, M){ if (!incOn() || !incCfg() || NEXTQ() || !M.tgt) return 
 function viewSIM(){
   const V = $('#view'), reps = poaReps(); if (!reps.length){ V.innerHTML = '<div class="card"><div class="sub">Chưa có MR nào có số FC.</div></div>'; return; }
   const isM = r => (D.members.find(m => m.rep_name === r) || {}).role === 'MR', rep = ME.role === 'MR' ? ME.rep_name : reps.includes(SIM.rep) ? SIM.rep : (reps.includes(ME.rep_name) ? ME.rep_name : reps.find(isM) || reps[0]);
-  const key = rep + PK; if (SIM.key !== key){ SIM.key = key; SIM.d = {}; } SIM.rep = rep;
+  const key = rep + PK; if (SIM.key !== key){ SIM.key = key; SIM.d = {}; SIM.sg = {}; } SIM.rep = rep;
   const tm = incTeamOf(rep); if (incOn() && incCfg() && !NEXTQ() && (!INC_TP[tm] || Date.now() - INC_TP[tm].t > 120e3)) incTeamPerf(tm).then(() => { if (VIEW.tab === 'sim' && !isTyping(document.activeElement)) simPaint(); });
   V.innerHTML = `<div class="card"><div class="bar"><h3 style="margin:0">Thử số ${P[4].label}</h3>${ME.role === 'MR' ? '' : `<select id="sim-rep" aria-label="MR">${reps.map(r => `<option ${r === rep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`}<span class="grow"></span><button class="btn sm" id="sim-0">Về số FC</button></div>
-    <div class="sub" style="margin-top:4px">Thêm / bớt box để xem %Ach và thưởng đổi ra sao. Chỉ để thử, không ghi vào FC.</div><div id="sim-t"></div></div><div id="sim-l"></div>`;
-  $('#sim-rep') && ($('#sim-rep').onchange = e => { SIM.rep = e.target.value; viewSIM(); }); $('#sim-0').onclick = () => { SIM.d = {}; simPaint(true); };
-  $('#sim-l').onclick = e => { const b = e.target.closest('[data-sd],[data-s100]'); if (!b) return; if (b.dataset.sd){ const s = b.dataset.sku; const q = simModel(rep).L.flatMap(o => o.S).find(x => x.sku === s); SIM.d[s] = (q ? q.d : 0) + +b.dataset.sd; } else { const M = simModel(rep), o = M.L.find(x => x.b === b.dataset.s100), s = o && o.S.find(x => x.px > 0); if (s && o.f1 < o.tgt) SIM.d[s.sku] = s.d + Math.ceil((o.tgt - o.f1) / s.px); }
-    simPaint(true); const n = $$('#sim-l button').find(x => x.dataset.sd === b.dataset.sd && x.dataset.sku === b.dataset.sku && x.dataset.s100 === b.dataset.s100); if (n) n.focus({preventScroll: true}); };
-  $('#sim-l').oninput = e => { const i = e.target.closest('[data-si]'); if (!i) return; const v = i.value.replace(/[^\d]/g, ''); if (v !== i.value) i.value = v; const s = simModel(rep).L.flatMap(o => o.S).find(x => x.sku === i.dataset.si); SIM.d[s.sku] = v === '' ? 0 : +v - s.box; simPaint(false); };
-  $('#sim-l').onchange = () => simPaint(true); simPaint(true); }
+    <div class="sub" style="margin-top:4px">Chọn + hoặc −, điền số box muốn thêm / bớt để xem %Ach và thưởng đổi ra sao. Chỉ để thử, không ghi vào FC.</div><div id="sim-t"></div></div><div id="sim-l"></div>`;
+  $('#sim-rep') && ($('#sim-rep').onchange = e => { SIM.rep = e.target.value; viewSIM(); }); $('#sim-0').onclick = () => { SIM.d = {}; SIM.sg = {}; simPaint(true); };
+  // 4.94 (user 29/12): điền thẳng số box thêm / bớt thay nút ±10. Không vẽ lại danh sách khi rời ô, để bấm nút kế bên không bị trượt
+  $('#sim-l').onclick = e => { const b = e.target.closest('[data-ss],[data-s100]'); if (!b) return;
+    if (b.dataset.ss){ const k = b.dataset.sku, g = +b.dataset.ss; SIM.sg[k] = g; SIM.d[k] = g * Math.abs(num(SIM.d[k])); simPaint(false); if (!num(SIM.d[k])){ const i = $$('#sim-l [data-si]').find(x => x.dataset.si === k); if (i) i.focus(); } }
+    else { const M = simModel(rep), o = M.L.find(x => x.b === b.dataset.s100), s = o && o.S.find(x => x.px > 0); if (s && o.f1 < o.tgt) SIM.d[s.sku] = s.d + Math.ceil((o.tgt - o.f1) / s.px); simPaint(false); } };
+  $('#sim-l').oninput = e => { const i = e.target.closest('[data-si]'); if (!i) return; const k = i.dataset.si, neg = /^\s*[-−]/.test(i.value), plus = /^\s*\+/.test(i.value), v = i.value.replace(/[^\d]/g, '').slice(0, 6); if (neg || plus) SIM.sg[k] = neg ? -1 : 1; const g = neg ? -1 : plus ? 1 : simSg(k); if (v !== i.value) i.value = v; SIM.sg[k] = g; SIM.d[k] = g * num(v); simPaint(false); };
+  $('#sim-l').onchange = e => { const i = e.target.closest('[data-si]'), s = i && simModel(rep).L.flatMap(o => o.S).find(x => x.sku === i.dataset.si); if (s){ const cut = num(SIM.d[s.sku]) !== s.d; i.value = s.d ? Math.abs(s.d) : ''; if (cut) toast(`${nlSku(s.sku)}: chỉ bớt được tối đa ${nf0.format(Math.abs(s.d))} box, phần còn lại BV đã lên đơn`); if (cut) SIM.d[s.sku] = s.d; } };
+  $('#sim-l').addEventListener('focusin', e => { if (e.target.dataset.si) e.target.select(); }); $('#sim-l').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.si) e.target.blur(); };
+  simPaint(true); }
 function simPaint(full){
   const M = simModel(SIM.rep), I = simInc(SIM.rep, M), T = $('#sim-t'), L = $('#sim-l'); if (!T) return; const dv = (v, f) => Math.abs(v) < 1 ? '<span class="sub">không đổi</span>' : `<b class="${v >= 0 ? 'good' : 'bad'}-t">${v >= 0 ? '+' : '−'}${f(Math.abs(v))}</b>`, tr0 = v => nf0.format(Math.round(v / 1e6)) + ' tr';
   const pp = o => !o.tgt ? '' : (x => Math.abs(x) < .005 ? '<span class="sub">không đổi</span>' : `<b class="${x >= 0 ? 'good' : 'bad'}-t">${x >= 0 ? '+' : '−'}${nf2.format(Math.abs(x))} điểm</b>`)((o.f1 - o.f0) / o.tgt * 100);
   T.innerHTML = `<div class="inctiles"><div class="inctile main"><div class="l">%Ach tổng</div><div class="v">${M.tgt ? achMark(M.f1 / M.tgt, 1e4) + pct2(M.f1 / M.tgt) : '–'}</div><div class="d">${M.tgt ? pp(M) : `Chưa có target ${P[4].label}`}</div></div><div class="inctile"><div class="l">FC</div><div class="v">${tr0(M.f1)}</div><div class="d">${dv(M.f1 - M.f0, tr0)}${M.tgt ? ` · target ${tr0(M.tgt)}` : ''}</div></div>${I ? `<div class="inctile"><div class="l">Thưởng quý ước tính</div><div class="v">${vnd(Math.round(I.b.total))}</div><div class="d">${dv(I.b.total - I.a.total, v => vnd(Math.round(v)))}${I.b.gateOk ? '' : ` · dưới cổng ${Math.round(I.b.gate * 100)}%`}</div></div>` : ''}</div>`;
   const need = o => { const s = o.S.find(x => x.px > 0), g = o.tgt - o.f1; return !o.tgt ? '' : g <= 0 ? `<span class="good-t">Đã đạt 100%</span>` : `Thiếu ${tr0(g)}${s ? `, khoảng <b>${nf0.format(Math.ceil(g / s.px))} box</b> ${esc(nlSku(s.sku))} <button class="btn sm" data-s100="${esc(o.b)}">Cho đủ 100%</button>` : ''}`; };
   if (full) L.innerHTML = M.L.map(o => `<div class="card simb"><div class="bar"><h3 style="margin:0"><span class="skn"><i style="background:${BR_DOT[o.b] || '#7a8aa6'}"></i>${esc(titleW(o.b))}</span></h3><span class="grow"></span><span data-sa="${esc(o.b)}">${o.tgt ? ach2(o.f1 / o.tgt) : ''}</span></div><div class="sub" data-sn="${esc(o.b)}">${need(o)}</div>
-      ${o.S.map(s => `<div class="simr"><div class="n"><b>${esc(nlSku(s.sku))}</b><div class="sub" data-sx="${esc(s.sku)}">${simSub(s)}</div></div><div class="simi"><button class="btn sm" data-sd="-10" data-sku="${esc(s.sku)}" aria-label="Bớt 10 box ${esc(nlSku(s.sku))}">−10</button><input class="inp" data-si="${esc(s.sku)}" inputmode="numeric" value="${s.box + s.d}" aria-label="Số box ${esc(nlSku(s.sku))}"><button class="btn sm" data-sd="10" data-sku="${esc(s.sku)}" aria-label="Thêm 10 box ${esc(nlSku(s.sku))}">+10</button></div></div>`).join('')}</div>`).join('');
-  else M.L.forEach(o => { const a = $$('[data-sa]', L).find(x => x.dataset.sa === o.b), n = $$('[data-sn]', L).find(x => x.dataset.sn === o.b); if (a) a.innerHTML = o.tgt ? ach2(o.f1 / o.tgt) : ''; if (n) n.innerHTML = need(o); o.S.forEach(s => { const x = $$('[data-sx]', L).find(z => z.dataset.sx === s.sku); if (x) x.innerHTML = simSub(s); }); }); }
-const simSub = s => `FC ${nf0.format(s.box)} box${s.act ? ` · đã lên ${nf0.format(s.act)}` : ''}${s.d ? ` · <b class="${s.d > 0 ? 'good' : 'bad'}-t">${s.d > 0 ? '+' : '−'}${nf0.format(Math.abs(s.d))}</b>` : ''}`;
+      ${o.S.map(s => `<div class="simr"><div class="n"><b>${esc(nlSku(s.sku))}</b><div class="sub" data-sx="${esc(s.sku)}">${simSub(s)}</div></div><div class="simi"><span class="simg" role="group" aria-label="Thêm hay bớt box ${esc(nlSku(s.sku))}"><button type="button" data-ss="-1" data-sku="${esc(s.sku)}" aria-label="Bớt" aria-pressed="${simSg(s.sku) < 0}">−</button><button type="button" data-ss="1" data-sku="${esc(s.sku)}" aria-label="Thêm" aria-pressed="${simSg(s.sku) > 0}">+</button></span><input class="inp" data-si="${esc(s.sku)}" inputmode="numeric" autocomplete="off" value="${s.d ? Math.abs(s.d) : ''}" aria-label="Số box thêm / bớt ${esc(nlSku(s.sku))}"><span class="sub">box</span></div></div>`).join('')}</div>`).join('');
+  else M.L.forEach(o => { const a = $$('[data-sa]', L).find(x => x.dataset.sa === o.b), n = $$('[data-sn]', L).find(x => x.dataset.sn === o.b); if (a) a.innerHTML = o.tgt ? ach2(o.f1 / o.tgt) : ''; if (n) n.innerHTML = need(o); o.S.forEach(s => { const x = $$('[data-sx]', L).find(z => z.dataset.sx === s.sku); if (x) x.innerHTML = simSub(s); const i = $$('[data-si]', L).find(z => z.dataset.si === s.sku); if (i && i !== document.activeElement) i.value = s.d ? Math.abs(s.d) : ''; $$('[data-ss]', L).forEach(z => { if (z.dataset.sku === s.sku) z.setAttribute('aria-pressed', String(+z.dataset.ss === simSg(s.sku))); }); }); }); }
+const simSub = s => `FC ${nf0.format(s.box)}${s.d ? ` → <b class="${s.d > 0 ? 'good' : 'bad'}-t">${nf0.format(s.box + s.d)}</b>` : ''} box${s.act ? ` · đã lên ${nf0.format(s.act)}` : ''}`;
 
 /* ---------- Trình chiếu: toàn màn hình, trang đầu cả team, sau đó từng MR (RFFM / admin) ---------- */
 function meetOpen(){
