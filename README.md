@@ -13,6 +13,13 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0 (31/12/2026) · Thống nhất cột các bảng, chọn Value / Box
+- Mọi bảng cùng 1 thứ tự cột: sales các quý → Act. QTD → Target → FC → %Ach QTD → %Ach FC → Gap → Gr vs LYSP → Gr vs quý trước, rồi nhóm cả năm (FC FY / YTD → %Ach FY → Gr vs năm trước) sau 1 vạch ngăn, cuối cùng là %Contri, Note, trạng thái. Cùng 1 tên cột ở mọi nơi (`HQ()`).
+- Nút Value / Box ở By MR, MR × brand, By brand / channel / type BV, Account, chi tiết account, Risk, FC Input, Tender, New launch. Nhớ theo từng người; các bảng cùng nhóm đổi cùng lúc. Box chỉ đổi phần hiển thị (`bxBegin` / `bxv`), số tiền gốc dùng để lưu, cảnh báo, biểu đồ, Excel không đổi. Tender theo Value = box × giá Tender.
+- Chỉ có Value: Full Year (target cả năm, SFE không có box), FC tuần (số chốt lưu theo tiền), Ước tính thưởng. %Ach FY ẩn khi xem Box.
+- Bảng Forecast theo brand và FC theo tháng · SKU ở Overview giữ nguyên cột và file Excel.
+- MR × brand và By brand (Dashboard MR) thêm %Ach FY. Account, By account thêm FC FY, Gr. Sửa số bị cắt ở ô chỉ số trong chi tiết account khi xem VND.
+
 ## 4.99 (30/12/2026) · Dashboard → Full Year
 - Tab Full Year (RFFM, admin): còn thiếu bao nhiêu để về 100% cả năm = (Target − Actual) − (FC quý này − Actual quý này), luôn tính cả 2 team. FC lấy trực tiếp nên tự chạy khi MR sửa FC.
 - Target FY, Actual FY, Actual quý này: admin nhập từ Power BI (`targets` kỳ `YYYYFY-PB`, rep_name trống, MR không đọc được). Actual quý này để trống thì lấy raw trên app. App báo khi raw đã mới hơn số Power BI.
