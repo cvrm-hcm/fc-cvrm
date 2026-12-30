@@ -13,6 +13,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.99 (30/12/2026) · Dashboard → Full Year
+- Tab Full Year (RFFM, admin): còn thiếu bao nhiêu để về 100% cả năm = (Target − Actual) − (FC quý này − Actual quý này), luôn tính cả 2 team. FC lấy trực tiếp nên tự chạy khi MR sửa FC.
+- Target FY, Actual FY, Actual quý này: admin nhập từ Power BI (`targets` kỳ `YYYYFY-PB`, rep_name trống, MR không đọc được). Actual quý này để trống thì lấy raw trên app. App báo khi raw đã mới hơn số Power BI.
+- Full Year by MR: %Ach FY, gap vs 100%, target, actual, FC, còn phải bán; theo team đang chọn. Không đổi cấu trúc database.
+
 ## 4.98 (30/12/2026) · %Ach cả năm trong By MR
 - Dashboard → By MR thêm cột %Ach FY = (Act. các quý trước + FC quý này) / (target các quý trước + target quý này). Quý trước lấy SFE đã nạp theo MR (kỳ `-RB`), quý chưa nạp thì lấy số app tự lưu. MR không đủ 4 quý có ghi chú "từ Q2" / "chỉ Q4".
 - Team chưa nạp target, actual các quý trước theo MR thì cột hiện "–". Dòng Tổng team dùng Target FY của team như bảng Forecast. Có trong sắp xếp cột và Copy cho slide.

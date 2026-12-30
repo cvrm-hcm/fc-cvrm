@@ -1877,6 +1877,21 @@ body.meeting{overflow:hidden}#meet{position:fixed;inset:0;z-index:300;background
 .u-vnd .mtk>div:not(.big) b{font-size:clamp(16px,1.75vw,32px);white-space:nowrap}
 @media (max-width:760px){.u-vnd .wkk .kpi .v .kvn{font-size:14.5px}}
 @media (max-width:1439px) and (min-width:761px){.u-vnd .kstrip .kv{letter-spacing:-.3px;gap:4px 6px}}
+/* 4.99: tab Full Year Performance */
+.fypg{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.6fr);gap:20px;align-items:stretch}
+.fyhero{border-radius:16px;padding:20px 22px;background:#fdeeed;color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fyhero b{font-size:36px;line-height:1.15;letter-spacing:-.5px;color:#b3261e;font-variant-numeric:tabular-nums}
+.fyhero.ok{background:#e8f5ec}.fyhero.ok b{color:#1f7a45}.fyhero.na{background:var(--tile,#eef3fb)}.fyhero.na b{color:var(--ink)}
+.fyhero .d{font-size:var(--fs2)}
+.fyst{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.fyst td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}.fyst tr:last-child td{border-bottom:0}
+.fyst td:last-child{text-align:right;white-space:nowrap;font-size:var(--fs4,16px)}
+.fyst .s td{font-weight:700;background:var(--tile,#eef3fb)}.fyst .x td{font-weight:700;background:#fdeeed;color:#b3261e}.fyst .x.ok td{background:#e8f5ec;color:#1f7a45}
+.fyst .sub{font-weight:400}
+.pbf{display:grid!important;gap:12px;margin:12px 0}.pbf .fl{display:grid!important;grid-template-columns:1fr;gap:4px;justify-items:stretch}.pbf .fl input{width:100%;box-sizing:border-box}
+/* thêm tab Full Year: thu gọn tab để ô lọc vẫn cùng hàng */
+@media (min-width:1101px) and (max-width:1439px){.dh2{column-gap:8px}.dh2 .dnav{gap:0}.dh2 .dnav button{padding-left:10px;padding-right:10px}.dh2 .dnav .n{margin-left:4px;padding:0 5px}}
+@media (max-width:820px){.fypg{grid-template-columns:1fr;gap:14px}.fyst td{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -2514,7 +2529,7 @@ class DemoStore {
     if (!d.listing) d.listing = demoListing(d);
     const nqSubs = S.next_open && !S._next ? {...(d.subs[pkey(...nextYQ(S.year, S.quarter))] || {})} : {};
     return {nqSubs, wkHist: (d.wkHist || []).filter(x => x.period === pk).map(x => ({...x})), listing: d.listing.map(x => ({...x})), settings: S, members: d.members, prices: d.prices, mapAll: d.mapping, mapping: terrView(d.mapping, pk), sales: d.sales, seen: d.seen, archive: d.archive || [],
-      targets: d.targets[pk] || [], tgtFY: d.targets[S.year + 'FY'] || [], fc: d.fc[pk] || {}, subs: d.subs[pk] || {}, teams: d.teams || TEAM_DEF.slice(0, 1).map(t => ({...t, data_as_of: d.settings.data_as_of})), customers: d.customers || [], merges: d.merges || [], tenders: d.tenders || [], tupc: d.tupc || [],
+      targets: d.targets[pk] || [], tgtFY: d.targets[S.year + 'FY'] || [], fyPb: d.targets[S.year + 'FY-PB'] || [], fc: d.fc[pk] || {}, subs: d.subs[pk] || {}, teams: d.teams || TEAM_DEF.slice(0, 1).map(t => ({...t, data_as_of: d.settings.data_as_of})), customers: d.customers || [], merges: d.merges || [], tenders: d.tenders || [], tupc: d.tupc || [],
       wlog: (d.wlog || []).map(e => ({...e})), snaps: (d.snaps || []).filter(s => s.period === pk).map(s => ({...s})), notes: ((d.notes || {})[pk] || []).map(n => ({...n})), dups: (d.dups || []).map(x => ({...x})), poa: Object.values((d.poa || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})),
       inc_cfg: d.incCfg || INC_DEMO, incIn: Object.values((d.incIn || {})[pk] || {}).map(x => ({...x, data: JSON.parse(JSON.stringify(x.data || {}))})), spTgt: ((d.spTgt || {})[pk] || []).map(x => ({...x})), qTgt: (d.qTgt || []).map(x => ({...x})),
       wkp: (() => { const lead = new Set(d.members.filter(m => m.role !== 'MR').map(m => m.rep_name)), o = d.members.filter(m => m.role === 'MR').map(m => ({team: m.team || 'CVRM', rep_name: m.rep_name}));
@@ -2601,6 +2616,7 @@ class DemoStore {
   async saveCustomers(list){ const m = new Map((this.db.customers || []).map(c => [c.cust_code, c])); list.forEach(c => m.set(c.cust_code, {...(m.get(c.cust_code) || {}), ...c})); this.db.customers = [...m.values()]; this.persist(); }
   async saveMerges(list){ this.db.merges = list.map(m => ({...m})); this.persist(); }
   async saveAddresses(list){ const m = new Map((this.db.customers || []).map(c => [c.cust_code, c])); list.forEach(x => { const o = m.get(x.cust_code); if (o) o.address = x.address; else m.set(x.cust_code, {cust_code: x.cust_code, cust_name: x.cust_name || null, segment: null, address: x.address}); }); this.db.customers = [...m.values()]; this.persist(); return list.length; }
+  async saveFyPb(year, rows){ const k = year + 'FY-PB'; this.db.targets[k] = rows.map(x => ({...x, period: k, rep_name: '', cust_code: '*', qty: null, team: 'CVRM'})); this.persist(); }
   async saveFyTargets(year, list){ const k = year + 'FY', ts = new Set(list.map(x => x.team)); this.db.targets[k] = (this.db.targets[k] || []).filter(t => !ts.has(t.team)).concat(list.filter(x => num(x.value) > 0).map(x => ({period: k, rep_name: '', cust_code: '*', sku: x.brand, value: num(x.value), qty: null, team: x.team}))); this.persist(); }
   // Tender quota (bản 4.14)
   async setTenderCut(d){ (this.db.tenders || []).forEach(t => { t.as_of = d; }); this.persist(); }
@@ -2656,7 +2672,7 @@ class CloudStore {
     splStep(26); const st = await this.all('settings'); splStep(35, 'Đang tải FC, sales và target'); const settings = pqApply(st[0] || {year: new Date().getFullYear(), quarter: Math.floor(new Date().getMonth() / 3) + 1, locked: false, team_filter: 'CVRM', exclude_keywords: 'Vacant,New MR,Uncovered'});
     const pk = pkey(settings.year, settings.quarter);
     const dbvP = this.dbVersion();
-    const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups, listing, wkHist] = await Promise.all([
+    const [members, prices, mapping, sales, seen, archive, targets, fcRows, subRows, dbv, teams, customers, merges, tgtFY, tenders, tupc, wlog, snaps, wkp, notes, promos, poa, incC, incIn, spTgt, qTgt, dups, listing, wkHist, fyPb] = await Promise.all([
       this.all('team_members'), this.all('prices'), this.all('mapping', '*', q => q.order('id')), this.all('sales_agg'), this.all('accounts_seen'), this.all('fc_archive'),
       this.all('targets', '*', q => q.eq('period', pk)), this.all('fc_entries', '*', q => q.eq('period', pk)), this.all('submissions', '*', q => q.eq('period', pk)), dbvP, this.all('teams'),
       this.all('customers').catch(() => []), this.all('cust_merge').catch(() => []), this.all('targets', '*', q => q.eq('period', settings.year + 'FY')).catch(() => []),
@@ -2664,10 +2680,10 @@ class CloudStore {
       this.all('submit_log', '*', q => q.gte('at', new Date(Date.now() - 16 * 7 * 864e5).toISOString())).catch(() => []), this.all('fc_snap', '*', q => q.eq('period', pk)).catch(() => []),   // nộp FC tuần + CFO: DB bản 13
       this.sb.rpc('wk_people').then(({data, error}) => error ? null : data).catch(() => null), this.all('fc_notes', '*', q => q.eq('period', pk)).catch(() => []),   // người nộp FC tuần, ghi chú cả team: DB bản 14
       this.all('promos', '*', q => q.order('id')).catch(() => []), this.all('poa_inputs', '*', q => q.eq('period', pk)).catch(() => []),
-      this.all('incentive_cfg').catch(() => []), this.all('incentive_inputs', '*', q => q.eq('period', pk)).catch(() => []), this.all('targets', '*', q => q.eq('period', pk + '-SP')).catch(() => []), this.all('targets', '*', q => q.like('period', '%-RB')).catch(() => []), this.all('sales_dups', '*', q => q.order('extra_value', {ascending: false})).catch(() => []), dbvP.then(v => v >= 22 ? this.all('listing') : []).catch(() => []), dbvP.then(v => v >= 24 ? this.all('fc_wk_hist', '*', q => q.eq('period', pk)) : []).catch(() => [])]);   // ước tính thưởng: DB bản 18   // chương trình trade: DB bản 15 · FC POA: DB bản 17
+      this.all('incentive_cfg').catch(() => []), this.all('incentive_inputs', '*', q => q.eq('period', pk)).catch(() => []), this.all('targets', '*', q => q.eq('period', pk + '-SP')).catch(() => []), this.all('targets', '*', q => q.like('period', '%-RB')).catch(() => []), this.all('sales_dups', '*', q => q.order('extra_value', {ascending: false})).catch(() => []), dbvP.then(v => v >= 22 ? this.all('listing') : []).catch(() => []), dbvP.then(v => v >= 24 ? this.all('fc_wk_hist', '*', q => q.eq('period', pk)) : []).catch(() => []), this.all('targets', '*', q => q.eq('period', settings.year + 'FY-PB')).catch(() => [])]);   // ước tính thưởng: DB bản 18   // chương trình trade: DB bản 15 · FC POA: DB bản 17
     const fc = {}; fcRows.forEach(r => fc[r.mapping_id] = r); const subs = {}; subRows.forEach(r => subs[r.rep_name] = r);
     let nqSubs = {}; if (settings.next_open && !settings._next){ const [ny, nq] = nextYQ(settings.year, settings.quarter); try { (await this.all('submissions', '*', q => q.eq('period', pkey(ny, nq)))).forEach(r => nqSubs[r.rep_name] = r); } catch(e){} }   // 4.51 (BA-14)
-    return {nqSubs, wkHist: wkHist || [], listing, settings, members, prices, mapAll: mapping, mapping: terrView(mapping, pk), sales, seen, archive, targets, tgtFY, fc, subs, dbv, teams, customers, merges, tenders, tupc, wlog, snaps, wkp: Array.isArray(wkp) && wkp.length ? wkp : null, notes, dups: dbv >= 19 ? dups : [], promos: dbv >= 15 ? promos : [], poa: dbv >= 17 ? poa : [], inc_cfg: dbv >= 18 && incC[0] ? incC[0].data : null, incIn: dbv >= 18 ? incIn : [], spTgt: spTgt.map(x => ({rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team})), qTgt: qTgt.map(x => ({period: x.period, rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team}))};   // promos.channels từ DB bản 16
+    return {nqSubs, wkHist: wkHist || [], fyPb: fyPb || [], listing, settings, members, prices, mapAll: mapping, mapping: terrView(mapping, pk), sales, seen, archive, targets, tgtFY, fc, subs, dbv, teams, customers, merges, tenders, tupc, wlog, snaps, wkp: Array.isArray(wkp) && wkp.length ? wkp : null, notes, dups: dbv >= 19 ? dups : [], promos: dbv >= 15 ? promos : [], poa: dbv >= 17 ? poa : [], inc_cfg: dbv >= 18 && incC[0] ? incC[0].data : null, incIn: dbv >= 18 ? incIn : [], spTgt: spTgt.map(x => ({rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team})), qTgt: qTgt.map(x => ({period: x.period, rep_name: x.rep_name, sku: x.sku, value: num(x.value), team: x.team}))};   // promos.channels từ DB bản 16
   }
   // Bản 4 (migration_v4.sql): MR chỉ đọc được số của mình. Bản 5 (migration_v5.sql): tự trừ sales mới vào FC. 0 = database chưa nâng cấp.
   async dbVersion(){ const {data, error} = await this.sb.rpc('app_db_version'); return error ? 0 : num(data); }
@@ -2784,6 +2800,8 @@ class CloudStore {
     for (const x of parts){ const {error: e2} = await this.sb.from('app_assets').insert(x); if (e2) throw e2; } }
   async updateMappingRows(ids, patch){ for (let i = 0; i < ids.length; i += 200){ const {error} = await this.sb.from('mapping').update(patch).in('id', ids.slice(i, i + 200)); if (error) throw error; } }
   async saveMerges(list){ await this.wipe('cust_merge', 'cust_code'); await this.chunked('cust_merge', list.map(m => ({cust_code: m.cust_code, merge_code: m.merge_code, merge_name: m.merge_name || null, source: m.source || null, note: m.note || null, updated_at: nowIso()}))); }
+  // 4.99: số cả năm của RFFM trên Power BI (Target, Actual, Actual quý này, giờ lấy số): targets kỳ YYYYFY-PB, rep_name trống → chỉ admin / RFFM đọc được
+  async saveFyPb(year, rows){ const {error} = await this.sb.from('targets').upsert(rows.map(x => ({period: year + 'FY-PB', rep_name: '', cust_code: '*', sku: x.sku, value: x.value, qty: null, team: 'CVRM'}))); if (error) throw error; }
   async saveFyTargets(year, list){ const k = year + 'FY', up = list.filter(x => num(x.value) > 0), del = list.filter(x => !(num(x.value) > 0));
     if (up.length){ const {error} = await this.sb.from('targets').upsert(up.map(x => ({period: k, rep_name: '', cust_code: '*', sku: x.brand, value: num(x.value), qty: null, team: x.team}))); if (error) throw error; }
     for (const x of del){ const {error} = await this.sb.from('targets').delete().eq('period', k).eq('cust_code', '*').eq('sku', x.brand).eq('team', x.team); if (error) throw error; } }
@@ -3329,7 +3347,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '4.98';
+const APP_VER = '4.99';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6461,7 +6479,8 @@ function wkSchedule(){
 // 4.25.3: theo dõi trước (Overview, FC tuần, By MR, Risk), phân tích sau (account, top account, Tender, New launch)
 const DTABS = [['ov', 'Overview'], ['mr', '<span class="lg">By MR</span><span class="sm">MR</span>'], ['risk', '<span class="lg">Risk & issue</span><span class="sm">Risk</span>'], ['bv', 'Account'], ['tq', '<span class="lg">Tender</span><span class="sm">Tender</span>']];
 const dTabs = () => { const t = nlSkus().length ? DTABS.concat([['nl', '<span class="lg">New launch</span><span class="sm">Launch</span>']]) : [...DTABS];
-  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']); return t; };   // FC tuần ngay sau Overview
+  if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']);
+  if (isReviewer() && !NEXTQ()) t.splice(1, 0, ['fy', 'Full Year']); return t; };   // FC tuần ngay sau Overview
 function viewDashTeam(){
   const v = $('#view'), reps = repList(), brands = [...new Set(ROWS.map(r => r.brand))].sort(), chs = [...new Set(ROWS.map(r => r.channel || '(chưa gán)'))].sort(chSort);
   if (VIEW.dRep && !reps.includes(VIEW.dRep)) VIEW.dRep = '';   // đổi team: MR đang chọn không thuộc team mới
@@ -6474,7 +6493,7 @@ function viewDashTeam(){
     x.vsPace = x.filled && x.pace >= 1e6 ? x.fcv / x.pace - 1 : null; x.nNote = ac.filter(o => o.notes.length).length; });
   const tabs = dTabs(), accs = accAnalysis(sel), T = tabs.some(([k]) => k === VIEW.dTab) ? VIEW.dTab : 'ov', nHi = accs.filter(o => o.level === 'hi').length;
   const nWk = canWk() ? wkBadNow(vTeams()) : 0, nLs = tabs.some(([k]) => k === 'ls') ? lstLateN() : 0;
-  const noBC = T === 'nl' || T === 'wk' || T === 'ls';   // 4.61 (D2): ô Brand / Channel luôn ở chỗ cũ, tab không dùng thì khoá thay vì ẩn → thanh lọc + tab không nhảy
+  const noBC = T === 'nl' || T === 'wk' || T === 'ls' || T === 'fy';   // 4.61 (D2): ô Brand / Channel luôn ở chỗ cũ, tab không dùng thì khoá thay vì ẩn → thanh lọc + tab không nhảy
   v.innerHTML = `<div class="dhd"><div class="dh1"><h2>Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2>
       <button class="btn" id="d-meet" data-tip="Trình chiếu toàn màn hình: cả team rồi từng MR">${ico('slides')} <span class="dt">Trình chiếu</span></button><button class="btn" id="d-exp" data-tip="File gồm cả team đang xem (không theo bộ lọc MR / brand / kênh). Sheet đầu là Summary để đưa lên slide.">${ico('download')} <span class="dt">Xuất </span>Excel<span class="dt"> cả team</span></button></div>
     <div class="dh2"><div class="dflt"><label class="fl"><span class="flb">MR</span><select id="d-rep" aria-label="MR"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
@@ -6489,7 +6508,7 @@ function viewDashTeam(){
   { const on = v.querySelector('.dnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
   $$('[data-dt]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); }, '#dt'));
   const c = {a, sel, base, byRep, accs, el: $('#dt')};
-  ({ov: dashOV, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
+  ({ov: dashOV, fy: dashFY, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
   v.onclick = onDashClick;
 }
 function onDashClick(e){
@@ -6851,13 +6870,13 @@ function dashOV(c){
 }
 // 4.98 (user 30/12): %Ach cả năm theo MR = (Act. các quý trước + FC quý này) / (target các quý trước + target quý này). Quý trước lấy SFE đã nạp (kỳ -RB), quý chưa nạp SFE thì lấy số app tự lưu, cùng cách tính với Tools → Ước tính thưởng.
 // null: năm mới có 1 quý, đang lọc kênh, hoặc team chưa nạp số quý trước theo MR
-function fyMrMap(byRep){
-  const Y = +D.settings.year, Q = +D.settings.quarter, out = new Map(); if (Q < 2 || VIEW.dCh) return out;
+function fyMrMap(byRep, raw = false){
+  const Y = +D.settings.year, Q = +D.settings.quarter, out = new Map(); if (Q < 2 || (VIEW.dCh && !raw)) return out;
   const R = new Map(), TM = new Set();   // rep → quý → {t, a, q, sfe}
   for (const t of D.qTgt || []){ const m = /^(\d{4})Q(\d)-RB$/.exec(t.period); if (!m || +m[1] !== Y || +m[2] >= Q) continue;
     const f = /#ACT$/.test(t.sku) ? 'a' : /#QTD$/.test(t.sku) ? 'q' : 't', b = t.sku.replace(/#(ACT|QTD)$/, ''); TM.add(t.team || TEAMS[0]);
     let r = R.get(t.rep_name); if (!r) R.set(t.rep_name, r = {}); const x = r[m[2]] ||= {t: 0, a: 0, q: 0, sfe: false}; if (f === 'a') x.sfe = true;
-    if (!VIEW.dBrand || b === VIEW.dBrand) x[f] += num(t.value); }
+    if (raw || !VIEW.dBrand || b === VIEW.dBrand) x[f] += num(t.value); }
   for (const x of byRep){ if (!TM.has(teamOfRep(x.rep))) continue; const r = R.get(x.rep) || {}, qs = Object.keys(r).sort(); let T = num(x.tgt), A = num(x.fcv);
     qs.forEach(k => { T += r[k].t; A += r[k].sfe ? r[k].a : r[k].q; }); out.set(x.rep, {t: T, a: A, ach: T ? A / T : null, from: qs.length ? +qs[0] : Q, q: Q}); }
   return out;
@@ -6904,6 +6923,61 @@ const trN = v => { const u = uNow(), x = num(v) || 0; return u === 'vnd' ? vnd(x
 const pctN = v => v === null || v === undefined || !isFinite(v) ? '' : (v * 100).toFixed(1) + '%';
 async function copyTsv(rows){ const txt = rows.map(r => r.map(x => String(x ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
   try { await navigator.clipboard.writeText(txt); toast('Đã copy bảng: dán vào PowerPoint / Excel là ra bảng'); } catch(e){ copyText(txt); } }
+/* 4.99 (user 30/12): Full Year Performance: còn thiếu bao nhiêu để về 100% cả năm.
+   Target, Actual cả năm: admin nhập từ Power BI (RFFM, cả 2 team). FC lấy trực tiếp từ app nên số tự chạy khi MR sửa FC.
+   Còn thiếu = (Target − Actual) − (FC quý này − Actual quý này). Thẻ này luôn tính cả 2 team, không theo team đang chọn. */
+function fyPbData(){
+  const g = k => { const x = (D.fyPb || []).find(t => t.sku === k); return x ? num(x.value) : 0; }, T = g('TARGET'), A = g('ACTUAL'), pq = g('ACTQ'), at = g('ASOF');
+  const a = agg(ALLROWS.filter(r => !r.nl)), F = a.fcv, app = a.act[4], q = pq || app, ok = T > 0 && A > 0;
+  const need = T - A, rem = Math.max(0, F - q), short = need - rem;
+  return {ok, T, A, pq, q, at, F, app, need, rem, short, fy: ok ? (A + rem) / T : null, Q: +D.settings.quarter, Y: +D.settings.year, old: ok && pq > 0 && app > pq + 1e6};
+}
+function dashFY(c){
+  const d = fyPbData(), adm = isAdmin(), ql = `Q${d.Q}`, last = d.Q === 4, lbX = d.short > 0 ? (last ? 'Còn thiếu, chưa có trong FC' : 'Còn lại cho các quý sau') : 'Dư so với 100%';
+  const vn = d.at ? new Date(d.at + 7 * 36e5).toISOString() : '', as = vn ? `${vn.slice(11, 16)} ${ddmm(vn)}` : '';
+  const st = (l, s, v, k = '') => `<tr class="${k}"><td>${l}${s ? `<div class="sub">${s}</div>` : ''}</td><td>${v}</td></tr>`;
+  const hero = !d.ok ? '' : d.short > 0 ? `<div class="fyhero"><span>${last ? 'Ngoài FC hiện tại, cần thêm' : `Sau ${ql}, còn phải bán`}</span><b>${big(d.short)}</b><span class="d">${last ? 'để về 100%. Đạt đúng FC thì cả năm về' : `Đạt đúng FC ${ql} thì về`} <strong>${pct2(d.fy)}</strong></span></div>`
+    : `<div class="fyhero ok"><span>Đạt đúng FC thì vượt 100%, dư</span><b>${big(-d.short)}</b><span class="d">Cả năm về <strong>${pct2(d.fy)}</strong></span></div>`;
+  const raw = TEAMS.map(t => `${teamName(t)} đến ${ddmm(String(teamInfo(t).data_as_of || D.settings.data_as_of))}`).join(', ');
+  // By MR: theo team đang chọn, không theo lọc brand / kênh
+  const M = repList().map(rep => { const rs = ROWS.filter(r => r.rep_name === rep); return {rep, n: rs.length, ...agg(rs)}; }).filter(x => x.n), FM = fyMrMap(M, true);
+  M.forEach(x => { const f = FM.get(x.rep); x.fy = f || null; x.gapFY = f ? f.a - f.t : null; x.left = x.fcv - x.act[4]; });
+  M.sort((x, y) => (x.gapFY === null) - (y.gapFY === null) || (x.gapFY === null ? y.left - x.left : x.gapFY - y.gapFY));
+  const all = M.length && M.every(x => x.fy), sum = f => M.reduce((t, x) => t + f(x), 0), dash = '<span class="muted">–</span>', TT = all ? {t: sum(x => x.fy.t), a: sum(x => x.fy.a)} : null, hasFy = M.some(x => x.fy);
+  const sg = v => v === null ? dash : `<span class="gap ${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' : '+'}${trU(Math.abs(v))}</span>`, prev = d.Q > 1 ? (d.Q === 2 ? 'Q1' : `Q1–Q${d.Q - 1}`) : '';
+  const from = x => x.fy && x.fy.from > 1 ? ` <span class="sub">${x.fy.from === x.fy.q ? 'chỉ Q' + x.fy.q : 'từ Q' + x.fy.from}</span>` : '';
+  const row = x => `<tr class="${VIEW.dRep === x.rep ? 'hl' : ''}"><td class="l stick">${repLink(x.rep)}${from(x)}</td>${prev ? `<td>${x.fy ? achHtml(x.fy.ach) : dash}</td><td>${sg(x.gapFY)}</td><td>${x.fy ? trU(x.fy.t) : dash}</td><td>${x.fy ? trU(x.fy.a) : dash}</td><td>${x.fy ? trU(x.fy.a - x.fcv) : dash}</td>` : ''}<td>${trU(x.fcv)}</td><td>${trU(x.act[4])}</td><td><b>${trU(x.left)}</b></td></tr>`;
+  const sF = sum(x => x.fcv), sA = sum(x => x.act[4]);
+  c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:12px"><h3 style="margin:0">Full Year Performance ${d.Y}</h3><span class="sub">CVRM + WHC${as ? ` · Power BI lúc ${esc(as)}` : ''}</span><span class="grow"></span>${d.ok ? `<button class="btn sm" id="fyp-copy">${ico('copy')} Copy cho slide</button>` : ''}${adm ? `<button class="btn sm${d.ok ? '' : ' pri'}" id="fyp-edit">${ico('edit')} ${d.ok ? 'Cập nhật số Power BI' : 'Nhập số Power BI'}</button>` : ''}</div>
+    ${d.old ? `<div class="sub" style="margin-bottom:10px"><span class="warn">Actual ${ql} trên app (${big(d.app)}) đã cao hơn số Power BI (${big(d.pq)}).</span> ${adm ? 'Cập nhật lại số Power BI để tính đúng.' : 'Chờ admin cập nhật số Power BI.'}</div>` : ''}
+    ${d.ok ? `<div class="fypg">${hero}<table class="fyst"><tbody>
+      ${st(`Target FY${d.Y}`, 'Power BI', trU(d.T))}${st(`Actual FY${d.Y}`, `Power BI · đạt ${pct2(d.A / d.T)}`, trU(d.A))}
+      ${st('Cần bán thêm để đạt 100%', 'Target − Actual', trU(d.need), 's')}
+      ${st('FC còn lại của team', `FC ${ql} ${big(d.F)} − Actual ${ql} ${big(d.q)}${d.pq ? '' : ' (raw trên app)'}`, trU(d.rem))}
+      ${st(lbX, '', trU(Math.abs(d.short)), 'x' + (d.short > 0 ? '' : ' ok'))}</tbody></table></div>` : `<div class="sub">${adm ? 'Nhập Target và Actual cả năm của RFFM trên Power BI, app tự tính phần còn thiếu theo FC hiện tại.' : 'Admin chưa nhập Target và Actual cả năm từ Power BI.'}</div>`}</div>
+    <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Full Year by MR</h3><span class="sub">${esc(teamName(VIEW.team))}</span></div>
+      <div class="tw mrw"><table class="t fymr"><thead><tr><th class="l stick">MR</th>${prev ? `<th>%Ach FY</th><th>Gap vs 100%</th><th>Target FY</th><th>Actual + FC</th><th>Actual ${prev}</th>` : ''}<th>FC ${ql}</th><th data-tip="Theo raw trên app: ${esc(raw)}">Đã bán ${ql}</th><th data-tip="FC ${ql} − đã bán ${ql}">Còn phải bán</th></tr></thead><tbody>${M.map(row).join('')}
+      <tr class="tot"><td class="l stick">${VIEW.team === 'ALL' ? 'Tổng cả 2 team' : 'Tổng ' + esc(teamName(VIEW.team))}</td>${prev ? `<td>${TT && TT.t ? achHtml(TT.a / TT.t) : dash}</td><td>${sg(TT ? TT.a - TT.t : null)}</td><td>${TT ? trU(TT.t) : dash}</td><td>${TT ? trU(TT.a) : dash}</td><td>${TT ? trU(TT.a - sF) : dash}</td>` : ''}<td>${trU(sF)}</td><td>${trU(sA)}</td><td>${trU(sF - sA)}</td></tr></tbody></table></div>
+      <div class="sub" style="margin-top:6px">Đơn vị: ${uLb()}. Đã bán ${ql} theo raw trên app: ${esc(raw)}. ${hasFy ? 'Target, Actual cả năm theo SFE của từng MR nên cộng lại không bằng số Power BI ở trên.' : ''}${prev && !all ? ` MR hiện "–": app chưa có target, actual ${prev} theo MR.` : ''} Không gồm New launch.</div></div>`;
+  $('#fyp-edit') && ($('#fyp-edit').onclick = fyPbDialog);
+  $('#fyp-copy') && ($('#fyp-copy').onclick = () => copyTsv([[`Full Year Performance ${d.Y}`, uS()], [`Target FY${d.Y}`, trN(d.T)], [`Actual FY${d.Y}`, trN(d.A)], ['Cần bán thêm để đạt 100%', trN(d.need)], ['FC còn lại của team', trN(d.rem)], [lbX, trN(Math.abs(d.short))], ['%Ach FY nếu đạt đúng FC', (d.fy * 100).toFixed(2) + '%']]));
+}
+function fyPbDialog(){
+  const d = fyPbData(), f = v => v ? nf0.format(Math.round(v)) : '', rd = i => Math.round(num(String(i.value).replace(/[^\d]/g, '')));
+  const bg = modal(`<h3>Số Power BI cả năm ${d.Y}</h3><div class="sub">Trang Performance tracking by RFFM, cả 2 team. Nhập đủ VND.</div>
+    <div class="f pbf"><label class="fl wide">Target FY<input id="pb-t" inputmode="numeric" autocomplete="off" value="${f(d.T)}" placeholder="vd 100,000,000,000"></label>
+      <label class="fl wide">Actual FY<input id="pb-a" inputmode="numeric" autocomplete="off" value="${f(d.A)}" placeholder="vd 95,000,000,000"></label>
+      <label class="fl wide"><span>Actual Q${d.Q} <span class="sub">(để trống thì lấy raw trên app)</span></span><input id="pb-q" inputmode="numeric" autocomplete="off" value="${f(d.pq)}" placeholder="vd 25,000,000,000"></label></div>
+    <div class="sub">Actual FY và Actual Q${d.Q} phải lấy cùng lúc, nếu không phần còn thiếu sẽ lệch.</div>
+    <div class="msg err" id="pb-m" role="alert"></div><div class="acts"><button class="btn" data-a="0">Hủy</button><button class="btn pri" data-a="1">Lưu</button></div>`);
+  $$('input', bg).forEach(i => i.onblur = () => { i.value = f(rd(i)); });
+  bg.addEventListener('click', async e => { const a = e.target.dataset.a; if (a === undefined) return; if (a === '0') return bg.remove();
+    const T = rd($('#pb-t', bg)), A = rd($('#pb-a', bg)), q = rd($('#pb-q', bg)), m = $('#pb-m', bg); m.textContent = '';
+    if (!T || !A) return m.textContent = 'Nhập Target FY và Actual FY.'; if (T < 1e9 || A < 1e9) return m.textContent = 'Số quá nhỏ. Nhập đủ VND, không nhập theo tr hay tỷ.';
+    if (q > A) return m.textContent = `Actual Q${d.Q} không thể lớn hơn Actual FY.`; if (q && q < 1e8) return m.textContent = `Actual Q${d.Q} quá nhỏ. Nhập đủ VND.`;
+    const rows = [['TARGET', T], ['ACTUAL', A], ['ACTQ', q], ['ASOF', Date.now()]].map(([sku, value]) => ({sku, value}));
+    try { e.target.disabled = true; await STORE.saveFyPb(d.Y, rows); D.fyPb = rows; bg.remove(); toast('Đã lưu số Power BI'); render(); } catch(err){ e.target.disabled = false; m.textContent = 'Lỗi: ' + err.message; } });
+}
 function dashWK(c){ wkMount(c.el, {teams: vTeams()}); }
 // 4.28: Account (gộp By account + Top account) — góc nhìn RFM: account lớn trước, lọc nhanh nhóm cần xử lý, ít cột
 const BV_SORT = {tgt: ['Target lớn nhất', (x, y) => y.tgt - x.tgt || y.fcv - x.fcv || y.sz - x.sz], gap: ['Gap vs target lớn nhất', (x, y) => y.short - x.short || y.tgt - x.tgt || y.sz - x.sz],
