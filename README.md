@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.97 (30/12/2026) · Admin reset mật khẩu
+- Admin → Thành viên & giá: mỗi thành viên (trừ ADMIN) có nút Reset mật khẩu. Admin nhập mật khẩu tạm, người đó đăng nhập xong phải đặt mật khẩu mới.
+- Edge Function `admin-reset-pw` tự kiểm phiên đăng nhập + vai trò ADMIN ở mỗi lần gọi, không đổi tài khoản ADMIN, không ghi mật khẩu hay email vào log. Không đổi database.
+
 ## 4.96 (30/12/2026) · Chọn đơn vị tiền cho toàn app
 - Thanh trên cùng có ô Đơn vị: VND · tr VND · tỷ VND. Áp cho mọi màn (FC Input, Dashboard, Tools, Trình chiếu, Copy slide). Lưu riêng từng tài khoản ở máy đang dùng (`fcapp_unit:<user>`), không ảnh hưởng người khác.
 - Chưa chọn: màn hình từ 1440px hiện VND, laptop nhỏ và điện thoại hiện tr VND.
