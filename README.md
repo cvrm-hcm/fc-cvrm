@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.1 (31/12/2026) · Target đứng trước Act. QTD
+- Mọi bảng: sales các quý → Target → Act. QTD → FC → %Ach QTD → %Ach FC → … (thay cho Act. QTD → Target → FC ở 5.0). New launch (không có target): Act. QTD → FC. Bảng Forecast và FC theo tháng · SKU ở Overview giữ nguyên.
+
 ## 5.0 (31/12/2026) · Thống nhất cột các bảng, chọn Value / Box
 - Mọi bảng cùng 1 thứ tự cột: sales các quý → Act. QTD → Target → FC → %Ach QTD → %Ach FC → Gap → Gr vs LYSP → Gr vs quý trước, rồi nhóm cả năm (FC FY / YTD → %Ach FY → Gr vs năm trước) sau 1 vạch ngăn, cuối cùng là %Contri, Note, trạng thái. Cùng 1 tên cột ở mọi nơi (`HQ()`).
 - Nút Value / Box ở By MR, MR × brand, By brand / channel / type BV, Account, chi tiết account, Risk, FC Input, Tender, New launch. Nhớ theo từng người; các bảng cùng nhóm đổi cùng lúc. Box chỉ đổi phần hiển thị (`bxBegin` / `bxv`), số tiền gốc dùng để lưu, cảnh báo, biểu đồ, Excel không đổi. Tender theo Value = box × giá Tender.
