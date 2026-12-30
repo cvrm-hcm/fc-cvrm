@@ -13,6 +13,11 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.96 (30/12/2026) · Chọn đơn vị tiền cho toàn app
+- Thanh trên cùng có ô Đơn vị: VND · tr VND · tỷ VND. Áp cho mọi màn (FC Input, Dashboard, Tools, Trình chiếu, Copy slide). Lưu riêng từng tài khoản ở máy đang dùng (`fcapp_unit:<user>`), không ảnh hưởng người khác.
+- Chưa chọn: màn hình từ 1440px hiện VND, laptop nhỏ và điện thoại hiện tr VND.
+- Mọi số tiền đi qua tr / trU / trc / trT / big / bigU / ovNum / trN theo `UNIT`. Không theo: nhãn trong biểu đồ, tin copy Zalo (`uShort`), file Excel, POA.
+
 ## 4.95 (29/12/2026) · Bảng FC theo MR × brand ghi đủ VND
 - Áp dụng ở FC tuần và By MR (Target, Act. QTD, FC quý, FC năm), kèm dòng so số hiện tại với số chốt. Bảng khác giữ tr VND.
 
