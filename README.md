@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 4.98 (30/12/2026) · %Ach cả năm trong By MR
+- Dashboard → By MR thêm cột %Ach FY = (Act. các quý trước + FC quý này) / (target các quý trước + target quý này). Quý trước lấy SFE đã nạp theo MR (kỳ `-RB`), quý chưa nạp thì lấy số app tự lưu. MR không đủ 4 quý có ghi chú "từ Q2" / "chỉ Q4".
+- Team chưa nạp target, actual các quý trước theo MR thì cột hiện "–". Dòng Tổng team dùng Target FY của team như bảng Forecast. Có trong sắp xếp cột và Copy cho slide.
+
 ## 4.97 (30/12/2026) · Admin reset mật khẩu
 - Admin → Thành viên & giá: mỗi thành viên (trừ ADMIN) có nút Reset mật khẩu. Admin nhập mật khẩu tạm, người đó đăng nhập xong phải đặt mật khẩu mới.
 - Edge Function `admin-reset-pw` tự kiểm phiên đăng nhập + vai trò ADMIN ở mỗi lần gọi, không đổi tài khoản ADMIN, không ghi mật khẩu hay email vào log. Không đổi database.
