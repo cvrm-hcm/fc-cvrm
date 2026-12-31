@@ -2645,7 +2645,7 @@ class DemoStore {
   async saveIncCfg(data){ this.db.incCfg = data; this.persist(); }
   async saveSpTgt(period, rows){ (this.db.spTgt ||= {})[period] = rows; this.persist(); }
   async snapQTgt(pk, rows){ const P = pk + '-RB'; this.db.qTgt = (this.db.qTgt || []).filter(t => !(t.period === P && !/#ACT$/.test(t.sku))).concat(rows.map(x => ({...x, period: P, cust_code: '*'}))); this.persist(); }
-  async saveQTgt(rows){ const ps = new Set(rows.map(x => x.period + '-RB')); this.db.qTgt = (this.db.qTgt || []).filter(t => !ps.has(t.period)).concat(rows.map(x => ({...x, period: x.period + '-RB', cust_code: '*'}))); this.persist(); }
+  async saveQTgt(rows){ const ps = new Set(rows.map(x => x.period + '-RB|' + (x.team || 'CVRM'))); this.db.qTgt = (this.db.qTgt || []).filter(t => !ps.has(t.period + '|' + (t.team || 'CVRM'))).concat(rows.map(x => ({...x, period: x.period + '-RB', cust_code: '*'}))); this.persist(); }
   async teamPerf(team){ const rs = ALLROWS.filter(r => (r.team || TEAMS[0]) === team && !r.nl), a = agg(rs); return {n_rep: new Set(rs.map(r => r.rep_name)).size, tgt: a.tgt, fcv: a.fcv, qtd: a.act[4], at: nowIso()}; }
   async savePoaTemplate(b64){ this.db.poaTpl = b64; this.persist(); }
   async updateMappingRows(ids, patch){ const s = new Set(ids); this.db.mapping.forEach(m => { if (s.has(m.id)) Object.assign(m, patch); }); this.persist(); }
@@ -2829,7 +2829,8 @@ class CloudStore {
     if (rows.length){ const {error: e2} = await this.sb.from('targets').insert(rows.map(x => ({period: p, rep_name: x.rep_name, cust_code: '*', sku: x.sku || 'SELF-PAY', value: Math.round(x.value), team: x.team || 'CVRM'}))); if (e2) throw e2; } }
   async snapQTgt(pk, rows){ const P = pk + '-RB'; const {error} = await this.sb.from('targets').delete().eq('period', P).not('sku', 'like', '%#ACT'); if (error) throw error;
     if (rows.length){ const {error: e2} = await this.sb.from('targets').insert(rows.map(x => ({period: P, rep_name: x.rep_name, cust_code: '*', sku: x.sku, value: Math.round(x.value), team: x.team || 'CVRM'}))); if (e2) throw e2; } }
-  async saveQTgt(rows){ const ps = [...new Set(rows.map(x => x.period + '-RB'))]; const {error} = await this.sb.from('targets').delete().in('period', ps); if (error) throw error;
+  async saveQTgt(rows){   // 5.0.2: chỉ thay số của team có trong bảng dán, giữ team còn lại
+    for (const k of new Set(rows.map(x => x.period + '-RB|' + (x.team || 'CVRM')))){ const [p, t] = k.split('|'), {error} = await this.sb.from('targets').delete().eq('period', p).eq('team', t); if (error) throw error; }
     for (let i = 0; i < rows.length; i += 500){ const {error: e2} = await this.sb.from('targets').insert(rows.slice(i, i + 500).map(x => ({period: x.period + '-RB', rep_name: x.rep_name, cust_code: '*', sku: x.sku, value: Math.round(x.value), team: x.team || 'CVRM'}))); if (e2) throw e2; } }
   async teamPerf(team){ const {data, error} = await this.sb.rpc('team_perf', {p_team: team}); if (error) throw error; const x = (data || [])[0]; return x ? {n_rep: x.n_rep, tgt: num(x.tgt), fcv: num(x.fcv), qtd: num(x.qtd), at: x.at} : null; }
   async poaTemplate(){ const {data, error} = await this.sb.from('app_assets').select('part,b64').eq('name', 'poa_fc_template').order('part'); if (error) throw error; return data && data.length ? data.map(x => x.b64).join('') : null; }
@@ -3386,7 +3387,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '5.0.1';
+const APP_VER = '5.0.2';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5085,7 +5086,7 @@ function rbTgtParse(text, defPk){
 function rbTgtDialog(){
   const Y = +D.settings.year, Q = +D.settings.quarter, qs = []; for (let k = 1; k <= 6; k++){ const q = ((Q - k - 1) % 4 + 4) % 4 + 1, y = Y - Math.floor((k - Q + 4) / 4) * (k >= Q ? 1 : 0); qs.push(pkey(Q - k >= 1 ? Y : y, Q - k >= 1 ? Q - k : q)); }
   const have = new Set((D.qTgt || []).map(t => t.period.replace(/-RB$/, '')));
-  const bg = modal(`<h3>Target & Actual các quý (SFE)</h3><div class="sub">Dùng cho Roll-back và thưởng 2 quý liên tiếp. Cách nhanh nhất: Power BI → bảng <b>Performance tracking by REP &amp; SKU</b> → ⋯ → Export data → mở Excel, copy cả bảng (có dòng tiêu đề) dán vào đây. SKU tự gộp về brand. Hoặc dán MR · Quý · Brand · Target · Actual. Nạp lại cùng quý = thay toàn bộ số quý đó.</div>
+  const bg = modal(`<h3>Target & Actual các quý (SFE)</h3><div class="sub">Dùng cho Roll-back và thưởng 2 quý liên tiếp. Cách nhanh nhất: Power BI → bảng <b>Performance tracking by REP &amp; SKU</b> → ⋯ → Export data → mở Excel, copy cả bảng (có dòng tiêu đề) dán vào đây. SKU tự gộp về brand. Hoặc dán MR · Quý · Brand · Target · Actual. Nạp lại cùng quý = thay số quý đó của team có trong bảng, team còn lại giữ nguyên.</div>
     <div class="bar" style="gap:8px;margin-top:8px"><label class="sub">Quý (khi bảng không có cột Quý)</label><select id="rb-q">${qs.map((k, i) => `<option value="${k}" ${i === 0 ? 'selected' : ''}>${qDot(+k.slice(0, 4), +k.slice(5))}${have.has(k) ? ' · đã có' : ''}</option>`).join('')}</select></div>
     <textarea id="rb-p" style="width:100%;min-height:160px;margin-top:8px" placeholder="REP Name&#9;SKU_Name&#9;Target&#9;Actual"></textarea><div id="rb-m" class="sub" style="margin:6px 0"></div>
     <div class="acts"><button class="btn" data-a="0">Đóng</button><button class="btn" data-a="c">Kiểm tra</button><button class="btn pri" data-a="s">Lưu</button></div>`);
@@ -5100,7 +5101,7 @@ function rbTgtDialog(){
         <tr class="tot"><td class="l">Tổng ${E.length} MR</td><td>${vnd(T)}</td>${hasA ? `<td>${vnd(A)}</td><td>${T ? pct1(A / T) : '–'}</td>` : ''}</tr></tbody></table></div>`; }).join('');
     m.innerHTML = `${P.hasAct ? '' : 'Không thấy cột Actual: chỉ nạp target. '}${P.bad.length ? `<div style="color:var(--bad-ink)">Bỏ qua tên không có trong app: ${esc(P.bad.join(', '))}</div>` : ''}${P.badB.length ? `<div style="color:var(--bad-ink)">Không nhận ra brand: ${esc(P.badB.slice(0, 8).join(' · '))}${P.badB.length > 8 ? '…' : ''}</div>` : ''}${tbl}`;
     if (a !== 's' || !P.rows.length) return;
-    try { await STORE.saveQTgt(P.rows.map(x => ({...x, team: incTeamOf(x.rep_name)}))); const ps = new Set(P.rows.map(x => x.period)); D.qTgt = (D.qTgt || []).filter(t => !ps.has(t.period.replace(/-RB$/, ''))).concat(P.rows.map(x => ({...x, period: x.period + '-RB'})));
+    try { const R = P.rows.map(x => ({...x, team: incTeamOf(x.rep_name)})); await STORE.saveQTgt(R); const ps = new Set(R.map(x => x.period)), pt = new Set(R.map(x => x.period + '-RB|' + x.team)); D.qTgt = (D.qTgt || []).filter(t => !pt.has(t.period + '|' + (t.team || 'CVRM'))).concat(R.map(x => ({...x, period: x.period + '-RB'})));
       toast(`Đã lưu target${P.hasAct ? ' + actual' : ''} ${[...ps].map(k => qDot(+k.slice(0, 4), +k.slice(5))).join(', ')}`); bg.remove(); afterOnceSave(); } catch(err){ m.textContent = 'Lỗi: ' + err.message; } });
 }
 // 4.25: tự lưu target quý hiện tại theo MR × brand (đúng phân công lúc đó) → quý sau Roll-back / 2 quý liên tiếp / FY dùng lại, không phải nạp lại.

@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.2 (31/12/2026) · Nạp SFE theo từng team
+- Tools → Target & Actual các quý (SFE): nạp lại 1 quý chỉ thay số của team có trong bảng dán. Trước đây dán số của 1 team sẽ xoá số cùng quý của team kia.
+- Đã nạp target Q3 của WHC theo MR × brand (kỳ `2026Q3-RB`); actual Q3 của WHC lấy raw × ratio hiện tại (`#QTD`), chưa phải SFE.
+
 ## 5.0.1 (31/12/2026) · Target đứng trước Act. QTD
 - Mọi bảng: sales các quý → Target → Act. QTD → FC → %Ach QTD → %Ach FC → … (thay cho Act. QTD → Target → FC ở 5.0). New launch (không có target): Act. QTD → FC. Bảng Forecast và FC theo tháng · SKU ở Overview giữ nguyên.
 
