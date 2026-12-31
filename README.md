@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.7 (31/12/2026) · Hàng trả đầu quý
+- Nạp raw: dòng trả hàng (SL âm) có ngày hoá đơn 1–4 của tháng đầu quý trừ vào tháng cuối quý trước, khớp cách tính của Power BI. Từ ngày 5 trở đi giữ quý mới.
+- Đơn vừa bán vừa trả trong cùng quý mới (cùng số đơn) thì giữ quý mới. Log nạp raw liệt kê các dòng đã chuyển.
+
 ## 5.0.6 (31/12/2026) · Full Year Performance: nguồn Actual
 - Thẻ ghi rõ Actual lấy từ Power BI hay từ raw trên app (không gồm Firialta và Qlaira). Kỳ `YYYYFY-PB`, dòng `SRC` = 1 là raw. Nhập lại số Power BI thì tự về nguồn Power BI.
 
