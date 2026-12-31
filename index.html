@@ -3387,7 +3387,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '5.0.3';
+const APP_VER = '5.0.4';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6989,7 +6989,7 @@ async function copyTsv(rows){ const txt = rows.map(r => r.map(x => String(x ?? '
   try { await navigator.clipboard.writeText(txt); toast('Đã copy bảng: dán vào PowerPoint / Excel là ra bảng'); } catch(e){ copyText(txt); } }
 /* 4.99 (user 30/12): Full Year Performance: còn thiếu bao nhiêu để về 100% cả năm.
    Target, Actual cả năm: admin nhập từ Power BI (RFFM, cả 2 team). FC lấy trực tiếp từ app nên số tự chạy khi MR sửa FC.
-   Còn thiếu = (Target − Actual) − (FC quý này − Actual quý này). Thẻ này luôn tính cả 2 team, không theo team đang chọn. */
+   Còn thiếu = (Target − Actual) − FC còn lại. 5.0.4: FC còn lại = FC quý − Act. QTD trên app, chốt lúc nhập số Power BI (ACTQ); không trừ Actual quý của Power BI vì số đó gồm cả New launch, FC thì không. Thẻ này luôn tính cả 2 team, không theo team đang chọn. */
 function fyPbData(){
   const g = k => { const x = (D.fyPb || []).find(t => t.sku === k); return x ? num(x.value) : 0; }, T = g('TARGET'), A = g('ACTUAL'), pq = g('ACTQ'), at = g('ASOF');
   const a = agg(ALLROWS.filter(r => !r.nl)), F = a.fcv, app = a.act[4], q = pq || app, ok = T > 0 && A > 0;
@@ -7013,11 +7013,11 @@ function dashFY(c){
   const row = x => `<tr class="${VIEW.dRep === x.rep ? 'hl' : ''}"><td class="l stick">${repLink(x.rep)}${from(x)}</td>${prev ? `<td>${x.fy ? trU(x.fy.t) : dash}</td><td>${x.fy ? trU(x.fy.a) : dash}</td><td>${x.fy ? achHtml(x.fy.ach) : dash}</td><td>${sg(x.gapFY)}</td><td class="fyb">${x.fy ? trU(x.fy.a - x.fcv) : dash}</td>` : ''}<td>${trU(x.act[4])}</td><td>${trU(x.fcv)}</td><td><b>${trU(x.left)}</b></td></tr>`;
   const sF = sum(x => x.fcv), sA = sum(x => x.act[4]);
   c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:12px"><h3 style="margin:0">Full Year Performance ${d.Y}</h3><span class="sub">CVRM + WHC${as ? ` · Power BI lúc ${esc(as)}` : ''}</span><span class="grow"></span>${d.ok ? `<button class="btn sm" id="fyp-copy">${ico('copy')} Copy cho slide</button>` : ''}${adm ? `<button class="btn sm${d.ok ? '' : ' pri'}" id="fyp-edit">${ico('edit')} ${d.ok ? 'Cập nhật số Power BI' : 'Nhập số Power BI'}</button>` : ''}</div>
-    ${d.old ? `<div class="sub" style="margin-bottom:10px"><span class="warn">Actual ${ql} trên app (${big(d.app)}) đã cao hơn số Power BI (${big(d.pq)}).</span> ${adm ? 'Cập nhật lại số Power BI để tính đúng.' : 'Chờ admin cập nhật số Power BI.'}</div>` : ''}
+    ${d.old ? `<div class="sub" style="margin-bottom:10px"><span class="warn">Raw trên app đã mới hơn lúc nhập số Power BI (Act. ${ql} từ ${big(d.pq)} lên ${big(d.app)}).</span> ${adm ? 'Cập nhật lại số Power BI.' : 'Chờ admin cập nhật số Power BI.'}</div>` : ''}
     ${d.ok ? `<div class="fypg">${hero}<table class="fyst"><tbody>
       ${st(`Target FY${d.Y}`, 'Power BI', trU(d.T))}${st(`Actual FY${d.Y}`, `Power BI · đạt ${pct2(d.A / d.T)}`, trU(d.A))}
       ${st('Cần bán thêm để đạt 100%', 'Target − Actual', trU(d.need), 's')}
-      ${st('FC còn lại của team', `FC ${ql} ${big(d.F)} − Actual ${ql} ${big(d.q)}${d.pq ? '' : ' (raw trên app)'}`, trU(d.rem))}
+      ${st('FC còn lại của team', `FC ${ql} ${big(d.F)} − Act. QTD ${big(d.q)} (raw trên app)`, trU(d.rem))}
       ${st(lbX, '', trU(Math.abs(d.short)), 'x' + (d.short > 0 ? '' : ' ok'))}</tbody></table></div>` : `<div class="sub">${adm ? 'Nhập Target và Actual cả năm của RFFM trên Power BI, app tự tính phần còn thiếu theo FC hiện tại.' : 'Admin chưa nhập Target và Actual cả năm từ Power BI.'}</div>`}</div>
     <div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Full Year by MR</h3><span class="sub">${esc(teamName(VIEW.team))}</span></div>
       <div class="tw mrw"><table class="t fymr"><thead><tr><th class="l stick">MR</th>${prev ? `<th>Target ${fyy}</th><th data-tip="Act. ${prev} + FC ${ql}">FC ${fyy}</th><th>%Ach ${fyy}</th><th>Gap ${fyy}</th><th class="fyb">Act. ${prev}</th>` : ''}<th data-tip="Theo raw trên app: ${esc(raw)}">Act. QTD</th><th>FC ${ql}</th><th data-tip="FC ${ql} − Act. QTD">Còn phải bán</th></tr></thead><tbody>${M.map(row).join('')}
@@ -7030,16 +7030,14 @@ function fyPbDialog(){
   const d = fyPbData(), f = v => v ? nf0.format(Math.round(v)) : '', rd = i => Math.round(num(String(i.value).replace(/[^\d]/g, '')));
   const bg = modal(`<h3>Số Power BI cả năm ${d.Y}</h3><div class="sub">Trang Performance tracking by RFFM, cả 2 team. Nhập đủ VND.</div>
     <div class="f pbf"><label class="fl wide">Target FY<input id="pb-t" inputmode="numeric" autocomplete="off" value="${f(d.T)}" placeholder="vd 100,000,000,000"></label>
-      <label class="fl wide">Actual FY<input id="pb-a" inputmode="numeric" autocomplete="off" value="${f(d.A)}" placeholder="vd 95,000,000,000"></label>
-      <label class="fl wide"><span>Actual Q${d.Q} <span class="sub">(để trống thì lấy raw trên app)</span></span><input id="pb-q" inputmode="numeric" autocomplete="off" value="${f(d.pq)}" placeholder="vd 25,000,000,000"></label></div>
-    <div class="sub">Actual FY và Actual Q${d.Q} phải lấy cùng lúc, nếu không phần còn thiếu sẽ lệch.</div>
+      <label class="fl wide">Actual FY<input id="pb-a" inputmode="numeric" autocomplete="off" value="${f(d.A)}" placeholder="vd 95,000,000,000"></label></div>
+    <div class="sub">FC còn lại tự tính theo raw trên app (đến ${ddmm(String(D.settings.data_as_of))}). Lấy số Power BI cùng ngày với raw để phần còn thiếu không lệch.</div>
     <div class="msg err" id="pb-m" role="alert"></div><div class="acts"><button class="btn" data-a="0">Hủy</button><button class="btn pri" data-a="1">Lưu</button></div>`);
   $$('input', bg).forEach(i => i.onblur = () => { i.value = f(rd(i)); });
   bg.addEventListener('click', async e => { const a = e.target.dataset.a; if (a === undefined) return; if (a === '0') return bg.remove();
-    const T = rd($('#pb-t', bg)), A = rd($('#pb-a', bg)), q = rd($('#pb-q', bg)), m = $('#pb-m', bg); m.textContent = '';
+    const T = rd($('#pb-t', bg)), A = rd($('#pb-a', bg)), m = $('#pb-m', bg); m.textContent = '';
     if (!T || !A) return m.textContent = 'Nhập Target FY và Actual FY.'; if (T < 1e9 || A < 1e9) return m.textContent = 'Số quá nhỏ. Nhập đủ VND, không nhập theo tr hay tỷ.';
-    if (q > A) return m.textContent = `Actual Q${d.Q} không thể lớn hơn Actual FY.`; if (q && q < 1e8) return m.textContent = `Actual Q${d.Q} quá nhỏ. Nhập đủ VND.`;
-    const rows = [['TARGET', T], ['ACTUAL', A], ['ACTQ', q], ['ASOF', Date.now()]].map(([sku, value]) => ({sku, value}));
+    const rows = [['TARGET', T], ['ACTUAL', A], ['ACTQ', Math.round(d.app)], ['ASOF', Date.now()]].map(([sku, value]) => ({sku, value}));
     try { e.target.disabled = true; await STORE.saveFyPb(d.Y, rows); D.fyPb = rows; bg.remove(); toast('Đã lưu số Power BI'); render(); } catch(err){ e.target.disabled = false; m.textContent = 'Lỗi: ' + err.message; } });
 }
 function dashWK(c){ wkMount(c.el, {teams: vTeams()}); }

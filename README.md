@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.4 (31/12/2026) · Full Year Performance: FC còn lại
+- FC còn lại = FC quý − Act. QTD trên app, app tự chốt lúc nhập số Power BI. Trước đây trừ Actual quý của Power BI, số này gồm cả New launch và account chưa có MR nên phần còn thiếu bị cao hơn thực tế.
+- Ô nhập số Power BI chỉ còn Target FY và Actual FY.
+
 ## 5.0.3 (31/12/2026) · Sửa bảng Roll-back của WHC
 - Thưởng → Roll-back: các dòng `#QTD` (số bán quý trước do app lưu) bị đọc thành brand riêng và cộng nhầm vào target, làm %Ach quý trước và nửa năm thấp hơn thực tế. Nay chỉ còn các brand thật.
 - Nhãn nguồn Act. quý trước (SFE / app lưu) xét theo từng MR.
