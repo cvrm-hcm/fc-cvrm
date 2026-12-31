@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.5 (31/12/2026) · Full Year Performance: Actual quý
+- Trả lại ô Actual quý (bản 5.0.4 bỏ). Để trống thì app chốt Act. QTD trên app lúc lưu.
+- Actual FY đổi mà Actual quý vẫn là số cũ thì không cho lưu, tránh phần còn thiếu bị sai.
+
 ## 5.0.4 (31/12/2026) · Full Year Performance: FC còn lại
 - FC còn lại = FC quý − Act. QTD trên app, app tự chốt lúc nhập số Power BI. Trước đây trừ Actual quý của Power BI, số này gồm cả New launch và account chưa có MR nên phần còn thiếu bị cao hơn thực tế.
 - Ô nhập số Power BI chỉ còn Target FY và Actual FY.
