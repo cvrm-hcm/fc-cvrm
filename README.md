@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.8 (31/12/2026) · Dashboard → FC còn lại
+- Tab mới sau Full Year (RFFM / admin): từng đơn FC còn phải ra trong tháng đang chạy: MR, Cus code, Cus name, SKU, Boxes, Value. Còn lại = FC tháng − sales đã lên, tự giảm khi nạp raw.
+- Theo bộ lọc MR / Brand / Kênh, tách Bệnh viện / Phòng mạch, bấm tiêu đề cột để sắp xếp, có Copy bảng và Tải Excel. Không gồm New launch.
+
 ## 5.0.7 (31/12/2026) · Hàng trả đầu quý
 - Nạp raw: dòng trả hàng (SL âm) có ngày hoá đơn 1–4 của tháng đầu quý trừ vào tháng cuối quý trước, khớp cách tính của Power BI. Từ ngày 5 trở đi giữ quý mới.
 - Đơn vừa bán vừa trả trong cùng quý mới (cùng số đơn) thì giữ quý mới. Log nạp raw liệt kê các dòng đã chuyển.

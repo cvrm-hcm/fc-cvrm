@@ -1495,6 +1495,8 @@ th.srt .thb:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border
 .fchip.hot{background:#fdf1e4;border-color:#f3c99c;color:#8a3a12}
 td.nw{white-space:nowrap}td.nw .btn+.btn{margin-left:4px}
 .mrw{max-height:none!important}
+.t.lft td,.t.lft th{white-space:nowrap}.t.lft td.nm{white-space:normal;min-width:200px;max-width:380px}
+@media (max-width:760px){.t.lft td.nm{min-width:170px;max-width:210px}.t.lft td.stick{white-space:normal;min-width:92px;max-width:110px}}
 .mrcards{display:flex;flex-direction:column;gap:10px}
 .mrc{background:var(--tile,#eef3fb);border-radius:18px;padding:12px 14px}
 .mrh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.mrh a{color:var(--ink);text-decoration:none}
@@ -3387,7 +3389,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '5.0.7';
+const APP_VER = '5.0.8';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -6532,7 +6534,7 @@ function wkSchedule(){
 const DTABS = [['ov', 'Overview'], ['mr', '<span class="lg">By MR</span><span class="sm">MR</span>'], ['risk', '<span class="lg">Risk & issue</span><span class="sm">Risk</span>'], ['bv', 'Account'], ['tq', '<span class="lg">Tender</span><span class="sm">Tender</span>']];
 const dTabs = () => { const t = nlSkus().length ? DTABS.concat([['nl', '<span class="lg">New launch</span><span class="sm">Launch</span>']]) : [...DTABS];
   if (canWk()) t.splice(1, 0, ['wk', '<span class="lg">FC tuần</span><span class="sm">FC tuần</span>']);
-  if (isReviewer() && !NEXTQ()) t.splice(1, 0, ['fy', 'Full Year']); return t; };   // FC tuần ngay sau Overview
+  if (isReviewer() && !NEXTQ()) t.splice(1, 0, ['fy', 'Full Year'], ['lf', 'FC còn lại']); return t; };   // FC tuần ngay sau Overview
 function viewDashTeam(){
   const v = $('#view'), reps = repList(), brands = [...new Set(ROWS.map(r => r.brand))].sort(), chs = [...new Set(ROWS.map(r => r.channel || '(chưa gán)'))].sort(chSort);
   if (VIEW.dRep && !reps.includes(VIEW.dRep)) VIEW.dRep = '';   // đổi team: MR đang chọn không thuộc team mới
@@ -6560,7 +6562,7 @@ function viewDashTeam(){
   { const on = v.querySelector('.dnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
   $$('[data-dt]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.dTab = b.dataset.dt; viewDashTeam(); }, '#dt'));
   const c = {a, sel, base, byRep, accs, el: $('#dt')};
-  ({ov: dashOV, fy: dashFY, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
+  ({ov: dashOV, fy: dashFY, lf: dashLeft, mr: dashMR, wk: dashWK, bv: dashBV, seg: dashSeg, tq: dashTQ, risk: dashRisk, nl: dashNL, ls: c => lstMount(c.el)})[T](c);
   v.onclick = onDashClick;
 }
 function onDashClick(e){
@@ -7025,6 +7027,29 @@ function dashFY(c){
       <div class="sub" style="margin-top:6px">Đơn vị: ${uLb()}. Act. QTD theo raw trên app: ${esc(raw)}. ${hasFy ? 'Target, Actual cả năm theo SFE của từng MR nên cộng lại không bằng số ở trên.' : ''}${prev && !all ? ` MR hiện "–": app chưa có target, actual ${prev} theo MR.` : ''} Không gồm New launch.</div></div>`;
   $('#fyp-edit') && ($('#fyp-edit').onclick = fyPbDialog);
   $('#fyp-copy') && ($('#fyp-copy').onclick = () => copyTsv([[`Full Year Performance ${d.Y}`, uS()], [`Target FY${d.Y}`, trN(d.T)], [`Actual FY${d.Y}`, trN(d.A)], ['Cần bán thêm để đạt 100%', trN(d.need)], ['FC còn lại của team', trN(d.rem)], [lbX, trN(Math.abs(d.short))], ['%Ach FY nếu đạt đúng FC', (d.fy * 100).toFixed(2) + '%']]));
+}
+/* 5.0.8 (user 31/12): FC còn lại của tháng đang chạy theo từng đơn (MR × KH × SKU) để theo dõi hàng phải ra. Còn lại = FC tháng − sales đã lên, tự giảm khi nạp raw.
+   Theo bộ lọc MR / Brand / Kênh ở trên; không gồm New launch. */
+const leftType = r => (r.atype || r.segment) === 'clinic' || r.channel === 'Clinic' ? 'pm' : ['gov', 'priv'].includes(r.atype || r.segment) || r.channel ? 'bv' : 'pm';
+function leftRows(rows){
+  const out = []; for (const r of rows){ const i = (r.mst || MST).indexOf('current'); if (r.nl || i < 0) continue; const b = Math.round(num(r.rem[i])); if (b > 0) out.push({r, b, v: r.fcvM[i] - r.actM[i], k: leftType(r), mo: MS[i]}); }
+  return out.sort((x, y) => y.v - x.v || x.r.rep_name.localeCompare(y.r.rep_name));
+}
+function dashLeft(c){
+  const all = leftRows(c.sel), i0 = MST.indexOf('current'), mo = all.length ? all[0].mo : i0 >= 0 ? MS[i0] : null, sm = (l, f) => l.reduce((t, x) => t + f(x), 0);
+  const K = [['', 'Tất cả'], ['bv', 'Bệnh viện'], ['pm', 'Phòng mạch']], f = K.some(([k]) => k === VIEW.lfF) ? VIEW.lfF : '', L = all.filter(x => !f || x.k === f);
+  const asOf = [...new Set(vTeams().map(t => ddmm(String(teamInfo(t).data_as_of || D.settings.data_as_of))))].join(', '), last = mo ? `${new Date(D.settings.year, mo, 0).getDate()}/${two(mo)}` : '';
+  const d = fyPbData(), full = !VIEW.dRep && !VIEW.dBrand && !VIEW.dCh && VIEW.team === 'ALL';
+  c.el.innerHTML = `<div class="card"><div class="bar" style="margin-bottom:4px"><h3 style="margin:0">FC còn lại${last ? ` đến ${last}` : ''}</h3><span class="grow"></span>${L.length ? `<button class="btn sm" id="lf-copy">${ico('copy')} Copy bảng</button><button class="btn sm" id="lf-xl">${ico('download')} Tải Excel</button>` : ''}</div>
+    <div class="sub" style="margin-bottom:10px">FC tháng ${mo || ''} trừ sales đã lên đến ${esc(asOf)}. Không gồm New launch.${full && d.ok && d.Q === 4 ? ` Cần ${big(d.need)} để đạt 100% FY: FC còn lại ${d.short > 0 ? `<b class="gap neg">thiếu ${big(d.short)}</b>` : `<b class="gap pos">dư ${big(-d.short)}</b>`}.` : ''}</div>
+    <div class="bar" style="margin-bottom:10px;gap:6px">${K.map(([k, l]) => { const x = all.filter(z => !k || z.k === k); return `<button class="fchip${f === k ? ' on' : ''}" data-lff="${k}" aria-pressed="${f === k}">${l} · ${x.length} · ${big(sm(x, z => z.v))}</button>`; }).join('')}</div>
+    ${L.length ? `<div class="tw mrw"><table class="t lft"><thead><tr><th class="l stick">MR</th><th class="l">Cus code</th><th class="l">Cus name</th><th class="l">SKU</th><th>Boxes</th><th>Value (VND)</th></tr></thead><tbody>${L.map(({r, b, v}) => `<tr><td class="l stick">${repLink(r.rep_name)}</td><td class="l">${esc(r.cust_code)}</td><td class="l nm">${esc(r.cust_name || '')}</td><td class="l">${esc(nlSku(r.sku))}</td><td>${nf0.format(b)}</td><td><b>${nf0.format(Math.round(v))}</b></td></tr>`).join('')}
+      <tr class="tot"><td class="l stick">Tổng</td><td class="l">${L.length} dòng</td><td></td><td></td><td>${nf0.format(sm(L, x => x.b))}</td><td>${nf0.format(Math.round(sm(L, x => x.v)))}</td></tr></tbody></table></div>` : `<div class="sub">${mo ? 'Không còn FC nào chưa ra theo bộ lọc đang chọn.' : 'Quý này không có tháng đang chạy.'}</div>`}</div>`;
+  c.el.querySelectorAll('[data-lff]').forEach(b => b.onclick = () => { VIEW.lfF = b.dataset.lff; dashLeft(c); });
+  const H = ['STT', 'MR', 'Cus code', 'Cus name', 'SKU', 'Boxes', 'Value (VND)'], T = () => [H, ...L.map(({r, b, v}, i) => [i + 1, r.rep_name, String(r.cust_code), r.cust_name || '', r.sku, b, Math.round(v)]), ['', 'Tổng', '', '', '', sm(L, x => x.b), Math.round(sm(L, x => x.v))]];
+  $('#lf-copy') && ($('#lf-copy').onclick = () => copyTsv(T()));
+  $('#lf-xl') && ($('#lf-xl').onclick = async () => { try { await getXLSX(); const ws = XLSX.utils.aoa_to_sheet(T()), n = L.length + 2; ws['!cols'] = [5, 22, 14, 46, 26, 9, 16].map(wch => ({wch}));
+    for (let i = 2; i <= n; i++) for (const k of ['F', 'G']){ const x = ws[k + i]; if (x) x.z = '#,##0'; } const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'FC con lai'); saveWb(wb, `FC_con_lai_${isoDate(new Date())}.xlsx`); } catch(e){ toast('Lỗi xuất Excel: ' + e.message); } });
 }
 function fyPbDialog(){
   const d = fyPbData(), f = v => v ? nf0.format(Math.round(v)) : '', rd = i => Math.round(num(String(i.value).replace(/[^\d]/g, '')));
