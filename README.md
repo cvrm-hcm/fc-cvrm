@@ -13,6 +13,9 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.6 (31/12/2026) · Full Year Performance: nguồn Actual
+- Thẻ ghi rõ Actual lấy từ Power BI hay từ raw trên app (không gồm Firialta và Qlaira). Kỳ `YYYYFY-PB`, dòng `SRC` = 1 là raw. Nhập lại số Power BI thì tự về nguồn Power BI.
+
 ## 5.0.5 (31/12/2026) · Full Year Performance: Actual quý
 - Trả lại ô Actual quý (bản 5.0.4 bỏ). Để trống thì app chốt Act. QTD trên app lúc lưu.
 - Actual FY đổi mà Actual quý vẫn là số cũ thì không cho lưu, tránh phần còn thiếu bị sai.
