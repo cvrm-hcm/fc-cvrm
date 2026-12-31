@@ -3387,7 +3387,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '5.0.2';
+const APP_VER = '5.0.3';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -5010,11 +5010,11 @@ const rbTgtOf = (rep, pk, b) => { const x = (D.qTgt || []).find(t => t.period ==
 function incRB(rep, M, I){
   const C = M.C, Y = +D.settings.year, Q = +D.settings.quarter; if (Q % 2) return {na: true, Q};
   const Qp = Q - 1, pkP = pkey(Y, Qp), TC = C.teams[M.team], rb = I.rb || {}, pool = M.pool;
-  const rows = ALLROWS.filter(r => r.rep_name === rep && !r.nl && !r.co), brands = [...new Set([...rows.map(r => r.brand), ...Object.keys(TC.quant), ...(D.qTgt || []).filter(t => t.period === pkP + '-RB' && t.rep_name === rep).map(t => t.sku.replace(/#ACT$/, ''))])];
-  const cur = new Map(M.all.map(x => [x.b, x]));
+  const rows = ALLROWS.filter(r => r.rep_name === rep && !r.nl && !r.co), brands = [...new Set([...rows.map(r => r.brand), ...Object.keys(TC.quant), ...(D.qTgt || []).filter(t => t.period === pkP + '-RB' && t.rep_name === rep).map(t => t.sku.replace(/#(ACT|QTD)$/, ''))])];
+  const cur = new Map(M.all.map(x => [x.b, x])), hasS = suf => (D.qTgt || []).some(t => t.period === pkP + '-RB' && t.rep_name === rep && t.sku.endsWith(suf));   // 5.0.3: nguồn Act. quý trước xét theo từng MR (SFE / app lưu)
   const B = brands.map(b => { const rs = rows.filter(r => r.brand === b), aAuto = rs.reduce((t, r) => t + num(r.act[3]), 0), tIn = pnum((rb.tgt || {})[b]), tP = tIn !== null ? tIn : rbTgtOf(rep, pkP, b), achIn = pnum((rb.ach || {})[b]);
     const aS = rbActOf(rep, pkP, b), aP = achIn !== null && tP ? tP * achIn / 100 : aS !== null ? aS : sfeHas(pkP) ? 0 : aAuto, c = cur.get(b) || {tgt: 0, fc: 0};
-    return {b, w: num((M.wEff || TC.quant)[b] || 0), tP, aP, achP: tP ? aP / tP : null, tC: c.tgt, fC: c.fc, tgtSrc: tIn !== null ? 'tay' : tP !== null ? 'admin' : '', actSrc: achIn !== null && tP ? 'tay' : (D.qTgt || []).some(t => t.period === pkP + '-RB' && /#ACT$/.test(t.sku)) ? 'sfe' : sfeHas(pkP) ? 'auto' : 'raw'}; });
+    return {b, w: num((M.wEff || TC.quant)[b] || 0), tP, aP, achP: tP ? aP / tP : null, tC: c.tgt, fC: c.fc, tgtSrc: tIn !== null ? 'tay' : tP !== null ? 'admin' : '', actSrc: achIn !== null && tP ? 'tay' : !hasS('#QTD') || hasS('#ACT') ? (sfeHas(pkP) ? 'sfe' : 'raw') : 'auto'}; });
   const haveT = B.some(x => x.tP), sum = f => B.reduce((t, x) => t + num(f(x)), 0);
   const tPall = sum(x => x.tP), aPall = sum(x => x.aP), achPtot = tPall ? aPall / tPall : null;
   const tH = tPall + sum(x => x.tC), sH = aPall + sum(x => x.fC), achH = haveT && tH ? sH / tH : null,   // 4.25.3: chưa có target quý trước (MR mới) → không tính roll-back

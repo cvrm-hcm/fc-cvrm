@@ -13,6 +13,10 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.0.3 (31/12/2026) · Sửa bảng Roll-back của WHC
+- Thưởng → Roll-back: các dòng `#QTD` (số bán quý trước do app lưu) bị đọc thành brand riêng và cộng nhầm vào target, làm %Ach quý trước và nửa năm thấp hơn thực tế. Nay chỉ còn các brand thật.
+- Nhãn nguồn Act. quý trước (SFE / app lưu) xét theo từng MR.
+
 ## 5.0.2 (31/12/2026) · Nạp SFE theo từng team
 - Tools → Target & Actual các quý (SFE): nạp lại 1 quý chỉ thay số của team có trong bảng dán. Trước đây dán số của 1 team sẽ xoá số cùng quý của team kia.
 - Đã nạp target Q3 của WHC theo MR × brand (kỳ `2026Q3-RB`); actual Q3 của WHC lấy raw × ratio hiện tại (`#QTD`), chưa phải SFE.
