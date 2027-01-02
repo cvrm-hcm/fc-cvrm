@@ -1909,6 +1909,86 @@ body.u-vnd table.mrt :is(th,td){padding-left:4px;padding-right:4px}body.u-vnd ta
 table.tqt .tqa{white-space:normal;max-width:240px}
 .u-vnd .bvd-k .kpi .v,.u-vnd .bvd-k .kpi .v:has(.kvn){font-size:14px;white-space:nowrap;letter-spacing:-.2px}.u-vnd .bvd-k .kpi{padding-left:11px;padding-right:6px}.u-vnd .bvd-k .kpi .v .ku{font-size:10.5px;margin-left:2px}
 @media (max-width:760px){.meas button{min-height:34px;padding:4px 14px}}
+/* ===== 5.1: giao diện kính cho Dashboard · Tools · Admin. body.gz = đang bật (menu tài khoản để tắt, tắt là về đúng giao diện 5.0), body.gzs = tab đang mở dùng lớp này.
+   Bảng, ô nhập, chart luôn nền trắng đặc. Chỉ làm mờ (backdrop-filter) ở thanh menu và hộp thoại; thẻ chỉ trong suốt nhẹ nên cuộn không nặng máy. */
+.ovk{min-width:0}@media (max-width:760px){.ovk{grid-template-columns:repeat(2,minmax(0,1fr))}.ovt .d>span{white-space:normal}}   /* 2 ô bên phải tràn khỏi thẻ trên điện thoại */
+@media (max-width:760px){.fchead .stchips{flex:1 1 100%;justify-content:flex-start}.kstrip .kfc .pbar{display:none}}   /* nhãn hạn nộp lệch trái, thanh %Ach co còn 1 chấm */
+.nqset>.ck>span{min-width:0}
+.gz{--n1:#1e3762;--n2:#284a84;--n3:#35619f;--gl:rgba(255,255,255,.74);--ed:rgba(255,255,255,.95);--gsh:0 10px 30px rgba(27,49,87,.09)}
+html:has(body.gzs){background:#e9eff9}
+body.gzs{background:transparent}
+body.gzs::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(80vmax 64vmax at 102% 4%,#b9d0f7,transparent 62%),radial-gradient(70vmax 64vmax at -8% 62%,#c3ebef,transparent 60%),radial-gradient(64vmax 54vmax at 104% 106%,#f4dcee,transparent 58%),#e9eff9}
+.gz .modal-bg{background:rgba(16,28,54,.42)}
+.gz .modal{background:rgba(252,253,255,.93);border:1px solid var(--ed);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6)}
+.gz .umenu-b,.gz .npop{border:1px solid var(--ed)}
+.gzs #view .card{background:var(--gl);border:1px solid var(--ed);box-shadow:var(--gsh)}
+.gzs #view .card .tw,.gzs #view>.tw{background:#fff}
+.gzs #view .card .ovt,.gzs #view .drop{background:rgba(40,74,132,.05)}
+.gzs #view input:not([type=checkbox]):not([type=radio]):not([type=file]),.gzs #view select,.gzs #view textarea{background-color:#fff}
+.gzs #view .card>select,.gzs #view .card .bar select,.gzs #view .card :is(.bar,.flt) input:is([type=search],[type=text]),.gzs #view .card .poa-g,.gzs #view .card select:not(.box):not(td select){border:1px solid #d5dceb}.gzs #view .card .poa-g{border-radius:10px;padding:8px 10px}
+/* Khối số chính: 1 số lớn, thanh %Ach, 3 ô nhỏ */
+.hx{color:#fff;display:grid;gap:14px;grid-column:1/-1;min-width:0}
+.hx a{color:inherit;text-decoration:none}
+.hxm{display:block;min-width:0}.hxl{display:flex;gap:8px;align-items:baseline;font-size:14px;color:#e3ecfb}.hxl .f{margin-left:auto;font-size:13px}
+.hxv{display:block;font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.hxv small{font-size:19px;font-weight:600;letter-spacing:0;margin-left:6px}
+.hxb{position:relative;display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.24);margin:12px 0 8px;overflow:hidden}.hxb i{display:block;height:100%;border-radius:5px;background:#fff}
+.hxr{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:#e3ecfb}.hxr b{color:#fff;font-weight:700}
+.hxr.fy{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2)}
+.hx .ovk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hx .ovt,.hx .ovk .ovt:first-child{grid-column:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:16px;padding:13px 14px;color:#fff;gap:6px}
+.hx .ovt:hover{background:rgba(255,255,255,.2);color:#fff}
+.hx .ovt .l,.hx .ovt .d,.hx .ovt .v small{color:#e3ecfb}.hx .ovt .d b,.hx .ovt .v{color:#fff}.hx .ovt .v{font-size:24px;font-weight:700}
+.hx .good-t,.hx .ovt .v.good-t,.hx .gr.up{color:#a9efc4}.hx .bad-t,.hx .ovt .v.bad-t,.hx .gr.down{color:#ffc4bb}.hx .mid-t{color:#ffdf9a}.hx .muted,.hx .gr.flat{color:#e3ecfb}
+.gzs .ovmain .ovch{margin-top:0;padding-top:0;border-top:0}
+.hxt{font-size:22px;font-weight:600;letter-spacing:-.3px;margin:0;color:#fff}
+.ovt .ms{display:none}
+@media (min-width:761px){
+  .hx{background:radial-gradient(520px 300px at 100% 0,rgba(255,255,255,.13),transparent 70%),linear-gradient(150deg,var(--n1),var(--n2) 50%,#3d6cb0);border-radius:22px;padding:22px 26px;box-shadow:0 16px 40px rgba(40,74,132,.24)}
+  .hx.ov{grid-template-columns:minmax(300px,5fr) 7fr;gap:30px;align-items:center}
+  .u-vnd .hx.ov{grid-template-columns:1fr;gap:16px}.hx .ovt .v{white-space:nowrap}   /* số VND đủ: 3 ô xuống hàng dưới cho đủ rộng */
+  .hx.ad .ovk{grid-template-columns:repeat(4,minmax(0,1fr))}.hx.ad{margin-bottom:16px}
+  .gzs .toolnav{background:var(--gl);border:1px solid var(--ed);border-radius:14px;padding:5px;box-shadow:var(--gsh)}
+  .gzs .top{background:linear-gradient(rgba(233,239,249,.97) 55%,rgba(233,239,249,0));-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.gzs.scr .top{box-shadow:none}
+}
+@media (min-width:761px) and (max-width:1180px){.hx.ov{grid-template-columns:1fr;gap:18px}.hx.ad .ovk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1181px){.gz .side{background:var(--gl);border:1px solid var(--ed);border-radius:24px;box-shadow:var(--gsh);top:14px;left:14px;bottom:14px;width:210px;margin:0;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}.gz .side .tabs{background:transparent}.gz .sbrand{font-size:17.5px;white-space:nowrap}}
+@media (max-width:760px){
+  /* thanh tab nổi: mọi tab, để đổi tab không nhảy */
+  .gzs{--gl:#fff}   /* thẻ đầu nằm đè lên mép vùng navy: để trắng đặc, không lộ vệt */
+  .gz .side .tab{min-width:0;flex:1 1 0;padding-left:0;padding-right:0}.gz .side .tab .tl{white-space:nowrap}body.gz.hasfab .side .tab .tl{font-size:10.5px}
+  .gz .side .tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;gap:0;border:1px solid var(--ed);border-radius:28px;background:rgba(255,255,255,.95);box-shadow:0 12px 34px rgba(27,49,87,.24);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7)}
+  body.gz.tbh .tabs{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)))}
+  .gz main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  /* vùng navy: header + tiêu đề + số chính; cao bao nhiêu do gzZone() đo */
+  .gzs main{position:relative;isolation:isolate}
+  .gzs main::before{content:"";position:absolute;inset:0 0 auto;height:var(--hz,0);z-index:-1;border-radius:0 0 30px 30px;background:radial-gradient(300px 240px at 100% 12%,rgba(255,255,255,.1),transparent 70%),linear-gradient(172deg,var(--n1),var(--n2) 50%,var(--n3));box-shadow:0 12px 34px rgba(40,74,132,.22)}
+  .gzs #sbar,.gzs .top{background:var(--n1)}
+  .gzs .top .brand,.gzs .top .chips,.gzs .top .chips *{color:#fff}
+  .gzs .top .chips select option{color:#16223a}
+  .gzs .who .ibtn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .gzs .who .umenu-b .mi{color:var(--ink)}
+  .gzs .dhd h2{color:#fff}
+  .gzs .dh1 .btn,.gzs .abar>.btn,.gzs .dflt select{background-color:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.3);color:#fff}
+  .gzs .dflt select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+  .gzs .dflt select option{color:#16223a}
+  .gzs .dh2 .dnav button,.gzs .abar .dnav button{color:#dfe9fb;background:transparent}
+  .gzs .dh2 .dnav button.on,.gzs .abar .dnav button.on{background:#fff;border-color:#fff;color:var(--n2)}
+  .gzs .dnav.go button.on{background:transparent;border-color:transparent}
+  .gzs .dhd{margin-bottom:18px}.gzs .abar{margin-bottom:18px}
+  .hxl .f{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hxv{font-size:46px}.hx{margin-bottom:10px;padding:0 2px}
+  .hx .ovk{gap:8px}.hx .ovt,.hx .ovk .ovt:first-child{padding:10px 11px;gap:3px}.hx .ovt .l{font-size:12.5px;line-height:1.3}.hx .ovt .l [aria-hidden]{display:none}.hx .ovt .v{font-size:18px;letter-spacing:-.3px;white-space:nowrap}.hx .ovt .v small{font-size:12px;margin-left:3px}
+  .hx.ov .ovt .d,.hx .hxd{display:none}.hx.ov .ovt .ms{display:block;font-size:12.5px;line-height:1.3;color:#e3ecfb}.hx.ov .ovt .ms.bad-t{color:#ffc4bb}.hx.ov .ovt .ms.good-t{color:#a9efc4}
+  .hx.ad .ovk{grid-template-columns:repeat(2,minmax(0,1fr))}.hx.ad .ovt .d{font-size:12.5px}
+  .u-vnd .hxv{font-size:34px}.u-vnd .hxv small{font-size:14px}.u-vnd .hx.ov .ovk{grid-template-columns:minmax(0,1fr)}.u-vnd .hx.ov .ovt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}.u-vnd .hx.ov .ovt .ms{grid-column:1/-1}
+  /* Tools: 4 ô icon, không phải vuốt ngang */
+  .gzs .toolnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;overflow:visible;margin:2px 0 18px}
+  .gzs .toolnav button{flex-direction:column;justify-content:flex-start;gap:5px;padding:10px 4px 9px;font-size:12.5px;line-height:1.25;white-space:normal;text-align:center;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .gzs .toolnav button svg{width:20px;height:20px}
+  .gzs .toolnav button.on{background:#fff;border-color:#fff;color:var(--n2)}
+}
+@media (prefers-reduced-transparency:reduce){.gz{--gl:#fff}.gz .modal,.gz .side .tabs{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -1973,6 +2053,17 @@ function bxBegin(g){
 const bxv = (g, fn) => { const end = bxBegin(g); try { return fn(); } finally { end(); } };
 // Tên cột dùng chung cho mọi bảng. Thứ tự (user 31/12): sales các quý → Target → Act. QTD → FC → %Ach QTD → %Ach FC → Gap → Gr vs LYSP → Gr vs quý trước │ FC cả năm → %Ach cả năm → Gr vs năm trước │ cột khác
 const HQ = () => { const q = `Q${+D.settings.quarter}`; return {qtd: 'Act. QTD', t: `Target ${q}`, f: `FC ${q}`, aq: '%Ach QTD', a: '%Ach FC', g: 'Gap', ly: 'Gr vs LYSP', lq: `Gr vs ${P[3].label}`}; };
+// 5.1: giao diện kính (Dashboard · Tools · Admin). Tắt ở menu tài khoản, nhớ theo máy
+let GZ_ON = (() => { try { return localStorage.getItem('fcapp_kinh') !== '0'; } catch(e){ return true; } })();
+const GZ = () => GZ_ON, gzSec = () => GZ_ON && !!ME && !!D && (VIEW.tab === 'dash' || VIEW.tab === 'admin' || isTool(VIEW.tab));
+function gzBody(){ const b = document.body.classList; b.toggle('gz', GZ_ON); b.toggle('gzs', gzSec()); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = gzSec() ? '#1e3762' : '#e5eefa'; }
+let GZ_RO = null;
+function gzZone(){   // điện thoại: vùng navy dài tới hết khối số chính (hoặc hết hàng tab), thẻ đầu tiên nằm đè lên mép
+  const m = $('main'); if (!m) return; if (!gzSec() || innerWidth > 760){ m.style.removeProperty('--hz'); return; }
+  const el = $('#dt .hx') || $('.dhd') || $('.abar') || $('.toolnav'), one = el && (el.classList.contains('toolnav') && VIEW.tab === 'recap');
+  const z = el ? Math.round(el.getBoundingClientRect().bottom - m.getBoundingClientRect().top + (one ? 9 : 44)) : 0; if (m.style.getPropertyValue('--hz') !== z + 'px') m.style.setProperty('--hz', z + 'px'); }
+function gzWatch(){ if (GZ_RO) GZ_RO.disconnect(); gzZone(); if (!gzSec() || !window.ResizeObserver) return; GZ_RO = new ResizeObserver(() => gzZone()); ['#view', '#wkban', '#dupban'].forEach(q => $(q) && GZ_RO.observe($(q))); }
+addEventListener('resize', () => gzZone());
 const uBody = () => { document.body.classList.toggle('u-vnd', UNIT === 'vnd'); };
 const tyF = v => { const a = Math.abs(v) / 1e9; return (a >= 100 ? nf1 : a < .01 ? nf3 : nf2).format(v / 1e9); }, nf3 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 3, minimumFractionDigits: 3});
 const tr = v => { if (BXR) return Math.round(num(v)) ? nf0.format(Math.round(v)) : '–'; if (!v || Math.abs(v) < 5e4) return '–'; const u = uNow(); if (u === 'vnd') return nf0.format(Math.round(v)); if (u === 'ty') return tyF(v); const m = v / 1e6; return Math.abs(m) < 100 ? nf1.format(m) : nf0.format(m); };
@@ -3389,7 +3480,7 @@ async function refreshData(auto = false, quiet = false){
 }
 // 4.26: báo có bản mới. GitHub Pages giữ cache trang ~10 phút nên máy có thể chạy bản cũ: đọc ver.json (vài byte, không cache),
 // chỉ báo khi số bản trong ver.json MỚI HƠN bản đang chạy (ver.json cũ hoặc thiếu thì im lặng). Deploy: sửa APP_VER + ver.json cùng lúc.
-const APP_VER = '5.0.8';
+const APP_VER = '5.1.0';
 const verGt = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
 let NEW_VER = null, VER_AT = 0;
 async function verCheck(force){
@@ -3592,7 +3683,7 @@ function render0(){
     <div class="who"><button class="ibtn rf" id="refresh" aria-label="Làm mới" data-tip="Tải số mới nhất: FC các MR vừa nhập, trạng thái submit / duyệt.&#10;App cũng tự làm mới khi bạn quay lại sau ≥ 1 phút."><span class="ic">${ico('refresh')}</span><span class="t">${hhmm(LOADED_AT)}</span></button>
       <button class="ibtn gsb" id="gs-btn" aria-label="Tìm account" aria-expanded="false">${ico('search')}</button><div class="nwrap"><button class="ibtn" id="bell" aria-label="Thông báo${nts.length ? ': ' + nts.length + ' việc' : ''}" aria-expanded="false">${ico('bell')}${nts.length ? `<span class="dot">${nts.length}</span>` : ''}</button><div class="npop" id="npop" hidden></div></div>
       <details class="umenu"><summary aria-label="Tài khoản · ${esc(ME.rep_name)}"><span class="avt">${avt}</span><span class="me"><b>${esc(ME.rep_name)}</b><span class="rl">${ME.role}${isCFO() ? ' · CFO' : ''}</span></span>${ico('chev')}</summary>
-      <div class="umenu-b"><button class="mi mob" id="refresh2">${ico('refresh')} Làm mới · ${hhmm(LOADED_AT)}</button>${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${pushCan() ? `<button class="mi" id="push">${ico('bell')} Nhắc nộp FC</button>` : ''}${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
+      <div class="umenu-b"><button class="mi mob" id="refresh2">${ico('refresh')} Làm mới · ${hhmm(LOADED_AT)}</button>${canAsMR() ? `<button class="mi" id="asmr">${asMR() ? ico('back') + ' Về giao diện Admin' : ico('user') + ' Giao diện MR'}</button>` : ''}${selfOn() ? `<button class="mi" id="lookup">${ico('search')} Tra cứu địa bàn</button>` : ''}${pushCan() ? `<button class="mi" id="push">${ico('bell')} Nhắc nộp FC</button>` : ''}<button class="mi" id="gzt" aria-pressed="${GZ()}">${ico('tune')} Giao diện kính: ${GZ() ? 'bật' : 'tắt'}</button>${MODE === 'cloud' ? `<button class="mi" id="chpw">${ico('key')} Đổi mật khẩu</button>` : ''}<button class="mi" id="logout">${ico('x')} Đăng xuất</button></div></details></div></header>
     <main>${pqBanner(s)}${NEXTQ() && terrOn() && VIEW.tab === 'fc' && (ME.role === 'MR' || asMR()) && D.mapAll ? (l => l.length ? terrDiffHtml(l, true) : '')(TERR.diff(ME.rep_name)) : ''}${MODE === 'demo' ? `<div class="demo-banner">Bản DEMO: dữ liệu giả lập, lưu trong trình duyệt. Đổi vai trò (MR / RFFM / Admin / CFO) bằng Đăng xuất.</div>` : ''}${dbOldNote()}<div id="wkban">${wkBannerHtml()}</div><div id="dupban">${dupBannerHtml()}</div>${isTool(VIEW.tab) && tls.length > 1 ? `<div class="toolnav" role="tablist" aria-label="Tools">${tls.map(t => `<button role="tab" class="${t.k === VIEW.tab ? 'on' : ''}" data-tool="${t.k}">${ico(t.ic)}<span>${t.l}</span></button>`).join('')}</div>` : ''}<div id="view"></div></main></div></div>`;
   { const on = $('.toolnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
   $$('[data-tool]').forEach(b => b.onclick = () => { VIEW.tab = VIEW.lastTool = b.dataset.tool; render(); window.scrollTo({top: 0}); });
@@ -3605,11 +3696,12 @@ function render0(){
   $('#refresh').onclick = () => refreshData(false); $('#lookup') && ($('#lookup').onclick = () => { $('.umenu').open = false; lookupDialog(); });
   gsBind(); notifBind();
   $('#gs-btn').onclick = e => { e.stopPropagation(); const t = $('.top'), on = !t.classList.contains('so'); t.classList.toggle('so', on); $('#gs-btn').setAttribute('aria-expanded', on); if (on) $('#gs-q').focus(); else { $('#gs-q').blur(); document.body.classList.remove('kb'); } };   // 4.43: điện thoại — kính lúp mở ô tìm
+  $('#gzt').onclick = () => { GZ_ON = !GZ_ON; try { localStorage.setItem('fcapp_kinh', GZ_ON ? '1' : '0'); } catch(e){} render(); };
   $('#refresh2').onclick = () => { $('.umenu').open = false; refreshData(false); };
-  uBody(); $('#team-sel') && ($('#team-sel').onchange = e => setTeam(e.target.value));
+  uBody(); gzBody(); $('#team-sel') && ($('#team-sel').onchange = e => setTeam(e.target.value));
   $('#unit-sel') && ($('#unit-sel').onchange = e => setUnit(e.target.value));
   document.body.classList.remove('hasfab');
-  ({fc: viewFC, ls: viewLS, poa: viewPOA, inc: viewINC, sim: viewSIM, recap: viewRECAP, dash: viewDash, admin: viewAdmin})[VIEW.tab](); undoBar();
+  ({fc: viewFC, ls: viewLS, poa: viewPOA, inc: viewINC, sim: viewSIM, recap: viewRECAP, dash: viewDash, admin: viewAdmin})[VIEW.tab](); undoBar(); gzWatch();
 }
 
 /* =========================================================
@@ -6548,7 +6640,7 @@ function viewDashTeam(){
   const tabs = dTabs(), accs = accAnalysis(sel), T = tabs.some(([k]) => k === VIEW.dTab) ? VIEW.dTab : 'ov', nHi = accs.filter(o => o.level === 'hi').length;
   const nWk = canWk() ? wkBadNow(vTeams()) : 0, nLs = tabs.some(([k]) => k === 'ls') ? lstLateN() : 0;
   const noBC = T === 'nl' || T === 'wk' || T === 'ls' || T === 'fy';   // 4.61 (D2): ô Brand / Channel luôn ở chỗ cũ, tab không dùng thì khoá thay vì ẩn → thanh lọc + tab không nhảy
-  v.innerHTML = `<div class="dhd"><div class="dh1"><h2>Dashboard ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}</h2>
+  v.innerHTML = `<div class="dhd"><div class="dh1"><h2>Dashboard${GZ() ? '<span class="dt">' : ''} ${P[4].label}${TEAMS.length > 1 ? ' · ' + esc(teamName(VIEW.team)) : ''}${GZ() ? '</span>' : ''}</h2>
       <button class="btn" id="d-meet" data-tip="Trình chiếu toàn màn hình: cả team rồi từng MR">${ico('slides')} <span class="dt">Trình chiếu</span></button><button class="btn" id="d-exp" data-tip="File gồm cả team đang xem (không theo bộ lọc MR / brand / kênh). Sheet đầu là Summary để đưa lên slide.">${ico('download')} <span class="dt">Xuất </span>Excel<span class="dt"> cả team</span></button></div>
     <div class="dh2"><div class="dflt"><label class="fl"><span class="flb">MR</span><select id="d-rep" aria-label="MR"><option value="">Cả team</option>${reps.map(r => `<option ${r === VIEW.dRep ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
       <label class="fl${noBC ? ' off' : ''}"${noBC ? ' data-tip="Tab này không lọc theo brand"' : ''}><span class="flb">Brand</span><select id="d-b" aria-label="Brand"${noBC ? ' disabled' : ''}><option value="">Mọi brand</option>${brands.map(b => `<option ${b === VIEW.dBrand ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
@@ -6636,7 +6728,7 @@ function ovWkDeltaHtml(c){
   const r = ovWkDelta(c); if (!r) return '';
   const body = r.na ? `<span class="v"><span class="muted">–</span></span><span class="d"><span>${esc(r.na)}</span></span>`
     : r.miss ? `<span class="v"><span class="muted">…</span></span><span class="d"><span>đang tải số chốt</span></span>`
-    : `<span class="v ${r.d < -5e5 ? 'bad' : r.d > 5e5 ? 'good' : ''}-t">${Math.abs(r.d) < 5e5 ? '0' : (r.d > 0 ? '+' : '−') + ovNum(Math.abs(r.d)).join('<small>') + '</small>'}</span><span class="d"><span>${esc(r.lbl.replace('vs ', ''))}: <b>${ovNum(r.prev).join(' ')}</b></span>${r.prev && Math.abs(r.d) >= 5e5 ? `<span class="${r.d >= 0 ? 'good' : 'bad'}-t">${r.d >= 0 ? '+' : '−'}${Math.abs(r.d / r.prev) < 5e-4 ? '<0.1' : (Math.abs(r.d / r.prev) * 100).toFixed(1)}%</span>` : ''}</span>`;
+    : `<span class="v ${r.d < -5e5 ? 'bad' : r.d > 5e5 ? 'good' : ''}-t">${Math.abs(r.d) < 5e5 ? '0' : (r.d > 0 ? '+' : '−') + ovNum(Math.abs(r.d)).join('<small>') + '</small>'}</span><span class="ms">${esc(r.lbl.replace('chốt 17:00 ', ''))}</span><span class="d"><span>${esc(r.lbl.replace('vs ', ''))}: <b>${ovNum(r.prev).join(' ')}</b></span>${r.prev && Math.abs(r.d) >= 5e5 ? `<span class="${r.d >= 0 ? 'good' : 'bad'}-t">${r.d >= 0 ? '+' : '−'}${Math.abs(r.d / r.prev) < 5e-4 ? '<0.1' : (Math.abs(r.d / r.prev) * 100).toFixed(1)}%</span>` : ''}</span>`;
   return `<a href="#" class="ovt" id="ov-wkd" data-go="wk"${r.go ? ` data-wkt="${esc(r.go.team)}"${r.go.due ? ` data-wkdue="${r.go.due}"` : ''}` : ''}><span class="l">FC đổi vs tuần trước <span aria-hidden="true">↗</span></span>${body}</a>`;
 }
 function ovWkSubHtml(){
@@ -6645,10 +6737,10 @@ function ovWkSubHtml(){
     if (io >= 0){ B.reps.forEach(x => { n++; if (x.w[io] && x.w[io].st === 'ok') ok++; }); due.push(`${B.cfg.short} ${vnDm(B.open)}`); }
     if (il >= 0){ B.reps.forEach(x => { const st = x.w[il] && x.w[il].st; if (st === 'late') late++; if (st === 'none') none++; if (st === 'miss') pend++; }); lastD.push(vnDm(B.last)); } }
   if (!n && !lastD.length) return '';
-  return `<a href="#" class="ovt" data-go="wk"><span class="l">Nộp FC tuần <span aria-hidden="true">↗</span></span><span class="v">${n ? ok : '–'}<small>/${n} MR</small></span>
+  return `<a href="#" class="ovt" data-go="wk"><span class="l">Nộp FC tuần <span aria-hidden="true">↗</span></span><span class="v">${n ? ok : '–'}<small>/${n} MR</small></span><span class="ms ${late + none + pend ? 'bad' : 'good'}-t">${!lastD.length ? (due.length ? 'hạn ' + esc(due[0]) : '') : late + none + pend ? `${late + none + pend} trễ / không nộp` : 'tuần trước đủ'}</span>
     <span class="d"><span>${due.length ? 'hạn ' + esc(due.join(' · ')) : 'tuần này'}</span></span>${lastD.length ? `<span class="d"><span>Tuần ${esc([...new Set(lastD)].join(', '))}:</span><span class="${late + none + pend ? 'bad' : 'good'}-t">${late + none + pend ? [late && `${late} trễ`, none && `${none} không nộp`, pend && `${pend} chưa nộp`].filter(Boolean).join(' · ') : 'đủ, đúng giờ'}</span></span>` : ''}</a>`;
 }
-function ovWkTiles(c){ if (NEXTQ()){ const Z = nqStat(c); return `<a href="#" class="ovt" data-go="mr"><span class="l">Nộp FC ${esc(P[4].label)} <span aria-hidden="true">↗</span></span><span class="v">${Z.ok}<small>/${Z.n} MR</small></span><span class="d"><span>${Z.dl ? 'hạn ' + esc(Z.dl) : 'chưa đặt hạn'}</span></span></a>`; }
+function ovWkTiles(c){ if (NEXTQ()){ const Z = nqStat(c); return `<a href="#" class="ovt" data-go="mr"><span class="l">Nộp FC ${esc(P[4].label)} <span aria-hidden="true">↗</span></span><span class="v">${Z.ok}<small>/${Z.n} MR</small></span><span class="ms">${Z.dl ? 'hạn ' + esc(Z.dl) : 'chưa đặt hạn'}</span><span class="d"><span>${Z.dl ? 'hạn ' + esc(Z.dl) : 'chưa đặt hạn'}</span></span></a>`; }
   return ovWkDeltaHtml(c) + ovWkSubHtml(); }
 async function ovWkFill(c){
   const r = ovWkDelta(c); if (!r || !r.miss) return;
@@ -6664,16 +6756,23 @@ function ovHeroHtml(c){
   const sv = v => ovNum(v).join(' '), gap = a.gap === null ? '' : a.gap < -5e4 ? `Cần thêm <b>${sv(-a.gap)}</b> để đạt 100% target` : a.gap > 5e4 ? `Vượt target <b>${sv(a.gap)}</b>` : 'Đạt target';
   const gl = a.gLy === null || a.gLy === undefined ? '–' : `${a.gLy >= 0 ? '+' : '−'}${Math.abs(Math.round(a.gLy * 100))}%`;
   const todo = OV_TODO = ovTodo(c);
-  return `<div class="ovx"><div class="ovcol ovcl1">
-    <section class="card ovc ovmain"><div class="ovh"><h2>Tổng quan ${P[4].label}</h2><span class="grow"></span>${VIEW.dRep || VIEW.dBrand || VIEW.dCh ? `<span class="sub">đang lọc: ${esc([VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '))}</span>` : ''}</div>
+  const flt = [VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '), hasA = a.ach !== null && a.ach !== undefined && isFinite(a.ach);
+  // 5.1: 1 số lớn (FC quý) + thanh %Ach + 3 ô nhỏ, thay 4 ô bằng nhau
+  const hero = !GZ() ? '' : `<section class="hx ov" aria-label="Tổng quan ${esc(P[4].label)}"><div class="hxm"><a href="#" data-go="mr" style="display:block"><span class="hxl">FC ${esc(P[4].label)}${flt ? `<span class="f">đang lọc: ${esc(flt)}</span>` : ''}</span><span class="hxv">${fv}<small>${fu}</small></span>
+      <span class="hxb" role="img" aria-label="%Ach ${hasA ? pct1(a.ach) : 'chưa có target'}"><i style="width:${hasA ? Math.max(0, Math.min(100, a.ach * 100)) : 0}%"></i></span>
+      <span class="hxr"><span><b>${hasA ? pct1(a.ach) : '–'}</b> target ${tv} ${tu}</span>${a.gap === null ? '' : a.gap < -5e4 ? `<span>còn thiếu <b>${sv(-a.gap)}</b></span>` : a.gap > 5e4 ? `<span>vượt <b>${sv(a.gap)}</b></span>` : '<span>đạt target</span>'}</span></a>
+      <a href="#" class="hxr fy" data-go="fy"><span>${esc(L.fc)} <b>${y.filled ? `${yv} ${yu}` : '–'}</b></span>${y.filled ? grHtml(y.g) : ''}</a></div>
+    <div class="ovk"><a href="#" class="ovt" data-go="fy"><span class="l">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : `<span>Act. QTD<span class="hxd"> · đến ${ASOF_DM}</span></span>`} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span>${pace === null ? '' : `<span class="ms ${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm vs phasing</span>`}<span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>${ovWkTiles(c)}</div></section>`;
+  return `<div class="ovx">${hero}<div class="ovcol ovcl1">
+    <section class="card ovc ovmain">${GZ() ? '' : `<div class="ovh"><h2>Tổng quan ${P[4].label}</h2><span class="grow"></span>${VIEW.dRep || VIEW.dBrand || VIEW.dCh ? `<span class="sub">đang lọc: ${esc([VIEW.dRep, VIEW.dBrand, VIEW.dCh && chLabel(VIEW.dCh)].filter(Boolean).join(' · '))}</span>` : ''}</div>
       <div class="ovk">
         <a href="#" class="ovt" data-go="mr"><span class="l">FC quý <span aria-hidden="true">↗</span></span><span class="v">${fv}<small>${fu}</small></span><span class="d"><span>Target <b>${tv} ${tu}</b></span><span class="${achClass(a.ach)}-t">%Ach ${achMark(a.ach)}${pct1(a.ach)}</span></span><span class="d ovfy" data-go="fy"><span>${esc(L.fc)} <b>${y.filled ? `${yv} ${yu}` : '–'}</b></span>${y.filled ? grHtml(y.g) : ''}</span></a>
         <a href="#" class="ovt" data-go="fy"><span class="l">${NEXTQ() ? 'Act. · quý chưa bắt đầu' : 'Act. QTD · đến ' + ASOF_DM} <span aria-hidden="true">↗</span></span><span class="v">${qv}<small>${qu}</small></span><span class="d"><span>Phasing <b>${PACE ? pct(PACE) : '–'}</b></span>${pace === null ? '' : `<span class="${pace >= 0 ? 'good' : 'bad'}-t">${pace >= 0 ? '+' : '−'}${Math.abs(pace)} điểm</span>`}</span></a>
         ${ovWkTiles(c)}
-      </div>
+      </div>`}
       <div class="ovch"><div class="ovcl"><div class="ovst">FC và sales theo tháng</div>
         <div class="ovgr ${a.gLy > 0 ? 'up' : a.gLy < 0 ? 'down' : ''}">${gl}</div><div class="sub">FC quý so với cùng kỳ năm trước (LYSP)</div>
-        ${gap ? `<div class="ovgap">${gap}</div>` : ''}${(() => { const n = c.sel.filter(r => !r.nl).length, f = c.sel.filter(r => !r.nl && r.filled).length, z = (c.byRep || []).filter(x => x.n && !x.filled).length; if (!n) return '';   // 4.51 (R4): độ phủ FC
+        ${gap && !GZ() ? `<div class="ovgap">${gap}</div>` : ''}${(() => { const n = c.sel.filter(r => !r.nl).length, f = c.sel.filter(r => !r.nl && r.filled).length, z = (c.byRep || []).filter(x => x.n && !x.filled).length; if (!n) return '';   // 4.51 (R4): độ phủ FC
           const ev = c.sel.filter(r => !r.nl && !r.filled).reduce((t, r) => t + num(r.fcv), 0);   // 4.61 (BA #10): phần FC quý đang nằm ở dòng chưa nhập
           return `<div class="ovcov${f / n < .9 ? ' warn' : ''}" data-tip="Dòng chưa nhập được tính FC = Act. QTD">Đã nhập <b>${f}/${n}</b> dòng${z ? ` · <b>${z} MR</b> chưa nhập` : ''}${f < n && ev > 5e4 ? ` · <b>${sv(ev)}</b> FC quý ở dòng trống (tính = Act.)` : ''}</div>`; })()}</div>
         <div class="ovcr"><div class="ovms" role="img" aria-label="FC và sales từng tháng ${P[4].label} so với cùng kỳ">${bars}</div>
@@ -8432,8 +8531,13 @@ function viewAdmin0(){
   useClock(vTeams());
   const v = $('#view'); const s = D.settings; const miss = missingAccounts(); const MAPR = ROWS.concat(NLROWS); const warn = MAPR.filter(r => r.warn); const prop = MAPR.filter(r => r.status === 'proposed');
   const t = VIEW.admTab; const subtabs = [['import', 'Kỳ & nạp dữ liệu'], ['history', 'FC lịch sử & chốt kỳ'], ['missing', `Account thiếu (${new Set(miss.map(x => x.cust_code)).size + new Set(TGT_OPEN.map(t => t.cust_code)).size})`], ['mapping', `Phân bổ account${prop.length ? ` · ${prop.length} đề xuất` : ''}${warn.length ? ` · ${warn.length} cảnh báo` : ''}`], ['members', 'Thành viên & giá']];
-  v.innerHTML = `<div class="bar abar"><div class="dnav" role="tablist">${subtabs.map(([k, l]) => `<button role="tab" class="${t === k ? 'on' : ''}" data-at="${k}">${l}</button>`).join('')}</div><span class="grow"></span><button class="btn" id="exp">${ico('download')} Xuất Excel</button>${MODE === 'demo' ? '<button class="btn danger" id="rst">Reset demo</button>' : ''}</div><div id="adm"></div>`;
+  // 5.1: đầu trang Admin cho biết ngay kỳ FC, ngày sales và việc còn treo; bấm ô để tới đúng mục
+  const nMs = new Set(miss.map(x => x.cust_code)).size + new Set(TGT_OPEN.map(x => x.cust_code)).size, tile = (at, l, n, d, bad) => `<a href="#" class="ovt" data-ag="${at}"><span class="l">${l} <span aria-hidden="true">↗</span></span><span class="v">${n}</span><span class="d"><span class="${bad ? 'mid-t' : ''}">${d}</span></span></a>`;
+  const hero = !GZ() ? '' : `<section class="hx ad" aria-label="Tình trạng dữ liệu"><h2 class="hxt">Cài đặt và dữ liệu</h2><div class="ovk">${tile('import', 'Kỳ FC', esc(qlabel(s.year, s.quarter)), `${s.locked ? 'đang khoá nhập' : 'đang mở'}${s.deadline ? ` · hạn ${ddmm(s.deadline)}` : ''}`, s.locked)}${tile('import', 'Sales tới ngày', ASOF_DM, 'theo raw đã nạp')}${tile('missing', 'Account thiếu', nMs, nMs ? 'chưa gán MR / target' : 'không có', nMs)}${tile('mapping', 'Phân bổ cần xem', warn.length + prop.length, `${prop.length} đề xuất · ${warn.length} cảnh báo`, warn.length + prop.length)}</div></section>`;
+  v.innerHTML = `${hero}<div class="bar abar"><div class="dnav" role="tablist">${subtabs.map(([k, l]) => `<button role="tab" class="${t === k ? 'on' : ''}" data-at="${k}">${l}</button>`).join('')}</div><span class="grow"></span><button class="btn" id="exp">${ico('download')} Xuất Excel</button>${MODE === 'demo' ? '<button class="btn danger" id="rst">Reset demo</button>' : ''}</div><div id="adm"></div>`;
+  $$('[data-ag]').forEach(b => b.onclick = e => { e.preventDefault(); VIEW.admTab = b.dataset.ag; viewAdmin(); });
   $$('[data-at]').forEach(b => b.onclick = () => dnavGo(b, () => { VIEW.admTab = b.dataset.at; viewAdmin(); }, '#adm'));
+  { const on = v.querySelector('.dnav button.on'), nv = on && on.parentElement; if (nv && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = Math.max(0, on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2); }
   $('#exp').onclick = e => exportExcel(e.currentTarget);
   $('#rst') && ($('#rst').onclick = async () => { if (await confirmBox('Xóa toàn bộ dữ liệu demo và tạo lại?')){ STORE.reset(); await reload(); } });
   const A = $('#adm');
@@ -8447,7 +8551,7 @@ function viewAdmin0(){
         <div class="fld"><label for="s-y">Kỳ FC</label><div class="fctl"><input type="number" id="s-y" value="${s.year}" style="width:84px" aria-label="Năm"><span>Quý</span><select id="s-q" aria-label="Quý">${[1, 2, 3, 4].map(q => `<option ${q === +s.quarter ? 'selected' : ''}>${q}</option>`).join('')}</select></div></div>
         <div class="fld"><label for="s-d">Hạn nộp FC quý</label><div class="fctl"><input type="date" id="s-d" value="${s.deadline || ''}"></div></div>
         <div class="fld full"><label class="ck"><input type="checkbox" id="s-l" ${s.locked ? 'checked' : ''}> Khoá nhập (MR chỉ xem)</label></div>
-        ${MODE === 'demo' || D.dbv >= 26 ? (() => { const [ny, nq] = nextYQ(s.year, s.quarter); return `<div class="fld full nqset"><label class="ck"><input type="checkbox" id="s-no" ${s.next_open ? 'checked' : ''}> Mở FC quý sau <b>${qlabel(ny, nq)}</b> cho MR nhập (nộp riêng với quý này)</label>
+        ${MODE === 'demo' || D.dbv >= 26 ? (() => { const [ny, nq] = nextYQ(s.year, s.quarter); return `<div class="fld full nqset"><label class="ck"><input type="checkbox" id="s-no" ${s.next_open ? 'checked' : ''}> <span>Mở FC quý sau <b>${qlabel(ny, nq)}</b> cho MR nhập (nộp riêng với quý này)</span></label>
           <div class="fctl" style="margin-top:6px"><span>Hạn nhập FC ${qlabel(ny, nq)}</span><input type="date" id="s-nd" value="${s.next_deadline || ''}"></div>
           <div class="sub" style="margin-top:4px">Khi đổi Kỳ FC sang ${qlabel(ny, nq)}, số MR đã nhập giữ nguyên để sửa tiếp; ô này tự tắt. Target ${qlabel(ny, nq)}: chọn kỳ ${qlabel(ny, nq)} ở ô chọn kỳ trên cùng rồi nạp file target như thường.</div></div>`; })() : ''}
         <div class="fld full"><label for="s-rp">Cảnh báo khi FC lệch TB 2Q</label><div class="fctl"><input type="number" id="s-rp" value="${Math.round(RULE.pct * 100)}" style="width:64px"><span>%, với dòng từ</span><input type="number" id="s-rm" value="${Math.round(RULE.min / 1e6)}" style="width:72px" aria-label="Ngưỡng tr/quý"><span>tr/quý</span></div></div>

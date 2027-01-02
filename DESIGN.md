@@ -156,3 +156,10 @@ Chấm vuông bo 8px theo brand (`BR_DOT`) + tên gọn 14/600. Quota 11.5px `--
 - Bo góc: nhãn 6 · nút, ô chọn, tab, chip lọc 10 · ô số, bảng, note 12 · thẻ 16 · hộp thoại 18. Tròn chỉ còn avatar, icon menu và số báo.
 - %Ach: `achHtml(a)` / `achMark(a)`, icon tròn 15px (điện thoại 13px), xanh `--good`, cam #c77700, đỏ `--bad`. Không dùng thanh nhỏ trong bảng.
 - Danh sách việc: nền trắng, kẻ mảnh, màu chỉ ở icon. Nhãn tín hiệu: chỉ mức Cao viền đỏ.
+
+## Giao diện kính (5.1) — Dashboard, Tools, Admin
+- Lớp CSS cuối file, chỉ chạy khi có `body.gz` (bật) và `body.gzs` (tab đang mở thuộc 3 mục trên). Không sửa quy tắc cũ, tắt là về đúng giao diện 5.0.
+- **Khối số chính `.hx`**: nền navy `#1e3762 → #284a84 → #35619f`, 1 số 46–52px / 700, thanh 9px trắng, 3 ô `.ovt` nền trắng 12% viền trắng 28%. Chữ màu trên navy: tăng `#a9efc4`, giảm `#ffc4bb`, cần chú ý `#ffdf9a`.
+- **Điện thoại**: header + tiêu đề + tab con nằm trên vùng navy, chiều cao do `gzZone()` đo, thẻ đầu đè lên mép. Thẻ trắng đặc.
+- **Làm mờ (backdrop-filter)** chỉ ở thanh menu và hộp thoại. Không dùng cho thẻ, bảng, ô nhập (cuộn giật trên máy yếu).
+- Màu %Ach giữ nguyên nghĩa; không thêm màu chủ đề.

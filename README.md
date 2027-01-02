@@ -13,6 +13,14 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
+## 5.1.0 (nhánh giao-dien-kinh) · Giao diện kính cho Dashboard, Tools, Admin
+- Dashboard Overview: 1 khối navy với FC quý là số lớn, thanh %Ach, số còn thiếu / vượt, FC cả năm và 3 ô nhỏ (Act. QTD, FC đổi vs tuần trước, Nộp FC tuần) thay 4 ô bằng nhau. Số, cách tính và nơi bấm tới giữ nguyên.
+- Tools trên điện thoại: 4 ô icon, không phải vuốt ngang. Admin: đầu trang có kỳ FC, ngày sales, account thiếu, phân bổ cần xem; bấm ô để tới đúng mục.
+- Điện thoại: thanh tab nổi. Máy tính: menu trái nổi, nền có màu nhẹ.
+- Bảng, ô nhập, chart vẫn nền trắng đặc. FC Input và Listing giữ bố cục cũ.
+- Menu tài khoản → Giao diện kính: bật / tắt. Tắt là về giao diện 5.0, nhớ theo máy (`fcapp_kinh`).
+- Sửa: 2 ô Overview tràn khỏi thẻ trên điện thoại; nhãn hạn nộp lệch trái và thanh %Ach co thành 1 chấm ở FC Input; câu "Mở FC quý sau" bị tách 3 cột.
+
 ## 5.0.8 (31/12/2026) · Dashboard → FC còn lại
 - Tab mới sau Full Year (RFFM / admin): từng đơn FC còn phải ra trong tháng đang chạy: MR, Cus code, Cus name, SKU, Boxes, Value. Còn lại = FC tháng − sales đã lên, tự giảm khi nạp raw.
 - Theo bộ lọc MR / Brand / Kênh, tách Bệnh viện / Phòng mạch, bấm tiêu đề cột để sắp xếp, có Copy bảng và Tải Excel. Không gồm New launch.
