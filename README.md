@@ -13,7 +13,7 @@ App forecast doanh số theo quý cho team HCM (CVRM, WHC; kênh bệnh viện),
 
 
 
-## 5.1.0 (nhánh giao-dien-kinh) · Giao diện kính cho Dashboard, Tools, Admin
+## 5.1.0 (02/01/2027) · Giao diện kính cho Dashboard, Tools, Admin
 - Dashboard Overview: 1 khối navy với FC quý là số lớn, thanh %Ach, số còn thiếu / vượt, FC cả năm và 3 ô nhỏ (Act. QTD, FC đổi vs tuần trước, Nộp FC tuần) thay 4 ô bằng nhau. Số, cách tính và nơi bấm tới giữ nguyên.
 - Tools trên điện thoại: 4 ô icon, không phải vuốt ngang. Admin: đầu trang có kỳ FC, ngày sales, account thiếu, phân bổ cần xem; bấm ô để tới đúng mục.
 - Điện thoại: thanh tab nổi. Máy tính: menu trái nổi, nền có màu nhẹ.
